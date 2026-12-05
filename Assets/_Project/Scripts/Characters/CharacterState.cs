@@ -11,8 +11,9 @@ namespace SandFriends
         public Emotion emotion = Emotion.Calm;
         public double emotionUntil;
         public List<string> history = new List<string>();          // 최근 행동 ID (0 = 직전)
-        public Dictionary<string, double> cooldowns = new Dictionary<string, double>();
-        public HashSet<string> discovered = new HashSet<string>();  // 한 번이라도 한 행동 ID
+        // 아래 두 필드는 Phase 5 저장 스키마(JSON)에서 따로 직렬화한다
+        [System.NonSerialized] public Dictionary<string, double> cooldowns = new Dictionary<string, double>();
+        [System.NonSerialized] public HashSet<string> discovered = new HashSet<string>();  // 한 번이라도 한 행동 ID
         public List<double> preferredCompletions = new List<double>(); // 선호 행동 완료 시각 (게임 초)
 
         public float GetNeed(NeedType n) => needs[(int)n];
