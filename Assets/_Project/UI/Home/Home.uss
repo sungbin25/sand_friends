@@ -851,3 +851,422 @@
     background-image: url("project://database/Assets/_Project/UI/Icons/ic_next.png");
     -unity-background-image-tint-color: rgb(102, 120, 108);
 }
+
+/* ---------- 알약 스프라이트 버튼 (받기·닫기·확인 창) ---------- */
+.pill {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 120px; min-width: 320px;
+    margin: 0;
+    padding: 0 var(--sp-5) 8px var(--sp-5);
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 70; -unity-slice-right: 70; -unity-slice-top: 0; -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.85px;
+    transition-property: scale;
+    transition-duration: 120ms;
+}
+.pill:hover { scale: 1.03 1.03; }
+.pill:active { scale: 0.95 0.95; }
+.pill--mint { background-image: url("project://database/Assets/_Project/UI/Icons/btn_pill_mint.png"); }
+.pill--cream { background-image: url("project://database/Assets/_Project/UI/Icons/btn_pill_cream.png"); }
+.pill--pink { background-image: url("project://database/Assets/_Project/UI/Icons/btn_pill_pink.png"); }
+.pill .btn-label { color: var(--ink); }
+
+/* ---------- 꾸미기: 마름모 완료·취소, 아이콘 버튼 ---------- */
+.deco-action {
+    width: 168px;
+    margin: 0; padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    align-items: center;
+    transition-property: scale;
+    transition-duration: 120ms;
+}
+.deco-action:hover { scale: 1.04 1.04; }
+.deco-action:active { scale: 0.92 0.92; }
+.deco-action-icon { width: 160px; height: 132px; -unity-background-scale-mode: scale-to-fit; }
+.deco-action-icon--ok { background-image: url("project://database/Assets/_Project/UI/Icons/btn_deco_ok.png"); }
+.deco-action-icon--cancel { background-image: url("project://database/Assets/_Project/UI/Icons/btn_deco_cancel.png"); }
+.deco-action-label {
+    margin: -6px 0 0 0;
+    padding: 0 16px 2px 16px;
+    border-radius: 18px;
+    background-color: rgba(255, 249, 236, 0.92);
+    font-size: var(--fs-caption);
+    color: var(--ink);
+}
+
+.icon-btn {
+    width: 132px; height: 132px;
+    margin: 0 0 0 var(--sp-2); padding: 6px 0 4px 0;
+    border-radius: var(--radius-m);
+    border-width: 4px;
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+    align-items: center;
+    justify-content: center;
+    transition-property: scale;
+    transition-duration: 120ms;
+}
+.icon-btn:hover { background-color: #FFFDF6; }
+.icon-btn:active { scale: 0.92 0.92; }
+.icon-btn:disabled { opacity: 0.45; }
+.icon-btn-icon { width: 76px; height: 76px; -unity-background-scale-mode: scale-to-fit; }
+.icon-btn-label { font-size: 26px; color: var(--ink); margin: 2px 0 0 0; padding: 0; }
+.deco-selection .sel-flip { margin-right: 0; }
+
+/* ---------- 설정 버튼 (오른쪽 위) ---------- */
+.hud-settings {
+    position: absolute;
+    right: var(--sp-4); top: var(--sp-5);
+    width: 100px; height: 100px;
+    margin: 0; padding: 12px;
+    border-radius: 50px;
+    border-width: var(--line);
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+    transition-property: scale, opacity, translate, rotate;
+    transition-duration: 160ms;
+}
+.hud-settings:hover { scale: 1.05 1.05; }
+.hud-settings:active { scale: 0.9 0.9; rotate: 30deg; }
+.hud-settings-icon {
+    flex-grow: 1;
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("project://database/Assets/_Project/UI/Icons/ic_settings.png");
+}
+.home--prologue #hud-settings { opacity: 0; translate: 0 -40px; }
+
+/* ---------- 설정 화면 ---------- */
+.settings-sheet { max-height: 92%; }
+.settings-ribbon { width: 300px; }
+.settings-scroll { flex-shrink: 1; }
+.settings-scroll .unity-scroll-view__content-container { padding-bottom: var(--sp-3); }
+.set-group-title { font-size: var(--fs-caption); color: var(--ink-soft); margin: var(--sp-2) 0 var(--sp-1) var(--sp-2); padding: 0; }
+.set-group {
+    padding: 0 var(--sp-3);
+    margin-bottom: var(--sp-2);
+    border-radius: var(--radius-m);
+    border-width: 4px;
+    border-color: var(--sand-300);
+    background-color: var(--sand-100);
+}
+.set-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 128px;
+    border-bottom-width: 3px;
+    border-color: var(--sand-200);
+}
+.set-row--last { border-bottom-width: 0; }
+.set-text { flex-grow: 1; flex-shrink: 1; padding: var(--sp-2) var(--sp-2) var(--sp-2) 0; }
+.set-label { font-size: var(--fs-body); color: var(--ink); margin: 0; padding: 0; }
+.set-row > .set-label { width: 128px; }
+.set-caption { font-size: 27px; color: var(--ink-soft); margin: 4px 0 0 0; padding: 0; white-space: normal; }
+.set-value { width: 72px; font-size: var(--fs-body); color: var(--ink-soft); -unity-text-align: middle-right; margin: 0; padding: 0; }
+
+.set-sound {
+    width: 96px; height: 96px;
+    margin: 0 var(--sp-2) 0 0; padding: 8px;
+    border-width: 0;
+    border-radius: 48px;
+    background-color: rgba(0, 0, 0, 0);
+    transition-property: scale;
+    transition-duration: 120ms;
+}
+.set-sound:active { scale: 0.9 0.9; }
+.set-sound-icon {
+    flex-grow: 1;
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("project://database/Assets/_Project/UI/Icons/ic_sound_on.png");
+}
+.set-sound-icon--off { background-image: url("project://database/Assets/_Project/UI/Icons/ic_sound_off.png"); }
+
+/* 슬라이더: 크림색 막대에 분홍 손잡이 (slider.png 모양) */
+.set-slider { flex-grow: 1; flex-shrink: 1; margin: 0 var(--sp-2) 0 0; min-height: 80px; }
+.set-slider .unity-base-slider__drag-container { height: 80px; }
+.set-slider .unity-base-slider__tracker {
+    height: 36px; top: 22px; margin: 0;
+    border-width: 4px;
+    border-radius: 18px;
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+}
+.set-slider .unity-base-slider__fill {
+    height: 28px; top: 26px;
+    margin: 0 0 0 4px;
+    border-radius: 14px;
+    background-color: var(--mongzi-soft);
+}
+.set-slider .unity-base-slider__dragger {
+    width: 64px; height: 64px;
+    top: 8px; margin: 0;
+    border-width: 5px;
+    border-radius: 32px;
+    border-color: var(--ink);
+    background-color: var(--mongzi);
+}
+.set-slider .unity-base-slider__dragger-border { display: none; }
+.set-slider--muted .unity-base-slider__fill { background-color: var(--ink-faint); }
+.set-slider--muted .unity-base-slider__dragger { background-color: var(--sand-300); }
+
+/* 켜고 끄기: toggle_on.png, 끄면 좌우를 뒤집고 회색으로 */
+.set-toggle {
+    width: 150px; height: 74px;
+    margin: 0; padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/_Project/UI/Icons/toggle_on.png");
+    -unity-background-scale-mode: scale-to-fit;
+    transition-property: scale;
+    transition-duration: 120ms;
+}
+.set-toggle:active { scale: 0.92 0.92; }
+.set-toggle--off {
+    background-image: url("project://database/Assets/_Project/UI/Icons/btn_pill_gray.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 70; -unity-slice-right: 70; -unity-slice-top: 0; -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.52px;
+}
+
+.set-actions { margin-bottom: var(--sp-2); }
+.set-action {
+    flex-direction: row;
+    align-items: center;
+    height: 112px;
+    margin: 0 0 var(--sp-2) 0;
+    padding: 0 var(--sp-3);
+    border-radius: var(--radius-m);
+    border-width: 4px;
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+    transition-property: scale;
+    transition-duration: 120ms;
+}
+.set-action:hover { background-color: #FFFDF6; }
+.set-action:active { scale: 0.97 0.97; }
+.set-action--danger { background-color: #FCE4EA; border-color: var(--mongzi); }
+.set-action--danger:hover { background-color: #FAD6DF; }
+.set-action--danger .set-action-label { color: #B6405F; }
+.set-action-icon { width: 72px; height: 72px; margin-right: var(--sp-2); -unity-background-scale-mode: scale-to-fit; }
+.set-action-icon--replay { background-image: url("project://database/Assets/_Project/UI/Icons/ic_calendar.png"); }
+.set-action-icon--title { background-image: url("project://database/Assets/_Project/UI/Icons/ic_home.png"); }
+.set-action-icon--reset { background-image: url("project://database/Assets/_Project/UI/Icons/ic_undo.png"); }
+.set-action-label { font-size: var(--fs-body); color: var(--ink); margin: 0; padding: 0; }
+.set-version { font-size: 26px; color: var(--ink-faint); -unity-text-align: middle-center; margin: var(--sp-1) 0 0 0; padding: 0; }
+
+/* ---------- 확인 창 ---------- */
+.confirm-card { width: 84%; padding-top: var(--sp-4); }
+.confirm-icon {
+    width: 132px; height: 132px; margin-bottom: var(--sp-1);
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("project://database/Assets/_Project/UI/Icons/emo_sad.png");
+}
+.confirm-body {
+    font-size: var(--fs-body); color: var(--ink-soft);
+    margin: var(--sp-2) 0 0 0; padding: 0;
+    white-space: normal; -unity-text-align: middle-center;
+}
+.confirm-buttons { flex-direction: row; justify-content: center; margin-top: var(--sp-4); }
+.confirm-buttons .pill { min-width: 0; width: 280px; margin: 0 var(--sp-1); }
+
+/* ---------- 별 재화 ---------- */
+.hud-star-icon { background-image: url("project://database/Assets/_Project/UI/Icons/cur_star.png"); -unity-background-scale-mode: scale-to-fit; }
+.shop-buy-icon--star { background-image: url("project://database/Assets/_Project/UI/Icons/cur_star.png"); }
+.shop-buy--star { background-image: url("project://database/Assets/_Project/UI/Icons/btn_pill_pink.png"); }
+
+/* ---------- 오늘 버튼 (설정 아래) ---------- */
+.hud-daily { top: 164px; }
+.hud-daily:active { rotate: 0deg; }
+.hud-daily-icon { background-image: url("project://database/Assets/_Project/UI/Icons/ic_calendar.png"); }
+.hud-dot {
+    position: absolute;
+    top: -6px; right: -6px;
+    width: 34px; height: 34px;
+    border-radius: 17px;
+    border-width: 4px;
+    border-color: var(--sand-50);
+    background-color: var(--bad);
+}
+.home--prologue #hud-daily { opacity: 0; translate: 0 -40px; }
+
+/* ---------- 안내 말풍선 (첫 구매·첫 꾸미기) ---------- */
+.guide-tip {
+    position: absolute;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--radius-m);
+    border-width: 4px;
+    border-color: var(--ink);
+    background-color: var(--gold);
+    color: var(--ink);
+    font-size: var(--fs-caption);
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    transition-property: translate, opacity;
+    transition-duration: 450ms;
+    transition-timing-function: ease-in-out-sine;
+}
+.guide-tip--up { translate: 0 -14px; }
+.nav-btn--guide { background-color: #FFF1C9; }
+
+/* ---------- 꾸미기 제목 상자: 더 낮게 ---------- */
+.deco-title-box { padding: 4px var(--sp-3) 6px var(--sp-3); align-self: flex-start; }
+.deco-title-row { flex-direction: row; align-items: flex-end; }
+.deco-title-row .deco-title { font-size: var(--fs-label); }
+.deco-count--inline { margin: 0 0 4px 12px; }
+.deco-room { font-size: 27px; }
+.deco-room-row { flex-direction: row; align-items: center; margin-top: 2px; }
+.deco-room-row .deco-room-bar { width: 170px; margin: 0; }
+.deco-room-next { font-size: 26px; margin: 0 0 0 10px; }
+
+/* ---------- 상점 탭 아이콘 ---------- */
+.tab-icon-btn { flex-direction: row; align-items: center; padding: 4px var(--sp-3) 4px var(--sp-2); }
+.tab-icon { width: 52px; height: 52px; margin-right: 8px; -unity-background-scale-mode: scale-to-fit; }
+.tab-icon--furniture { background-image: url("project://database/Assets/_Project/UI/Icons/ic_decorate.png"); }
+.tab-icon--gift { background-image: url("project://database/Assets/_Project/UI/Icons/gift_box.png"); }
+.tab-label { font-size: var(--fs-caption); margin: 0; padding: 0; }
+
+/* ---------- 켜고 끄기: 꺼지면 회색 알약 + 왼쪽 손잡이 ---------- */
+.set-toggle-knob {
+    position: absolute;
+    left: 9px; top: 9px;
+    width: 56px; height: 56px;
+    border-radius: 28px;
+    border-width: 5px;
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+    display: none;
+}
+.set-toggle--off .set-toggle-knob { display: flex; }
+
+/* ---------- 오늘 화면 ---------- */
+.daily-section-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+.daily-card-no { font-size: 26px; color: var(--ink-faint); margin: 0 var(--sp-2) var(--sp-1) 0; padding: 0; }
+.stamp-group { padding: var(--sp-3) var(--sp-2) var(--sp-3) var(--sp-2); align-items: center; }
+.stamp-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; align-self: stretch; }
+.stamp-cell {
+    width: 23%; height: 196px;
+    margin: 0 0.8% var(--sp-2) 0.8%;
+    padding: 8px 0 6px 0;
+    border-radius: var(--radius-s);
+    border-width: 4px;
+    border-color: var(--sand-300);
+    background-color: var(--sand-50);
+    align-items: center;
+    justify-content: space-between;
+}
+.stamp-cell--chest { width: 48.6%; }
+.stamp-cell--today { border-color: var(--mongzi); border-width: 6px; background-color: #FFF4F6; }
+.stamp-cell--done { background-color: var(--sand-200); border-color: var(--sand-300); }
+.stamp-day { font-size: 26px; color: var(--ink-soft); margin: 0; padding: 0; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf"); }
+.stamp-icon { width: 84px; height: 84px; -unity-background-scale-mode: scale-to-fit; }
+.stamp-cell--chest .stamp-icon { width: 120px; height: 96px; }
+.stamp-icon--sand { background-image: url("project://database/Assets/_Project/UI/Icons/cur_sand.png"); }
+.stamp-icon--star { background-image: url("project://database/Assets/_Project/UI/Icons/cur_star.png"); }
+.stamp-icon--gift { background-image: url("project://database/Assets/_Project/UI/Icons/gift_box.png"); }
+.stamp-icon--chest { background-image: url("project://database/Assets/_Project/UI/Icons/reward_chest.png"); }
+.stamp-amount { font-size: 27px; color: var(--ink); margin: 0; padding: 0; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf"); }
+.stamp-mark {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 120px; height: 120px;
+    translate: -50% -50%;
+    rotate: -14deg;
+    background-image: url("project://database/Assets/_Project/UI/Icons/heart_full.png");
+    -unity-background-scale-mode: scale-to-fit;
+    opacity: 0.92;
+}
+.stamp-mark--pop { scale: 1.6 1.6; opacity: 0; }
+.stamp-mark { transition-property: scale, opacity; transition-duration: 260ms; transition-timing-function: ease-out-back; }
+.stamp-btn { margin-top: var(--sp-1); min-width: 440px; }
+.stamp-btn:disabled { opacity: 1; background-image: url("project://database/Assets/_Project/UI/Icons/btn_pill_gray.png"); }
+.stamp-btn:disabled .btn-label { color: var(--ink-soft); }
+
+.request-list { margin-bottom: var(--sp-2); }
+.request-card {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2);
+    margin-bottom: var(--sp-2);
+    border-radius: var(--radius-m);
+    border-width: 4px;
+    border-color: var(--ink);
+    background-color: var(--sand-100);
+}
+.request-card--umong { background-color: #EEF4E6; }
+.request-card--mongzi { background-color: #FCEAF0; }
+.request-card--dam { background-color: #E8F1FA; }
+.request-card--claimed { opacity: 0.6; }
+.request-portrait { width: 112px; height: 112px; margin-right: var(--sp-2); -unity-background-scale-mode: scale-to-fit; }
+.request-portrait--umong { background-image: url("project://database/Assets/_Project/UI/Icons/portrait_umong.png"); }
+.request-portrait--mongzi { background-image: url("project://database/Assets/_Project/UI/Icons/portrait_mongzi.png"); }
+.request-portrait--dam { background-image: url("project://database/Assets/_Project/UI/Icons/portrait_dam.png"); }
+.request-body { flex-grow: 1; flex-shrink: 1; }
+.request-name { font-size: var(--fs-caption); color: var(--ink-soft); margin: 0; padding: 0; }
+.request-text { font-size: 33px; color: var(--ink); margin: 2px 0 0 0; padding: 0; white-space: normal; }
+.request-hint { font-size: 26px; color: var(--ink-soft); margin: 4px 0 0 0; padding: 0; white-space: normal; }
+.request-bar { height: 16px; margin-top: 8px; border-radius: 8px; background-color: rgba(53, 73, 64, 0.15); }
+.request-fill { height: 100%; border-radius: 8px; background-color: var(--ok); }
+.request-side { width: 200px; align-items: center; margin-left: var(--sp-1); }
+.request-reward { flex-direction: row; align-items: center; margin-bottom: 6px; }
+.request-reward-icon { width: 40px; height: 40px; margin-right: 2px; -unity-background-scale-mode: scale-to-fit; }
+.request-reward-icon--sand { background-image: url("project://database/Assets/_Project/UI/Icons/cur_sand.png"); }
+.request-reward-icon--heart { background-image: url("project://database/Assets/_Project/UI/Icons/heart_up.png"); margin-left: 8px; }
+.request-reward-text { font-size: 26px; color: var(--ink); margin: 0; padding: 0; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf"); }
+.request-btn { min-width: 0; width: 190px; height: 92px; padding: 0 0 6px 0; -unity-slice-scale: 0.65px; }
+.request-btn .btn-label { font-size: var(--fs-body); }
+.request-state { font-size: 27px; color: var(--ink-soft); margin: 0; padding: 0; -unity-text-align: middle-center; }
+.request-go { padding: 4px 18px; margin: 0; border-radius: 22px; border-width: 3px; border-color: var(--ink-faint); background-color: var(--sand-50); }
+.request-go .btn-label { font-size: 26px; color: var(--ink-soft); }
+
+.daily-bonus {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--sp-2) var(--sp-3);
+    margin-bottom: var(--sp-2);
+    border-radius: var(--radius-m);
+    border-width: 4px;
+    border-color: var(--gold);
+    background-color: #FFF7DF;
+}
+.daily-bonus-icon { width: 72px; height: 72px; margin-right: var(--sp-2); -unity-background-scale-mode: scale-to-fit; background-image: url("project://database/Assets/_Project/UI/Icons/cur_star.png"); }
+.daily-bonus-text { flex-grow: 1; flex-shrink: 1; font-size: 30px; color: var(--ink); margin: 0; padding: 0; white-space: normal; }
+.daily-bonus-btn { min-width: 0; width: 190px; height: 92px; padding: 0 0 6px 0; -unity-slice-scale: 0.65px; }
+.daily-bonus-btn:disabled { opacity: 0.4; }
+
+/* ---------- 가구 세트 (상점 '세트' 탭) ---------- */
+.tab-icon--set { background-image: url("project://database/Assets/_Project/UI/Icons/ic_home.png"); }
+.set-head {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    margin: var(--sp-2) 0 var(--sp-3) 0;
+    padding: var(--sp-3);
+    border-radius: var(--radius-m);
+    border-width: var(--line);
+    border-color: var(--ink);
+}
+.set-head--active { border-color: #B4874A; border-width: 6px; }
+.set-swatch {
+    width: 150px; height: 170px;
+    flex-shrink: 0;
+    margin-right: var(--sp-3);
+    border-radius: 18px;
+    border-width: 4px;
+    border-color: var(--ink);
+    overflow: hidden;
+}
+.set-swatch-wall { flex-grow: 3; -unity-background-scale-mode: scale-and-crop; }
+.set-swatch-floor { flex-grow: 2; -unity-background-scale-mode: scale-and-crop; border-top-width: 4px; border-color: var(--ink); }
+.set-body { flex-grow: 1; flex-shrink: 1; }
+.set-title { font-size: 42px; margin: 0; padding: 0; }
+.set-desc { font-size: var(--fs-caption); color: var(--ink-soft); margin: 4px 0 0 0; padding: 0; white-space: normal; }
+.set-room { font-size: 26px; color: var(--ink-soft); margin: 6px 0 0 0; padding: 0; white-space: normal; }
+.set-progress { font-size: 28px; margin: 6px 0 0 0; padding: 0; white-space: normal; }
+/* 벽지·바닥 이름이 길면 두 줄로 */
+.theme-item .theme-swatch { height: 136px; }
+.theme-item .inv-name { width: 100%; font-size: 25px; white-space: normal; -unity-text-align: middle-center; }

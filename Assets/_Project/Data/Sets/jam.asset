@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0d9ffeaa7b144e47a00f0d874060d2d, type: 3}
+  m_Name: jam
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.FurnitureSetData
+  id: jam
+  displayName: "\uC7BC \uD5A5\uAE30 \uBD80\uC5CC"
+  description: "\uC5F4\uB9E4 \uAE45\uC5C4 \uBCBD\uACFC \uBC84\uD130\uC0C9 \uD0C0\uC77C. \uB2EC\uCF64\uD55C \uB0C4\uC0C8\uAC00 \uC194\uC194 \uB098\uC694."
+  mood: 2
+  pieces:
+  - {fileID: 11400000, guid: df1d8870d044804488bf6cfb2d640e60, type: 2}
+  - {fileID: 11400000, guid: 146871cabc3b4ed44bf99597711481c8, type: 2}
+  - {fileID: 11400000, guid: e4ab079aff413704380e2977ecd76c3f, type: 2}
+  - {fileID: 11400000, guid: 1421334da76c5c64fb10554fb6d1a3b0, type: 2}
+  - {fileID: 11400000, guid: 23eccee1ee73a3347b7aa23d3e5f78f4, type: 2}
+  wallId: wall_jam
+  floorId: floor_jam
+  color: {r: 1, g: 0.9137255, b: 0.78039217, a: 1}

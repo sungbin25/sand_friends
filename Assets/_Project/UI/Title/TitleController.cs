@@ -229,7 +229,7 @@ namespace SandFriends.UI
 
         void Apply()
         {
-            if (_root == null) return;
+            if (_root == null || _actors == null) return;
             foreach (var a in _actors)
             {
                 Key k = Current switch

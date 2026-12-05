@@ -16,8 +16,10 @@ MonoBehaviour:
   displayName: "\uB808\uCF54\uB4DC \uD50C\uB808\uC774\uC5B4"
   tier: 0
   price: 450
+  starPrice: 0
   mood: 3
   sprite: {fileID: 21300000, guid: a494aabdda98f41449ff9708097ad52f, type: 3}
+  set: {fileID: 0}
   footprint: {x: 2, y: 1}
   advertisements:
   - {fileID: 11400000, guid: 9cb397735ecfc174e9fa3cb347ea4b5b, type: 2}

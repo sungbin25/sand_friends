@@ -15,6 +15,11 @@ namespace SandFriends
         public static RoomScore I { get; private set; }
 
         public GameBalance balance;
+        [Tooltip("가구 세트 (테마)")]
+        public FurnitureSetData[] sets;
+
+        /// <summary>세트 가구를 처음으로 모두 놓았을 때.</summary>
+        public static event Action<FurnitureSetData> SetCompleted;
 
         /// <summary>(이전 등급, 새 등급).</summary>
         public static event Action<int, int> GradeChanged;
@@ -23,9 +28,10 @@ namespace SandFriends
         {
             public float furniture;     // 가구 점수 합
             public float setBonus;      // 분위기 세트 보너스 (점수)
+            public float furnitureSetBonus; // 가구 세트(테마) 보너스 (점수)
             public float themeBonus;    // 벽지·바닥
             public float cleanliness;   // 0..1
-            public float score;         // (가구 + 세트 + 꾸밈) × 청결도
+            public float score;         // (가구 + 세트 + 테마 세트 + 꾸밈) × 청결도
             public int grade;
             public float multiplier;
         }
@@ -33,6 +39,8 @@ namespace SandFriends
         int _frame = -1;
         Breakdown _cached;
         int _lastGrade;
+        readonly HashSet<FurnitureSetData> _complete = new HashSet<FurnitureSetData>();
+        bool _setsPrimed;
 
         void Awake() => I = this;
 
@@ -52,6 +60,29 @@ namespace SandFriends
                 _lastGrade = g;
                 GradeChanged?.Invoke(was, g);
             }
+            UpdateSetCompletion();
+        }
+
+        /// <summary>세트가 완성되는 순간을 알린다. 첫 프레임(불러온 방)은 이미 완성된 것으로 친다.</summary>
+        void UpdateSetCompletion()
+        {
+            if (sets == null) return;
+            foreach (var s in sets)
+            {
+                if (!s) continue;
+                bool full = s.Count > 0 && Progress(s).placed >= s.Count;
+                if (!full) { _complete.Remove(s); continue; }
+                if (_complete.Add(s) && _setsPrimed) SetCompleted?.Invoke(s);
+            }
+            _setsPrimed = true;
+        }
+
+        /// <summary>불러오기·새 게임 뒤: 지금 완성된 세트는 알리지 않는다.</summary>
+        public void PrimeSets()
+        {
+            _setsPrimed = false;
+            _complete.Clear();
+            UpdateSetCompletion();
         }
 
         // ---------- 가구 1개 ----------
@@ -60,7 +91,8 @@ namespace SandFriends
         {
             if (!d || !b) return 0f;
             float s = Mathf.Round(d.price / Mathf.Max(1f, b.furnitureScorePriceDivisor));
-            if (d.tier != FurnitureTier.Common) s = Mathf.Round(s * b.furnitureScoreTierMultiplier);
+            if (d.tier == FurnitureTier.Theme) s = Mathf.Round(s * b.themeFurnitureScoreMultiplier);
+            else if (d.tier != FurnitureTier.Common) s = Mathf.Round(s * b.furnitureScoreTierMultiplier);
             return s;
         }
 
@@ -110,6 +142,8 @@ namespace SandFriends
                 for (int i = balance.moodSetCounts.Length - 1; i >= 0; i--)
                     if (kv.Value >= balance.moodSetCounts[i]) { setRate = Mathf.Max(setRate, balance.moodSetBonus[i]); break; }
             r.setBonus = Mathf.Round(r.furniture * setRate);
+            if (sets != null)
+                foreach (var s in sets) if (s) r.furnitureSetBonus += Progress(s).bonus;
             var theme = RoomTheme.I;
             if (theme)
             {
@@ -117,10 +151,66 @@ namespace SandFriends
                 if (theme.FloorIndex > 0) r.themeBonus += balance.themeScoreBonus;
             }
             r.cleanliness = balance.Cleanliness(dust);
-            r.score = Mathf.Round((r.furniture + r.setBonus + r.themeBonus) * r.cleanliness);
+            r.score = Mathf.Round((r.furniture + r.setBonus + r.furnitureSetBonus + r.themeBonus) * r.cleanliness);
             r.grade = balance.RoomGrade(r.score);
             r.multiplier = balance.RoomGradeMultiplier(r.grade);
             return r;
+        }
+
+        // ---------- 가구 세트 (테마) ----------
+
+        public struct SetProgress
+        {
+            public int placed;        // 방에 놓인 서로 다른 세트 가구 수
+            public int total;
+            public bool wallMatch, floorMatch;
+            public float bonus;       // 이 세트가 주는 방 점수
+            public bool Active => bonus > 0f;
+        }
+
+        public SetProgress Progress(FurnitureSetData s) => Progress(s, balance);
+
+        public static SetProgress Progress(FurnitureSetData s, GameBalance b)
+        {
+            var p = new SetProgress { total = s ? s.Count : 0 };
+            if (!s || p.total == 0) return p;
+            var seen = new HashSet<FurnitureData>();
+            foreach (var f in PlacedFurniture())
+                if (f.data.set == s && seen.Add(f.data)) p.placed++;
+            var theme = RoomTheme.I;
+            if (theme)
+            {
+                p.wallMatch = theme.walls != null && theme.WallIndex < theme.walls.Length && theme.walls[theme.WallIndex].id == s.wallId;
+                p.floorMatch = theme.floors != null && theme.FloorIndex < theme.floors.Length && theme.floors[theme.FloorIndex].id == s.floorId;
+            }
+            if (!b || b.furnitureSetCounts == null) return p;
+            for (int i = b.furnitureSetCounts.Length - 1; i >= 0; i--)
+            {
+                // 마지막 단계는 '세트 전부' (세트가 5개보다 적어도 다 모으면 최고 보너스)
+                int count = i == b.furnitureSetCounts.Length - 1 ? Mathf.Min(b.furnitureSetCounts[i], p.total) : b.furnitureSetCounts[i];
+                if (p.placed >= count && i < b.furnitureSetBonus.Length) { p.bonus = b.furnitureSetBonus[i]; break; }
+            }
+            if (p.bonus > 0f)
+            {
+                if (p.wallMatch) p.bonus += b.furnitureSetMatchBonus;
+                if (p.floorMatch) p.bonus += b.furnitureSetMatchBonus;
+            }
+            return p;
+        }
+
+        /// <summary>보너스가 가장 큰 세트 (꾸미기 표시용). 없으면 가장 많이 놓은 세트.</summary>
+        public (FurnitureSetData set, SetProgress progress) TopSet()
+        {
+            FurnitureSetData best = null; var bp = new SetProgress();
+            if (sets == null) return (null, bp);
+            foreach (var s in sets)
+            {
+                if (!s) continue;
+                var p = Progress(s);
+                if (p.placed == 0) continue;
+                if (!best || p.bonus > bp.bonus || (p.bonus == bp.bonus && p.placed > bp.placed)) { best = s; bp = p; }
+            }
+            return (best, bp);
         }
 
         /// <summary>가장 많은 분위기와 그 개수 (세트 표시용).</summary>

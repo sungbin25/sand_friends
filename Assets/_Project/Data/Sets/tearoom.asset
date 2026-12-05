@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0d9ffeaa7b144e47a00f0d874060d2d, type: 3}
+  m_Name: tearoom
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.FurnitureSetData
+  id: tearoom
+  displayName: "\uC0B4\uAD6C\uBE5B \uD2F0\uB8F8"
+  description: "\uC0B4\uAD6C\uC0C9 \uB808\uC774\uC2A4\uC640 \uBCF5\uC22D\uC544\uBE5B \uB9C8\uB8E8. \uB530\uB73B\uD55C \uCC28 \uD55C \uC794\uC774 \uC5B4\uC6B8\uB824\uC694."
+  mood: 1
+  pieces:
+  - {fileID: 11400000, guid: 77c7377afc7f74746935ec6f7650161b, type: 2}
+  - {fileID: 11400000, guid: b4ef5519eeac3a14fb76f63f856257ca, type: 2}
+  - {fileID: 11400000, guid: ac473f00b9473e446851eb6ff20b479f, type: 2}
+  - {fileID: 11400000, guid: ef9084a4409c9c94ca0da03699b41bc8, type: 2}
+  - {fileID: 11400000, guid: 7b962ac183d8e6b4892b57df2bbd79d6, type: 2}
+  wallId: wall_tearoom
+  floorId: floor_tearoom
+  color: {r: 1, g: 0.8784314, b: 0.8117647, a: 1}

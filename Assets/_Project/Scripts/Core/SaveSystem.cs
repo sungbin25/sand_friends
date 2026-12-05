@@ -73,6 +73,7 @@ namespace SandFriends
             if (DustManager.I) DustManager.I.Init(HasLoaded ? _loadedDust : 0, AwayHours, HasLoaded ? _loadedSparkle : 0.0);
             if (OfflineReward.I) OfflineReward.I.Begin(HasLoaded, AwayHours, HasLoaded ? _loadedDust : 0, HasLoaded ? _loadedPending : 0);
             if (AlbumSystem.I) AlbumSystem.I.Begin(HasLoaded ? _loadedAlbum : null);
+            if (DailySystem.I) DailySystem.I.Begin(HasLoaded ? _loadedDaily : null);
             Subscribe(true);
             _nextAutosave = Time.unscaledTime + autosaveSeconds;
         }
@@ -82,6 +83,7 @@ namespace SandFriends
 
         int _loadedDust, _loadedPending;
         AlbumSave _loadedAlbum;
+        DailySave _loadedDaily;
         double _loadedSparkle;
 
         void Update()
@@ -110,6 +112,8 @@ namespace SandFriends
                 DustManager.CountChanged += OnDust;
                 GiftSystem.Received += OnGift;
                 if (AlbumSystem.I) AlbumSystem.I.Changed += MarkDirty;
+                if (DailySystem.I) DailySystem.I.Changed += MarkDirty;
+                if (Wallet.I) Wallet.I.StarsChanged += OnStars;
             }
             else
             {
@@ -122,12 +126,15 @@ namespace SandFriends
                 DustManager.CountChanged -= OnDust;
                 GiftSystem.Received -= OnGift;
                 if (AlbumSystem.I) AlbumSystem.I.Changed -= MarkDirty;
+                if (DailySystem.I) DailySystem.I.Changed -= MarkDirty;
+                if (Wallet.I) Wallet.I.StarsChanged -= OnStars;
             }
         }
 
         // 모래알은 몇 초마다 조금씩 들어오므로 쓸 때만 바로 저장하고, 버는 것은 주기 저장에 맡긴다
         void OnWallet(int delta, string reason) { if (delta < 0) MarkDirty(); }
         void OnAffection(CharacterController2D c, int amount, string reason) => MarkDirty();
+        void OnStars(int delta, string reason) { if (reason != "load") MarkDirty(); }
         void OnDust(int count) => MarkDirty();
         void OnGift(CharacterController2D c, GiftData g, GiftResult r) => MarkDirty();
         bool _wasDecorating;
@@ -154,6 +161,8 @@ namespace SandFriends
                 savedUtcTicks = DateTime.UtcNow.Ticks,
                 gameSeconds = GameClock.I ? GameClock.I.GameSeconds : 0.0,
                 sand = Wallet.I ? Wallet.I.Sand : 0,
+                stars = Wallet.I ? Wallet.I.Stars : 0,
+                daily = DailySystem.I ? DailySystem.I.Capture() : new DailySave(),
                 dust = DustManager.I ? DustManager.I.Count : 0,
                 sparkleUntil = DustManager.I ? DustManager.I.SparkleUntil : 0.0,
                 pendingOffline = OfflineReward.I ? OfflineReward.I.PendingAmount : 0,
@@ -281,7 +290,7 @@ namespace SandFriends
             // 게임 시계: 비운 만큼 흐른 것으로 (쿨다운·감정·최근 기록이 자연스럽게 끝나도록)
             if (GameClock.I) GameClock.I.Restore(d.gameSeconds + AwayHours * 3600.0 * GameClock.I.TimeScale);
 
-            if (Wallet.I) Wallet.I.SetSand(d.sand);
+            if (Wallet.I) { Wallet.I.SetSand(d.sand); Wallet.I.SetStars(d.stars); }
 
             if (Inventory.I)
             {
@@ -314,6 +323,7 @@ namespace SandFriends
             _loadedSparkle = d.sparkleUntil;
             _loadedPending = d.pendingOffline;
             _loadedAlbum = d.album;
+            _loadedDaily = d.daily;
             PrologueDone = d.prologueDone || d.version < 2;
 
             foreach (var cs in d.characters)

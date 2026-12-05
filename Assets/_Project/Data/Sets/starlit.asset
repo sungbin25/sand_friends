@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0d9ffeaa7b144e47a00f0d874060d2d, type: 3}
+  m_Name: starlit
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.FurnitureSetData
+  id: starlit
+  displayName: "\uBCC4\uBC24 \uC5F0\uC8FC\uC2E4"
+  description: "\uB77C\uC77C\uB77D \uBCC4\uBB34\uB2AC\uC640 \uBCF4\uB78F\uBE5B \uB9C8\uB8E8. \uBC24\uB9C8\uB2E4 \uC791\uC740 \uC74C\uC545\uD68C\uAC00 \uC5F4\uB824\uC694."
+  mood: 3
+  pieces:
+  - {fileID: 11400000, guid: 161eab789f455784d9ddc4b7c213517b, type: 2}
+  - {fileID: 11400000, guid: 54645e9f56cf5c24abc96ab3c6e580a4, type: 2}
+  - {fileID: 11400000, guid: 0371f23c9d281a641a20e99cbf2cbaf2, type: 2}
+  - {fileID: 11400000, guid: dcab50c901e4f4742bbaf751c45990c6, type: 2}
+  - {fileID: 11400000, guid: 82bb3099f7179de499f3409cee59d238, type: 2}
+  wallId: wall_starlit
+  floorId: floor_starlit
+  color: {r: 0.9019608, g: 0.8666667, b: 0.9607843, a: 1}

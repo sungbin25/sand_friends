@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0d9ffeaa7b144e47a00f0d874060d2d, type: 3}
+  m_Name: cottage
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.FurnitureSetData
+  id: cottage
+  displayName: "\uAF43\uBB34\uB2AC \uCCAB\uC9D1"
+  description: "\uD06C\uB9BC\uBE5B \uC794\uAF43\uBB34\uB2AC\uC640 \uAFC0\uBE5B \uB9C8\uB8E8. \uCC98\uC74C \uAFB8\uBBF8\uB294 \uBC29\uCC98\uB7FC \uD3EC\uADFC\uD574\uC694."
+  mood: 1
+  pieces:
+  - {fileID: 11400000, guid: dec6182a3b5af32498358fe564f4f1e9, type: 2}
+  - {fileID: 11400000, guid: 6fcf603c92c53eb478c206002e4b6cbf, type: 2}
+  - {fileID: 11400000, guid: 2088c1fc7277bb148b785eb83d3322df, type: 2}
+  - {fileID: 11400000, guid: 32c36ec3bcaa7ef4296d3cd8abd17359, type: 2}
+  - {fileID: 11400000, guid: 8e030110be73c3d4ba4184ffa35e96b3, type: 2}
+  wallId: wall_cottage
+  floorId: floor_cottage
+  color: {r: 1, g: 0.8901961, b: 0.9019608, a: 1}

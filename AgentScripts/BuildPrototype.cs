@@ -31,6 +31,12 @@ public static class BuildPrototype
 
         var balance = LoadOrCreate<GameBalance>($"{DataDir}/GameBalance.asset");
         balance.dustMax = 10;   // 방 점수 개편: 최대 10개 (에셋에 저장된 예전 값 8을 덮어쓴다)
+        // 가구 세트 추가 뒤 방 점수 균형 (에셋에 저장된 예전 값을 덮어쓴다. 근거는 GameBalance 주석)
+        balance.roomGradeThresholds = new[] { 40, 100, 170, 260 };
+        balance.themeFurnitureScoreMultiplier = 1f;
+        balance.furnitureSetCounts = new[] { 3, 5 };
+        balance.furnitureSetBonus = new[] { 20, 50 };
+        balance.furnitureSetMatchBonus = 15;
         EditorUtility.SetDirty(balance);
 
         // ---- behaviors ----
@@ -82,7 +88,7 @@ public static class BuildPrototype
                           Vector2[] pts, int[] facing, bool front, params string[] beh)
         {
             var f = LoadOrCreate<FurnitureData>($"{DataDir}/Furniture/{id}.asset");
-            f.id = id; f.displayName = name; f.tier = FurnitureTier.Common; f.price = price; f.mood = mood;
+            f.id = id; f.displayName = name; f.tier = FurnitureTier.Common; f.price = price; f.starPrice = 0; f.mood = mood; f.set = null;
             f.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtFurn}/{sprite}.png");
             if (!f.sprite) Debug.LogWarning($"[BuildPrototype] missing furniture sprite {sprite}");
             f.footprint = footprint;
@@ -131,10 +137,86 @@ public static class BuildPrototype
             Fur("rug_oval", "타원 러그", 240, MoodTag.Cozy, "rug_oval", F(4, 3), P(0f, 0.75f), new[] { 0 }, true),
         };
         extra.First(f => f.id == "rug_oval").flatOnFloor = true;   // 러그도 바닥에 깔림
-        extra.First(f => f.id == "piano").tier = FurnitureTier.Premium;
+        // 고급 가구: 별로 산다 (출석 도장·오늘의 부탁으로 일주일에 10개 남짓)
+        foreach (var (pid, stars) in new[] { ("piano", 6), ("rocking_chair", 3), ("mirror", 2) })
+        {
+            var pf = extra.First(f => f.id == pid);
+            pf.tier = FurnitureTier.Premium; pf.starPrice = stars; EditorUtility.SetDirty(pf);
+        }
         // 앉거나 눕는 가구: 언제나 친구 아래에 그린다
         foreach (var f in extra) f.belowCharacters = f.id is "sofa" or "bed" or "rocking_chair" or "bench";
         foreach (var f in extra) EditorUtility.SetDirty(f);
+
+        // ---- 가구 세트 (테마) 6종: 세트마다 가구 5개 + 어울리는 벽지·바닥 ----
+        // 그림은 ImportThemeSets가 Art/Furniture/Themes/에 자른다. 칸 수 = 그림 폭(ImportThemeSets.Furniture)을 칸(0.5)으로 반올림
+        Directory.CreateDirectory(DataDir + "/Sets");
+        var sets = new List<FurnitureSetData>();
+        var themed = new List<FurnitureData>();
+        FurnitureData Th(string id, string name, int price, Vector2Int footprint, Vector2[] pts, int[] facing, bool front, params string[] beh)
+        {
+            var f = Fur(id, name, price, MoodTag.None, "Themes/" + id, footprint, pts, facing, front, beh);
+            f.tier = FurnitureTier.Theme;
+            themed.Add(f);
+            return f;
+        }
+        void Set(string id, string name, string desc, MoodTag mood, string hex, params FurnitureData[] pieces)
+        {
+            var st = LoadOrCreate<FurnitureSetData>($"{DataDir}/Sets/{id}.asset");
+            st.id = id; st.displayName = name; st.description = desc; st.mood = mood;
+            ColorUtility.TryParseHtmlString(hex, out st.color);
+            st.pieces = pieces; st.wallId = "wall_" + id; st.floorId = "floor_" + id;
+            foreach (var f in pieces) { f.set = st; f.mood = mood; EditorUtility.SetDirty(f); }
+            EditorUtility.SetDirty(st);
+            sets.Add(st);
+        }
+        // 자주 쓰는 사용 지점: 앉는 2인 가구 / 1인 의자 / 벽 쪽 앞 칸 / 바닥 깔개 / 탁자 양옆 / 작은 가구 양옆
+        Vector2[] seat2 = P(-0.45f, 0.35f, 0.45f, 0.35f), seat1 = P(0f, 0.3f), front1 = P(0f, -0.25f), rugPt = P(0f, 0.75f);
+        Vector2[] side3 = P(-1f, 0.25f, 1f, 0.25f), side4 = P(-1.25f, 0.25f, 1.25f, 0.25f), side2 = P(-0.75f, 0.25f, 0.75f, 0.25f);
+        int[] lr = { 1, -1 }, zero = { 0 }, zero2 = { 0, 0 };
+
+        Set("cottage", "꽃무늬 첫집", "크림빛 잔꽃무늬와 꿀빛 마루. 처음 꾸미는 방처럼 포근해요.", MoodTag.Cozy, "#FFE3E6",
+            Th("cottage_sofa", "꽃무늬 2인 소파", 560, F(4, 2), seat2, zero2, true, "D003", "U006", "M006"),
+            Th("cottage_rocking_chair", "꽃 흔들의자", 400, F(2, 1), seat1, zero, true, "D003", "U006"),
+            Th("cottage_rug", "꽃 러그", 260, F(4, 3), rugPt, zero, true),
+            Th("cottage_table", "둥근 꽃 탁자", 320, F(3, 2), side3, lr, false, "U007", "M008", "D008"),
+            Th("cottage_lamp", "프릴 스탠드", 230, F(2, 1), front1, zero, true));
+        Set("nook", "초록빛 책방", "세이지색 잎사귀 벽과 헤링본 마루. 조용히 책 읽기 좋은 구석이에요.", MoodTag.Cozy, "#DDEFD8",
+            Th("nook_bookshelf", "낮은 책장", 440, F(3, 1), front1, zero, true, "U003", "D009"),
+            Th("nook_reading_chair", "독서의자", 420, F(3, 1), seat1, zero, true, "U003", "D003", "U006"),
+            Th("nook_leaf_lamp", "잎사귀 스탠드", 240, F(2, 1), front1, zero, true),
+            Th("nook_book_stack", "책 더미", 160, F(2, 1), P(-0.75f, 0.25f), new[] { 1 }, true, "U003"),
+            Th("nook_side_table", "동그란 곁탁자", 200, F(2, 1), side2, lr, false, "U008", "M007", "D007"));
+        Set("jam", "잼 향기 부엌", "열매 깅엄 벽과 버터색 타일. 달콤한 냄새가 솔솔 나요.", MoodTag.Lively, "#FFE9C7",
+            Th("jam_fridge", "둥근 냉장고", 520, F(2, 1), front1, zero, true, "U008", "M007", "D007"),
+            Th("jam_sink", "민트 싱크대", 440, F(3, 1), front1, zero, true, "M009", "D009", "U009"),
+            Th("jam_oven", "작은 오븐", 460, F(3, 1), front1, zero, true, "U007", "D008", "M008"),
+            Th("jam_table", "깅엄 식탁", 500, F(4, 2), side4, lr, false, "U008", "M007", "D007", "U007", "M008", "D008"),
+            Th("jam_shelf", "잼 선반", 280, F(3, 1), front1, zero, true, "M007", "U008"));
+        Set("tearoom", "살구빛 티룸", "살구색 레이스와 복숭아빛 마루. 따뜻한 차 한 잔이 어울려요.", MoodTag.Cozy, "#FFE0CF",
+            Th("tea_low_table", "낮은 찻상", 320, F(3, 2), side3, lr, false, "U007", "M008", "D008"),
+            Th("tea_cushion", "방석", 140, F(2, 1), P(0f, 0.2f), zero, true, "U005", "M006", "D003"),
+            Th("tea_service", "찻잔 세트", 260, F(2, 1), side2, lr, false, "U007", "M008", "D008"),
+            Th("tea_cabinet", "찻잔 장식장", 360, F(3, 1), front1, zero, true, "D009", "M009"),
+            Th("tea_rug", "레이스 러그", 260, F(4, 3), rugPt, zero, true));
+        Set("starlit", "별밤 연주실", "라일락 별무늬와 보랏빛 마루. 밤마다 작은 음악회가 열려요.", MoodTag.Music, "#E6DDF5",
+            Th("star_piano", "별빛 피아노", 820, F(4, 2), front1, zero, true, "D005", "M005"),
+            Th("star_record_player", "보랏빛 레코드 플레이어", 460, F(2, 1), side2, lr, true, "D006", "D005", "M005"),
+            Th("star_moon_lamp", "달 스탠드", 240, F(2, 1), front1, zero, true),
+            Th("star_tambourine", "탬버린 받침", 300, F(2, 1), side2, lr, true, "M005", "D005"),
+            Th("star_rug", "별 러그", 260, F(4, 3), rugPt, zero, true));
+        Set("seaside", "모래알 바닷방", "하늘색 물결 벽과 유목 마루. 파도 소리가 들릴 것 같아요.", MoodTag.Garden, "#D8EEF5",
+            Th("sea_bench", "물결 벤치", 340, F(4, 1), P(-0.45f, 0.3f, 0.45f, 0.3f), zero2, true, "D003", "M006"),
+            Th("sea_shell_table", "조개 테이블", 320, F(3, 2), side3, lr, false, "U008", "M007", "D007"),
+            Th("sea_lighthouse", "등대 조명", 260, F(2, 1), front1, zero, true),
+            Th("sea_bottle_shelf", "유리병 선반", 280, F(3, 1), front1, zero, true, "D009", "M012"),
+            Th("sea_rug", "물결 러그", 260, F(4, 3), rugPt, zero, true));
+        foreach (var f in themed)
+        {
+            f.flatOnFloor = f.id is "cottage_rug" or "tea_rug" or "star_rug" or "sea_rug" or "tea_cushion";
+            f.belowCharacters = f.id is "cottage_sofa" or "cottage_rocking_chair" or "nook_reading_chair" or "sea_bench";
+            EditorUtility.SetDirty(f);
+        }
+        extra.AddRange(themed);
 
         // ---- characters ----
         CharacterConfig Chr(string id, string name, string hex, float walk, float tempo,
@@ -410,6 +492,13 @@ public static class BuildPrototype
             Opt("wall_blue_check", "하늘 체크"),
             Opt("wall_lilac_star", "라일락 별"),
             Opt("wall_yellow_flower", "노랑 꽃"),
+            // 가구 세트 벽지 (세트 순서)
+            Opt("wall_cottage", "크림색 잔꽃무늬"),
+            Opt("wall_nook", "세이지색 잎사귀 줄무늬"),
+            Opt("wall_jam", "열매 장식 깅엄 체크"),
+            Opt("wall_tearoom", "살구색 레이스 무늬"),
+            Opt("wall_starlit", "라일락색 별무늬"),
+            Opt("wall_seaside", "하늘색 물결과 조개무늬"),
         };
         theme.floors = new[]
         {
@@ -419,9 +508,19 @@ public static class BuildPrototype
             Opt("floor_tatami", "다다미"),
             Opt("floor_tile_mint", "민트 타일"),
             Opt("floor_tile_pink", "분홍 타일"),
+            // 가구 세트 바닥 (세트 순서)
+            Opt("floor_cottage", "꿀빛 오크 마루"),
+            Opt("floor_nook", "월넛 헤링본 마루"),
+            Opt("floor_jam", "버터색 체크 타일"),
+            Opt("floor_tearoom", "옅은 복숭아빛 마루"),
+            Opt("floor_starlit", "보랏빛 목재 마루"),
+            Opt("floor_seaside", "모래색 유목 마루"),
         };
         foreach (var o in theme.walls.Concat(theme.floors))
             if (!o.preview) throw new System.Exception("missing tile " + o.id);
+        foreach (var st in sets)
+            if (!theme.walls.Any(o => o.id == st.wallId) || !theme.floors.Any(o => o.id == st.floorId))
+                throw new System.Exception("set room tiles missing for " + st.id);
 
         // 벽 장식 (상호작용 없음). 피벗 = 아래 가운데
         var wall = new GameObject("Wall_Decor").transform;
@@ -459,9 +558,12 @@ public static class BuildPrototype
         var bag = sys.AddComponent<GiftBag>();
         bag.startingItems = new List<GiftBag.Entry> { new GiftBag.Entry { gift = gFlower, count = 1 } };   // 처음 한 번 건네 보도록
         sys.AddComponent<GiftSystem>().balance = balance;
-        sys.AddComponent<RoomScore>().balance = balance;
+        var roomScore = sys.AddComponent<RoomScore>();
+        roomScore.balance = balance;
+        roomScore.sets = sets.ToArray();
         sys.AddComponent<OfflineReward>().balance = balance;
         sys.AddComponent<AlbumSystem>().data = BuildAlbum();
+        sys.AddComponent<DailySystem>();   // 출석 도장·오늘의 부탁
         var save = sys.AddComponent<SaveSystem>();
         save.giftCatalog = giftList;
 

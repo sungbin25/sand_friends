@@ -61,7 +61,7 @@ namespace SandFriends
             CharacterController2D.BehaviorDiscovered -= OnDiscovered;
             AffectionSystem.StageUp -= OnStageUp;
             CharacterTouch.Reacted -= OnReacted;
-            if (Wallet.I) Wallet.I.Changed -= OnWallet;
+            if (Wallet.I) { Wallet.I.Changed -= OnWallet; Wallet.I.StarsChanged -= OnWallet; }
         }
 
         void OnDestroy()
@@ -71,7 +71,11 @@ namespace SandFriends
 
         void Start()
         {
-            if (Wallet.I) { Wallet.I.Changed -= OnWallet; Wallet.I.Changed += OnWallet; }
+            if (Wallet.I)
+            {
+                Wallet.I.Changed -= OnWallet; Wallet.I.Changed += OnWallet;
+                Wallet.I.StarsChanged -= OnWallet; Wallet.I.StarsChanged += OnWallet;   // 별로 산 고급 가구도 '산 가구'
+            }
             if (!_begun) Begin(null);   // 저장 시스템이 없을 때
         }
 

@@ -11,6 +11,12 @@ namespace SandFriends.DebugTools
         public bool visible = false;
         GUIStyle _box, _label;
 
+        // 출시 빌드(개발 빌드가 아님)에서는 감춘다. 에디터·개발 빌드에서는 그대로
+        void Awake()
+        {
+            if (!Debug.isDebugBuild) enabled = false;
+        }
+
         void OnGUI()
         {
             float scale = Screen.height / 1920f * 2.2f;

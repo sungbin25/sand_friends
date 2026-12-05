@@ -13,8 +13,12 @@ namespace SandFriends
         public string displayName;
         public FurnitureTier tier;
         public int price;
+        [Tooltip("0보다 크면 모래알 대신 별로 산다 (고급 가구)")]
+        public int starPrice;
         public MoodTag mood;
         public Sprite sprite;
+        [Tooltip("속한 가구 세트 (테마). 없으면 일반 가구")]
+        public FurnitureSetData set;
 
         [Header("배치")]
         [Tooltip("차지하는 바닥 칸 수 (가로 × 세로, 칸 = 0.5유닛)")]

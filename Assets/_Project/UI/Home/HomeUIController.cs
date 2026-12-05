@@ -33,7 +33,7 @@ namespace SandFriends.UI
         public bool FriendsOpen { get; private set; }
         public bool ShopOpen { get; private set; }
         public bool GiftPickerOpen { get; private set; }
-        public enum ShopTab { Furniture, Gift }
+        public enum ShopTab { Furniture, Set, Gift }
         public ShopTab CurrentShopTab { get; private set; }
         CharacterController2D _giftTarget;
         VisualElement _giftPicker, _giftSheet, _giftEmpty;
@@ -99,6 +99,8 @@ namespace SandFriends.UI
             OfflineReward.Ready -= OnOfflineReady;
             OfflineReward.Ready += OnOfflineReady;
             HookAlbum(true);
+            HookDaily(true);
+            HookSets(true);
             if (Inventory.I)
             {
                 Inventory.I.Changed -= RefreshDecorate;
@@ -114,6 +116,8 @@ namespace SandFriends.UI
             RoomScore.GradeChanged -= OnRoomGradeChanged;
             OfflineReward.Ready -= OnOfflineReady;
             HookAlbum(false);
+            HookDaily(false);
+            HookSets(false);
             if (DecorateMode.I) { DecorateMode.I.StateChanged -= RefreshDecorate; DecorateMode.I.Message -= OnDecorateMessage; }
             if (Inventory.I) Inventory.I.Changed -= RefreshDecorate;
         }
@@ -169,6 +173,7 @@ namespace SandFriends.UI
             _giftPicker.RegisterCallback<PointerDownEvent>(e => { if (e.target == _giftPicker) CloseGiftPicker(); });
             root.Q<Button>("tab-shop-furniture").clicked += () => SetShopTab(ShopTab.Furniture);
             root.Q<Button>("tab-shop-gift").clicked += () => SetShopTab(ShopTab.Gift);
+            root.Q<Button>("tab-shop-set").clicked += () => SetShopTab(ShopTab.Set);
 
             SetIcon("nav-shop-icon", shopIcon);
             SetIcon("nav-decorate-icon", decorateIcon);
@@ -185,6 +190,8 @@ namespace SandFriends.UI
             root.Q<Button>("sel-store").clicked += StoreSelected;
             root.Q<Button>("friends-close").clicked += CloseFriends;
             BindAlbum(root);
+            BindSettings(root);
+            BindDaily(root);
             // 시트 바깥(어두운 곳)을 누르면 닫기
             _friends.RegisterCallback<PointerDownEvent>(e => { if (e.target == _friends) CloseFriends(); });
 
@@ -228,7 +235,11 @@ namespace SandFriends.UI
             _friendsSheet.style.paddingBottom = sp4 + bottom;
             _friends.style.paddingTop = top;
             _toast.style.top = 500f + top;
-            if (_albumSheet != null) { _albumSheet.style.paddingBottom = sp4 + bottom; _album.style.paddingTop = top; }   // 상단 HUD(모래알·먼지·방 등급·버프) 아래
+            if (_albumSheet != null) { _albumSheet.style.paddingBottom = sp4 + bottom; _album.style.paddingTop = top; }
+            if (_settingsSheet != null) { _settingsSheet.style.paddingBottom = sp4 + bottom; _settings.style.paddingTop = top; }
+            if (_hudSettings != null) { _hudSettings.style.top = sp5 + top; _hudSettings.style.right = sp4 + (screen.x - safe.xMax) * k; }
+            if (_hudDaily != null) { _hudDaily.style.top = sp5 + 116f + top; _hudDaily.style.right = sp4 + (screen.x - safe.xMax) * k; }
+            if (_dailySheet != null) { _dailySheet.style.paddingBottom = sp4 + bottom; _daily.style.paddingTop = top; }   // 상단 HUD(모래알·먼지·방 등급·버프) 아래
         }
 
         void SetIcon(string name, Sprite s)
@@ -241,6 +252,8 @@ namespace SandFriends.UI
         {
             ApplySafeArea();
             UpdateAlbum();
+            UpdateDaily();
+            UpdateBack();
             if (_toast != null && _toastUntil > 0f && Time.unscaledTime > _toastUntil)
             {
                 _toastUntil = 0f;
@@ -274,6 +287,8 @@ namespace SandFriends.UI
         public void OpenDecorate()
         {
             if (DecorateMode.I == null) return;
+            CloseSettings();
+            CloseDaily();
             CloseAlbum();
             CloseFriends();
             CloseShop();
@@ -343,12 +358,22 @@ namespace SandFriends.UI
                 sw.AddToClassList("theme-swatch");
                 var pic = o.preview ? o.preview : o.tile;
                 if (pic) sw.style.backgroundImage = new StyleBackground(pic);
-                var name = new Label(o.displayName) { pickingMode = PickingMode.Ignore };
+                var name = new Label(TwoLines(o.displayName)) { pickingMode = PickingMode.Ignore };
                 name.AddToClassList("inv-name");
                 card.Add(sw); card.Add(name);
                 _themeScroll.Add(card);
             }
             _themeScroll.schedule.Execute(() => _themeScroll.scrollOffset = new Vector2(x, 0f));
+        }
+
+        /// <summary>긴 이름은 가운데에 가까운 띄어쓰기에서 두 줄로 (한글은 글자 단위로 끊기므로 직접 나눈다).</summary>
+        static string TwoLines(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.Length <= 7) return text;
+            int mid = text.Length / 2, best = -1;
+            for (int i = 0; i < text.Length; i++)
+                if (text[i] == ' ' && (best < 0 || Mathf.Abs(i - mid) <= Mathf.Abs(best - mid))) best = i;
+            return best < 0 ? text : text.Substring(0, best) + "\n" + text.Substring(best + 1);
         }
 
         public void PlaceFromInventory(FurnitureData d)
@@ -363,6 +388,8 @@ namespace SandFriends.UI
             bool on = dm.Active;
             _decorate.EnableInClassList("hidden", !on);
             _nav.EnableInClassList("hidden", on);
+            _hudSettings?.EnableInClassList("hidden", on);
+            _hudDaily?.EnableInClassList("hidden", on);
             if (!on) return;
 
             int placed = dm.PlacedCount, max = FurnitureManager.I.maxPlaced;
@@ -426,6 +453,8 @@ namespace SandFriends.UI
         public void OpenFriends()
         {
             if (Root == null) return;
+            CloseSettings();
+            CloseDaily();
             CloseAlbum();
             CloseShop();
             CloseGiftPicker();
@@ -453,6 +482,8 @@ namespace SandFriends.UI
         public void OpenShop(ShopTab tab)
         {
             if (Root == null) return;
+            CloseSettings();
+            CloseDaily();
             CloseAlbum();
             CloseFriends();
             CloseGiftPicker();
@@ -486,10 +517,12 @@ namespace SandFriends.UI
         public bool Buy(FurnitureData d)
         {
             if (!d || !Wallet.I || !Inventory.I) return false;
-            if (!Wallet.I.TrySpend(d.price, "shop:" + d.id))
+            if (!Wallet.I.TryBuy(d))
             {
                 UISound?.Invoke("error");
-                ShowToast($"모래알이 {d.price - Wallet.I.Sand:N0}개 모자라요");
+                ShowToast(d.starPrice > 0
+                    ? $"별이 {d.starPrice - Wallet.I.Stars:N0}개 모자라요. 출석 도장과 오늘의 부탁으로 모아요"
+                    : $"모래알이 {d.price - Wallet.I.Sand:N0}개 모자라요");
                 return false;
             }
             Inventory.I.Add(d);
@@ -592,21 +625,36 @@ namespace SandFriends.UI
             _shopList.Clear();
             Root.Q("tab-shop-furniture").EnableInClassList("deco-tab--on", CurrentShopTab == ShopTab.Furniture);
             Root.Q("tab-shop-gift").EnableInClassList("deco-tab--on", CurrentShopTab == ShopTab.Gift);
-            Root.Q<Label>("shop-hint").text = CurrentShopTab == ShopTab.Gift
-                ? "산 선물은 가방에 담겨요. 친구 화면에서 건네 보세요."
-                : "산 가구는 보관함으로 가요. 꾸미기에서 방에 놓아 보세요.";
+            Root.Q("tab-shop-set").EnableInClassList("deco-tab--on", CurrentShopTab == ShopTab.Set);
+            Root.Q<Label>("shop-hint").text = CurrentShopTab switch
+            {
+                ShopTab.Gift => "산 선물은 가방에 담겨요. 친구 화면에서 건네 보세요.",
+                ShopTab.Set => "같은 세트 가구를 3개 이상 놓으면 방 점수가 더 올라요. 어울리는 벽지·바닥은 꾸미기에서 골라요.",
+                _ => "산 가구는 보관함으로 가요. 꾸미기에서 방에 놓아 보세요.",
+            };
             if (CurrentShopTab == ShopTab.Gift)
             {
                 RefreshGiftShop(Wallet.I ? Wallet.I.Sand : 0);
                 _shopList.schedule.Execute(() => _shopList.scrollOffset = new Vector2(0f, y));
                 return;
             }
+            if (CurrentShopTab == ShopTab.Set)
+            {
+                RefreshSetShop();
+                _shopList.schedule.Execute(() => _shopList.scrollOffset = new Vector2(0f, y));
+                return;
+            }
             if (catalog == null) return;
             var items = new List<FurnitureData>(catalog);
-            items.RemoveAll(f => !f);
+            items.RemoveAll(f => !f || f.set);   // 세트 가구는 '세트' 탭에서
             items.Sort((a, b) => a.price != b.price ? a.price.CompareTo(b.price) : string.CompareOrdinal(a.id, b.id));
-            int sand = Wallet.I ? Wallet.I.Sand : 0;
-            foreach (var d in items)
+            foreach (var d in items) _shopList.Add(FurnitureCard(d));
+            _shopList.schedule.Execute(() => _shopList.scrollOffset = new Vector2(0f, y));
+        }
+
+        /// <summary>상점 가구 카드 하나 (그림 · 이름 · 점수 · 좋아하는 친구 · 보유 · 사기 버튼).</summary>
+        VisualElement FurnitureCard(FurnitureData d)
+        {
             {
                 var data = d;
                 var card = new VisualElement();
@@ -646,18 +694,20 @@ namespace SandFriends.UI
 
                 var buy = new Button(() => Buy(data)) { name = "buy-" + d.id };
                 buy.AddToClassList("shop-buy");
-                buy.EnableInClassList("shop-buy--poor", sand < d.price);
+                bool star = d.starPrice > 0;
+                buy.EnableInClassList("shop-buy--star", star);
+                buy.EnableInClassList("shop-buy--poor", !Wallet.I || !Wallet.I.CanAfford(d));
                 var bi = new VisualElement { pickingMode = PickingMode.Ignore };
                 bi.AddToClassList("shop-buy-icon");
-                if (sandIcon) bi.style.backgroundImage = new StyleBackground(sandIcon);
-                var price = new Label(d.price.ToString("N0")) { pickingMode = PickingMode.Ignore };
+                if (star) bi.AddToClassList("shop-buy-icon--star");
+                else if (sandIcon) bi.style.backgroundImage = new StyleBackground(sandIcon);
+                var price = new Label((star ? d.starPrice : d.price).ToString("N0")) { pickingMode = PickingMode.Ignore };
                 price.AddToClassList("shop-buy-price");
                 price.AddToClassList("bold");
                 buy.Add(bi); buy.Add(price);
                 card.Add(buy);
-                _shopList.Add(card);
+                return card;
             }
-            _shopList.schedule.Execute(() => _shopList.scrollOffset = new Vector2(0f, y));
         }
 
         /// <summary>받침 있는 말 뒤에는 '을', 없으면 '를'.</summary>
@@ -922,6 +972,7 @@ namespace SandFriends.UI
             var b = AffectionSystem.I ? AffectionSystem.I.balance : null;
             string stageName = b ? b.AffectionStageName(to) : $"{to}단계";
             ShowToast($"{c.config.displayName}{WaGwa(c.config.displayName)} 더 가까워졌어요! ♥ {stageName}", 3f);
+            GameSettings.Vibrate();
             UISound?.Invoke("affection_up");
         }
 
@@ -952,7 +1003,9 @@ namespace SandFriends.UI
             float t = top ? 1f : Mathf.Clamp01((b.score - lo) / Mathf.Max(1f, hi - lo));
             _decoRoomFill.style.width = Length.Percent(t * 100f);
             string clean = b.cleanliness < 0.999f ? $" · 먼지로 청결 {b.cleanliness * 100f:0}%" : "";
-            _decoRoomNext.text = top ? $"최고 등급이에요!{clean}" : $"다음 등급까지 {rs.ToNextGrade:0}점{clean}";
+            string set = DecoSetLine();
+            _decoRoomNext.text = (top ? $"최고 등급이에요!{clean}" : $"다음 등급까지 {rs.ToNextGrade:0}점{clean}")
+                + (set != null ? $"\n세트 {set}" : "");
         }
 
         /// <summary>가구 점수 · 분위기 (꾸미기 선택 줄은 좋아하는 친구까지).</summary>

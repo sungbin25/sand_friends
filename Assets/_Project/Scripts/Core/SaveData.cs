@@ -17,6 +17,7 @@ namespace SandFriends
         public double gameSeconds;      // 그때의 게임 시계
 
         public int sand;
+        public int stars;
         public List<IdCount> inventory = new List<IdCount>();
         public List<IdCount> gifts = new List<IdCount>();
 
@@ -30,6 +31,30 @@ namespace SandFriends
         public List<CharacterSave> characters = new List<CharacterSave>();
         public AlbumSave album = new AlbumSave();
         public bool prologueDone;       // 첫날 프롤로그를 끝까지 보거나 건너뜀
+        public DailySave daily = new DailySave();
+    }
+
+    [Serializable]
+    public class DailySave
+    {
+        public int stampCount;          // 지금 도장판에 찍은 수 (0..7)
+        public int lastStampDay = -1;   // 마지막으로 도장을 찍은 날 (DailySystem.DayNumber)
+        public int cards;               // 다 채운 도장판 수
+        public int requestDay = -1;     // 아래 부탁이 만들어진 날
+        public List<DailyRequestSave> requests = new List<DailyRequestSave>();
+        public bool bonusClaimed;       // 세 부탁을 다 들어준 보너스를 받음
+        public int autoOpenDay = -1;    // 오늘 화면을 저절로 띄운 날
+    }
+
+    [Serializable]
+    public class DailyRequestSave
+    {
+        public int kind;                // DailySystem.Kind
+        public string characterId;
+        public string param;            // 행동 id 등
+        public int need;
+        public int progress;
+        public bool claimed;
     }
 
     [Serializable]

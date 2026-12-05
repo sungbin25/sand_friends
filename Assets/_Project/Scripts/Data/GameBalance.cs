@@ -121,15 +121,25 @@ namespace SandFriends
         [Header("방 점수 (가구 점수 → 생산 배율)")]
         [Tooltip("가구 기본 점수 = 가격 ÷ 이 값")]
         public float furnitureScorePriceDivisor = 20f;
-        [Tooltip("프리미엄·특별·테마 가구 점수 배수")]
+        [Tooltip("프리미엄·특별 가구 점수 배수")]
         public float furnitureScoreTierMultiplier = 1.5f;
+        [Tooltip("세트(테마) 가구 점수 배수. 세트 가구의 몫은 세트 보너스로 받는다")]
+        public float themeFurnitureScoreMultiplier = 1f;
         [Tooltip("기본이 아닌 벽지·바닥 하나당 꾸밈 보너스")]
         public int themeScoreBonus = 5;
         [Tooltip("같은 분위기 가구 수 → 가구 점수 합 보너스 (예: 3개 이상 +10%, 5개 이상 +20%)")]
         public int[] moodSetCounts = { 3, 5 };
         public float[] moodSetBonus = { 0.1f, 0.2f };
+        [Tooltip("가구 세트(테마): 같은 세트 가구를 놓은 수 → 방 점수 보너스 (예: 3개 +20점, 5개 다 +50점)")]
+        public int[] furnitureSetCounts = { 3, 5 };
+        public int[] furnitureSetBonus = { 20, 50 };
+        [Tooltip("세트 가구가 3개 이상일 때 세트 벽지·바닥이면 하나당 더하는 점수")]
+        public int furnitureSetMatchBonus = 15;
+        // 기준 (가구 최대 8개): 처음 가구 5개 ≈ 60 → 2등급, 싼 가구로 가득 ≈ 100 → 3등급,
+        // 비싼 일반 가구로 가득 ≈ 240 또는 세트 완성 + 벽지·바닥 ≈ 170~220 → 4등급,
+        // 세트 완성 + 벽지·바닥 + 좋은 가구 3개 ≈ 260~300 → 5등급 (꿈의 방은 세트가 있어야 닿는다)
         [Tooltip("방 등급 기준 점수 (2등급부터)")]
-        public int[] roomGradeThresholds = { 30, 60, 100, 150 };
+        public int[] roomGradeThresholds = { 40, 100, 170, 260 };
         [Tooltip("방 등급별 생산 배율 (1등급부터)")]
         public float[] roomGradeMultipliers = { 1f, 1.15f, 1.3f, 1.5f, 1.7f };
         public string[] roomGradeNames = { "텅 빈 방", "아담한 방", "포근한 방", "멋진 방", "꿈의 방" };

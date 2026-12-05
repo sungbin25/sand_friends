@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0d9ffeaa7b144e47a00f0d874060d2d, type: 3}
+  m_Name: nook
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.FurnitureSetData
+  id: nook
+  displayName: "\uCD08\uB85D\uBE5B \uCC45\uBC29"
+  description: "\uC138\uC774\uC9C0\uC0C9 \uC78E\uC0AC\uADC0 \uBCBD\uACFC \uD5E4\uB9C1\uBCF8 \uB9C8\uB8E8. \uC870\uC6A9\uD788 \uCC45 \uC77D\uAE30 \uC88B\uC740 \uAD6C\uC11D\uC774\uC5D0\uC694."
+  mood: 1
+  pieces:
+  - {fileID: 11400000, guid: 2aec6b4a61285da40bf1c91d9ed4eabe, type: 2}
+  - {fileID: 11400000, guid: 79471834158ac9a478b194b8521de918, type: 2}
+  - {fileID: 11400000, guid: 07882be71233a5c4f92efabb85504942, type: 2}
+  - {fileID: 11400000, guid: 514e634fb89f45140b0b0a782a6c9867, type: 2}
+  - {fileID: 11400000, guid: a7d08f74c68a4474b87ac68d57654262, type: 2}
+  wallId: wall_nook
+  floorId: floor_nook
+  color: {r: 0.8666667, g: 0.9372549, b: 0.84705883, a: 1}

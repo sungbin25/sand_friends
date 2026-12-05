@@ -75,12 +75,16 @@ MonoBehaviour:
   dustyFurnitureMultiplier: 0.5
   furnitureScorePriceDivisor: 20
   furnitureScoreTierMultiplier: 1.5
+  themeFurnitureScoreMultiplier: 1
   themeScoreBonus: 5
   moodSetCounts: 0300000005000000i
   moodSetBonus:
   - 0.1
   - 0.2
-  roomGradeThresholds: 1e0000003c0000006400000096000000i
+  furnitureSetCounts: 0300000005000000i
+  furnitureSetBonus: 1400000032000000i
+  furnitureSetMatchBonus: 15
+  roomGradeThresholds: 2800000064000000aa00000004010000i
   roomGradeMultipliers:
   - 1
   - 1.15

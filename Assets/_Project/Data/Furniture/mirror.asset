@@ -14,10 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SandFriends.FurnitureData
   id: mirror
   displayName: "\uAC70\uC6B8"
-  tier: 0
+  tier: 1
   price: 260
+  starPrice: 2
   mood: 2
   sprite: {fileID: 21300000, guid: a08c8932078c26a4b9c2743185dfc7df, type: 3}
+  set: {fileID: 0}
   footprint: {x: 2, y: 1}
   advertisements: []
   usePoints:

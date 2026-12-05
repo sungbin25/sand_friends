@@ -59,7 +59,7 @@ namespace SandFriends.UI
             if (AlbumSystem.I) { AlbumSystem.I.Changed += RefreshAlbumBadge; AlbumSystem.I.IsBusy = AlbumBusy; }
         }
 
-        bool AlbumBusy() => OfflineOpen || AlbumDetailOpen || GiftPickerOpen || Root == null;
+        bool AlbumBusy() => OfflineOpen || AlbumDetailOpen || GiftPickerOpen || SettingsOpen || DailyOpen || ConfirmOpen || Root == null;
 
         /// <summary>너비가 정해지면 높이를 같게 (정사각형 사진).</summary>
         static void KeepSquare(VisualElement el)
@@ -85,6 +85,8 @@ namespace SandFriends.UI
         public void OpenAlbum()
         {
             if (Root == null || _album == null) return;
+            CloseSettings();
+            CloseDaily();
             CloseFriends();
             CloseShop();
             CloseGiftPicker();
@@ -254,6 +256,7 @@ namespace SandFriends.UI
         {
             if (Root == null) return;
             UISound?.Invoke("album_capture");
+            GameSettings.Vibrate();
             int reward = AlbumSystem.I && AlbumSystem.I.data ? AlbumSystem.I.data.Reward(e.grade) : 0;
             ShowToast(reward > 0 ? $"찰칵! 추억이 찍혔어요 · 「{e.title}」 +{reward}" : $"찰칵! 추억이 찍혔어요 · 「{e.title}」", 3f);
 
@@ -312,8 +315,10 @@ namespace SandFriends.UI
             var home = Root.Q("home");
             home?.EnableInClassList("home--prologue", on);
             _nav?.SetEnabled(!on);
+            _hudSettings?.SetEnabled(!on);
+            _hudDaily?.SetEnabled(!on);
             Root.Q("prologue-skip")?.EnableInClassList("hidden", !on);
-            if (on) { CloseAlbum(); CloseFriends(); CloseShop(); CloseGiftPicker(); }
+            if (on) { CloseConfirm(); CloseSettings(); CloseDaily(); CloseAlbum(); CloseFriends(); CloseShop(); CloseGiftPicker(); }
         }
 
         void BindPrologue(VisualElement root)

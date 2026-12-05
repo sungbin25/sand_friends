@@ -1,0 +1,12 @@
+var ps = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.PanelSettings>("Assets/_Project/UI/PanelSettings.asset");
+var pr = UnityEngine.Object.FindAnyObjectByType<UnityEngine.UIElements.PanelRenderer>();
+var so = new UnityEditor.SerializedObject(pr);
+so.FindProperty("m_PanelSettings").objectReferenceValue = ps;
+so.ApplyModifiedProperties();
+UnityEditor.EditorUtility.SetDirty(pr);
+var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+bool saved = UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+var so2 = new UnityEditor.SerializedObject(pr);
+var v = so2.FindProperty("m_PanelSettings").objectReferenceValue;
+return $"saved={saved} inMemory={(v ? v.name : "null")} persistent={UnityEditor.EditorUtility.IsPersistent(ps)} id={UnityEditor.AssetDatabase.GetAssetPath(ps)}";
