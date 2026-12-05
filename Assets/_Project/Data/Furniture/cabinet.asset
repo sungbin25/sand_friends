@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bad4e47c09609e45b66d511d2d71c58, type: 3}
+  m_Name: cabinet
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.FurnitureData
+  id: cabinet
+  displayName: "\uC7A5\uC2DD\uC7A5"
+  tier: 0
+  price: 340
+  mood: 1
+  sprite: {fileID: 21300000, guid: d171164a992d6354c98978a7047b21eb, type: 3}
+  footprint: {x: 3, y: 1}
+  advertisements:
+  - {fileID: 11400000, guid: 5fd4bf235a33ba547a4e6b2ff78cf3a0, type: 2}
+  - {fileID: 11400000, guid: 90da7eec9c893a544a8fba2d6d0fa2a4, type: 2}
+  usePoints:
+  - {x: 0, y: -0.25}
+  useFacing: 00000000i
+  userInFront: 1
+  flatOnFloor: 0
+  belowCharacters: 0

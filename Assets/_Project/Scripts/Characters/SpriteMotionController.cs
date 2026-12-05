@@ -13,12 +13,15 @@ namespace SandFriends
         [Tooltip("캐릭터 기본 크기")]
         public float baseScale = 0.8f;
         public float tempo = 1f;
+        [Tooltip("잡혀서 흔들리는 각도 (도, 화면 기준). 피벗(머리 위)을 축으로 돈다")]
+        public float swing;
 
         public MotionType Motion { get; private set; } = MotionType.Breathe;
         public Sprite CurrentPose => spriteRenderer ? spriteRenderer.sprite : null;
 
         float _t;
         float _popTimer;
+        float _squishTimer, _squishDuration;
         int _facing = 1;
         float _phase;
 
@@ -50,6 +53,13 @@ namespace SandFriends
         }
 
         public void Pop() => _popTimer = PopDuration;
+
+        /// <summary>말랑거림: 가로세로가 번갈아 늘었다 줄며 잦아든다 (쓰다듬기).</summary>
+        public void Squish(float seconds)
+        {
+            _squishDuration = Mathf.Max(0.1f, seconds);
+            _squishTimer = _squishDuration;
+        }
 
         void LateUpdate()
         {
@@ -125,8 +135,16 @@ namespace SandFriends
                 sx += 0.08f * k; sy -= 0.08f * k;
             }
 
+            if (_squishTimer > 0f)
+            {
+                _squishTimer -= dt;
+                float k = Mathf.Clamp01(_squishTimer / _squishDuration);
+                float w = Mathf.Sin((1f - k) * Mathf.PI * 6f) * 0.09f * k;
+                sx += w; sy -= w;
+            }
+
             visual.localPosition = pos;
-            visual.localRotation = Quaternion.Euler(0f, 0f, rot * _facing);
+            visual.localRotation = Quaternion.Euler(0f, 0f, rot * _facing + swing);
             visual.localScale = new Vector3(baseScale * sx * _facing, baseScale * sy, 1f);
         }
 

@@ -32,5 +32,8 @@ namespace SandFriends
 
         [Tooltip("바닥에 까는 가구(방석·러그): 항상 친구들보다 아래에 그린다")]
         public bool flatOnFloor;
+
+        [Tooltip("앉거나 눕는 가구(의자·소파·침대): 친구가 앞에 있든 위에 앉았든 친구 아래에 그린다. 다른 가구와는 앞뒤를 맞춘다")]
+        public bool belowCharacters;
     }
 }

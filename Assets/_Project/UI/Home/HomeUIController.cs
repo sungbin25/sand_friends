@@ -10,7 +10,7 @@ namespace SandFriends.UI
     /// 상태마다 공개 메서드를 두어 테스트·다른 스크립트가 직접 부를 수 있게 한다.
     /// </summary>
     [RequireComponent(typeof(PanelRenderer))]
-    public class HomeUIController : MonoBehaviour
+    public partial class HomeUIController : MonoBehaviour
     {
         [Tooltip("친구 화면의 '선호 가구' 계산에 쓰는 전체 가구 목록")]
         public FurnitureData[] catalog;
@@ -20,22 +20,45 @@ namespace SandFriends.UI
         public Sprite decorateIcon;
         public Sprite albumIcon;
         public Sprite friendsIcon;
+        [Tooltip("상점 가격·지갑 표시 아이콘")]
+        public Sprite sandIcon;
+        [Tooltip("상점 '선물' 탭 목록")]
+        public GiftData[] gifts;
+        public Sprite giftIcon;
 
-        /// <summary>효과음 연결 지점: "click", "open", "close", "place", "store", "error".</summary>
+        /// <summary>효과음 연결 지점: "click", "open", "close", "place", "store", "error", "affection_up".</summary>
         public event Action<string> UISound;
 
         public VisualElement Root { get; private set; }
         public bool FriendsOpen { get; private set; }
+        public bool ShopOpen { get; private set; }
+        public bool GiftPickerOpen { get; private set; }
+        public enum ShopTab { Furniture, Gift }
+        public ShopTab CurrentShopTab { get; private set; }
+        CharacterController2D _giftTarget;
+        VisualElement _giftPicker, _giftSheet, _giftEmpty;
+        ScrollView _giftList;
 
         PanelRenderer _renderer;
         int _version = -1;
 
-        VisualElement _nav, _decorate, _decoTop, _decoBottom, _selection, _friends, _friendsSheet;
+        VisualElement _nav, _decorate, _decoTop, _decoBottom, _selection, _friends, _friendsSheet, _shop, _shopSheet;
+        ScrollView _shopList;
+        Label _shopWallet;
         Rect _appliedSafeArea;
         Vector2 _appliedScreen;
         Label _decoCount, _selName, _selHint, _invEmpty, _toast;
         ScrollView _invScroll, _friendList;
-        float _toastUntil, _friendsRefresh;
+        float _toastUntil, _friendsRefresh, _lastPointerActivity = -1f;
+        ScrollView _themeScroll;
+        VisualElement _offline, _offlineCard, _offlineRows, _decoRoomFill;
+        Label _offlineAway, _offlineAmount, _offlineTip, _decoRoom, _decoRoomNext;
+        public bool OfflineOpen { get; private set; }
+        float _roomRefresh;
+        (int added, float away)? _deferredDustToast;
+
+        public enum DecoTab { Furniture, Wall, Floor }
+        public DecoTab CurrentDecoTab { get; private set; }
 
         static readonly string[] PeriodNames = { "아침", "낮", "저녁", "밤" };
 
@@ -64,6 +87,18 @@ namespace SandFriends.UI
                 DecorateMode.I.Message += OnDecorateMessage;
                 DecorateMode.I.IsPointerOverUI = IsPointerOverUI;
             }
+            if (CharacterTouch.I) CharacterTouch.I.IsPointerOverUI = IsPointerOverUI;
+            AffectionSystem.StageUp -= OnAffectionStageUp;
+            AffectionSystem.StageUp += OnAffectionStageUp;
+            DustManager.Accumulated -= OnDustAccumulated;
+            DustManager.Accumulated += OnDustAccumulated;
+            DustManager.AllCleared -= OnDustAllClearedToast;
+            DustManager.AllCleared += OnDustAllClearedToast;
+            RoomScore.GradeChanged -= OnRoomGradeChanged;
+            RoomScore.GradeChanged += OnRoomGradeChanged;
+            OfflineReward.Ready -= OnOfflineReady;
+            OfflineReward.Ready += OnOfflineReady;
+            HookAlbum(true);
             if (Inventory.I)
             {
                 Inventory.I.Changed -= RefreshDecorate;
@@ -73,6 +108,12 @@ namespace SandFriends.UI
 
         void Unhook()
         {
+            AffectionSystem.StageUp -= OnAffectionStageUp;
+            DustManager.Accumulated -= OnDustAccumulated;
+            DustManager.AllCleared -= OnDustAllClearedToast;
+            RoomScore.GradeChanged -= OnRoomGradeChanged;
+            OfflineReward.Ready -= OnOfflineReady;
+            HookAlbum(false);
             if (DecorateMode.I) { DecorateMode.I.StateChanged -= RefreshDecorate; DecorateMode.I.Message -= OnDecorateMessage; }
             if (Inventory.I) Inventory.I.Changed -= RefreshDecorate;
         }
@@ -97,6 +138,37 @@ namespace SandFriends.UI
             _toast = root.Q<Label>("toast");
             _invScroll = root.Q<ScrollView>("inv-scroll");
             _friendList = root.Q<ScrollView>("friend-list");
+            _themeScroll = root.Q<ScrollView>("theme-scroll");
+            _offline = root.Q("offline");
+            _offlineCard = root.Q("offline-card");
+            _offlineRows = root.Q("offline-rows");
+            _offlineAway = root.Q<Label>("offline-away");
+            _offlineAmount = root.Q<Label>("offline-amount");
+            _offlineTip = root.Q<Label>("offline-tip");
+            root.Q<Button>("offline-claim").clicked += ClaimOffline;
+            var offIc = root.Q("offline-icon");
+            if (offIc != null && sandIcon) offIc.style.backgroundImage = new StyleBackground(sandIcon);
+            _decoRoom = root.Q<Label>("deco-room");
+            _decoRoomNext = root.Q<Label>("deco-room-next");
+            _decoRoomFill = root.Q("deco-room-fill");
+            root.Q<Button>("tab-furniture").clicked += () => SetDecoTab(DecoTab.Furniture);
+            root.Q<Button>("tab-wall").clicked += () => SetDecoTab(DecoTab.Wall);
+            root.Q<Button>("tab-floor").clicked += () => SetDecoTab(DecoTab.Floor);
+            root.Q<Button>("sel-flip").clicked += FlipSelected;
+            _shop = root.Q("shop");
+            _shopSheet = root.Q("shop-sheet");
+            _shopList = root.Q<ScrollView>("shop-list");
+            _shopWallet = root.Q<Label>("shop-wallet-value");
+            SetIcon("shop-wallet-icon", sandIcon);
+            _giftPicker = root.Q("gift-picker");
+            _giftSheet = root.Q("gift-sheet");
+            _giftList = root.Q<ScrollView>("gift-list");
+            _giftEmpty = root.Q("gift-empty");
+            root.Q<Button>("gift-close").clicked += CloseGiftPicker;
+            root.Q<Button>("gift-go-shop").clicked += () => { CloseGiftPicker(); OpenShop(ShopTab.Gift); };
+            _giftPicker.RegisterCallback<PointerDownEvent>(e => { if (e.target == _giftPicker) CloseGiftPicker(); });
+            root.Q<Button>("tab-shop-furniture").clicked += () => SetShopTab(ShopTab.Furniture);
+            root.Q<Button>("tab-shop-gift").clicked += () => SetShopTab(ShopTab.Gift);
 
             SetIcon("nav-shop-icon", shopIcon);
             SetIcon("nav-decorate-icon", decorateIcon);
@@ -105,10 +177,14 @@ namespace SandFriends.UI
 
             root.Q<Button>("nav-decorate").clicked += OpenDecorate;
             root.Q<Button>("nav-friends").clicked += OpenFriends;
+            root.Q<Button>("nav-shop").clicked += () => OpenShop();
+            root.Q<Button>("shop-close").clicked += CloseShop;
+            _shop.RegisterCallback<PointerDownEvent>(e => { if (e.target == _shop) CloseShop(); });
             root.Q<Button>("deco-done").clicked += CompleteDecorate;
             root.Q<Button>("deco-cancel").clicked += CancelDecorate;
             root.Q<Button>("sel-store").clicked += StoreSelected;
             root.Q<Button>("friends-close").clicked += CloseFriends;
+            BindAlbum(root);
             // 시트 바깥(어두운 곳)을 누르면 닫기
             _friends.RegisterCallback<PointerDownEvent>(e => { if (e.target == _friends) CloseFriends(); });
 
@@ -151,7 +227,8 @@ namespace SandFriends.UI
             _decoBottom.style.paddingBottom = sp4 + bottom;
             _friendsSheet.style.paddingBottom = sp4 + bottom;
             _friends.style.paddingTop = top;
-            _toast.style.top = 260f + top;
+            _toast.style.top = 500f + top;
+            if (_albumSheet != null) { _albumSheet.style.paddingBottom = sp4 + bottom; _album.style.paddingTop = top; }   // 상단 HUD(모래알·먼지·방 등급·버프) 아래
         }
 
         void SetIcon(string name, Sprite s)
@@ -163,12 +240,29 @@ namespace SandFriends.UI
         void Update()
         {
             ApplySafeArea();
+            UpdateAlbum();
             if (_toast != null && _toastUntil > 0f && Time.unscaledTime > _toastUntil)
             {
                 _toastUntil = 0f;
                 _toast.RemoveFromClassList("toast--on");
             }
-            if (FriendsOpen && Time.unscaledTime > _friendsRefresh)
+            if (ShopOpen && _shopWallet != null)
+            {
+                int sand = Wallet.I ? Wallet.I.Sand : 0;
+                string s = sand.ToString("N0");
+                if (_shopWallet.text != s) RefreshShop();   // 쌓이는 동안 살 수 있는 가구가 바뀐다
+            }
+            // 누르고 있는 동안은 다시 그리지 않는다 (카드 버튼 클릭이 끊기지 않게)
+            // 떼는 이벤트는 이 Update 뒤에 UI로 전달되므로, 누름·뗌 직후 잠깐도 기다린다
+            var ptr = UnityEngine.InputSystem.Pointer.current;
+            if (ptr != null && (ptr.press.isPressed || ptr.press.wasReleasedThisFrame)) _lastPointerActivity = Time.unscaledTime;
+            bool pressing = Time.unscaledTime - _lastPointerActivity < 0.35f;
+            if (DecorateMode.I && DecorateMode.I.Active && Time.unscaledTime > _roomRefresh)
+            {
+                _roomRefresh = Time.unscaledTime + 0.25f;
+                RefreshRoomScore();
+            }
+            if (FriendsOpen && !pressing && Time.unscaledTime > _friendsRefresh)
             {
                 _friendsRefresh = Time.unscaledTime + 0.5f;
                 RefreshFriends();
@@ -180,7 +274,10 @@ namespace SandFriends.UI
         public void OpenDecorate()
         {
             if (DecorateMode.I == null) return;
+            CloseAlbum();
             CloseFriends();
+            CloseShop();
+            CurrentDecoTab = DecoTab.Furniture;
             UISound?.Invoke("open");
             DecorateMode.I.Enter();
         }
@@ -203,6 +300,57 @@ namespace SandFriends.UI
             DecorateMode.I.StoreSelected();
         }
 
+        public void FlipSelected()
+        {
+            if (DecorateMode.I && DecorateMode.I.FlipSelected()) UISound?.Invoke("place");
+        }
+
+        public void SetDecoTab(DecoTab tab)
+        {
+            if (CurrentDecoTab != tab) UISound?.Invoke("click");
+            CurrentDecoTab = tab;
+            RefreshDecorate();
+        }
+
+        public void ChooseTheme(DecoTab tab, int index)
+        {
+            if (!RoomTheme.I) return;
+            if (tab == DecoTab.Wall) RoomTheme.I.SetWall(index); else RoomTheme.I.SetFloor(index);
+            UISound?.Invoke("place");
+            RefreshDecorate();
+        }
+
+        void RefreshThemes()
+        {
+            float x = _themeScroll.scrollOffset.x;
+            _themeScroll.Clear();
+            var theme = RoomTheme.I;
+            if (!theme) return;
+            bool wall = CurrentDecoTab == DecoTab.Wall;
+            var options = wall ? theme.walls : theme.floors;
+            int current = wall ? theme.WallIndex : theme.FloorIndex;
+            if (options == null) return;
+            for (int i = 0; i < options.Length; i++)
+            {
+                int index = i;
+                var o = options[i];
+                var tab = CurrentDecoTab;
+                var card = new Button(() => ChooseTheme(tab, index)) { name = $"theme-{(wall ? "wall" : "floor")}-{i}" };
+                card.AddToClassList("inv-item");
+                card.AddToClassList("theme-item");
+                card.EnableInClassList("theme-item--on", i == current);
+                var sw = new VisualElement { pickingMode = PickingMode.Ignore };
+                sw.AddToClassList("theme-swatch");
+                var pic = o.preview ? o.preview : o.tile;
+                if (pic) sw.style.backgroundImage = new StyleBackground(pic);
+                var name = new Label(o.displayName) { pickingMode = PickingMode.Ignore };
+                name.AddToClassList("inv-name");
+                card.Add(sw); card.Add(name);
+                _themeScroll.Add(card);
+            }
+            _themeScroll.schedule.Execute(() => _themeScroll.scrollOffset = new Vector2(x, 0f));
+        }
+
         public void PlaceFromInventory(FurnitureData d)
         {
             if (DecorateMode.I.PlaceFromInventory(d)) UISound?.Invoke("place");
@@ -220,6 +368,7 @@ namespace SandFriends.UI
             int placed = dm.PlacedCount, max = FurnitureManager.I.maxPlaced;
             _decoCount.text = $"가구 {placed}/{max}";
             _decoCount.EnableInClassList("deco-count--full", placed >= max);
+            RefreshRoomScore();
 
             var sel = dm.Selected;
             _selection.EnableInClassList("invisible", sel == null);   // 자리는 남겨 시트 높이가 변하지 않게 (끄는 중 카메라가 움직이지 않도록)
@@ -227,8 +376,21 @@ namespace SandFriends.UI
             {
                 _selName.text = sel.data.displayName;
                 bool bad = dm.SelectedProblem != null;
-                _selHint.text = bad ? dm.SelectedProblem : "끌어서 옮기거나, 보관할 수 있어요";
+                _selHint.text = bad ? dm.SelectedProblem : FurnitureInfo(sel.data, true);
                 _selHint.EnableInClassList("sel-hint--bad", bad);
+            }
+
+            Root.Q("tab-furniture").EnableInClassList("deco-tab--on", CurrentDecoTab == DecoTab.Furniture);
+            Root.Q("tab-wall").EnableInClassList("deco-tab--on", CurrentDecoTab == DecoTab.Wall);
+            Root.Q("tab-floor").EnableInClassList("deco-tab--on", CurrentDecoTab == DecoTab.Floor);
+            bool furnitureTab = CurrentDecoTab == DecoTab.Furniture;
+            _themeScroll.EnableInClassList("hidden", furnitureTab);
+            if (!furnitureTab)
+            {
+                _invScroll.AddToClassList("hidden");
+                _invEmpty.AddToClassList("hidden");
+                RefreshThemes();
+                return;
             }
 
             _invScroll.Clear();
@@ -264,6 +426,9 @@ namespace SandFriends.UI
         public void OpenFriends()
         {
             if (Root == null) return;
+            CloseAlbum();
+            CloseShop();
+            CloseGiftPicker();
             UISound?.Invoke("open");
             FriendsOpen = true;
             RefreshFriends();
@@ -279,6 +444,313 @@ namespace SandFriends.UI
             FriendsOpen = false;
             _friendsSheet.AddToClassList("sheet--closed");
             _friends.schedule.Execute(() => { if (!FriendsOpen) _friends.AddToClassList("hidden"); }).StartingIn(220);
+        }
+
+        // ---------- 상점 ----------
+
+        public void OpenShop() => OpenShop(ShopTab.Furniture);
+
+        public void OpenShop(ShopTab tab)
+        {
+            if (Root == null) return;
+            CloseAlbum();
+            CloseFriends();
+            CloseGiftPicker();
+            CurrentShopTab = tab;
+            UISound?.Invoke("open");
+            ShopOpen = true;
+            RefreshShop();
+            _shop.RemoveFromClassList("hidden");
+            _shopSheet.schedule.Execute(() => _shopSheet.RemoveFromClassList("sheet--closed")).StartingIn(16);
+        }
+
+        public void CloseShop()
+        {
+            if (Root == null || !ShopOpen) return;
+            UISound?.Invoke("close");
+            ShopOpen = false;
+            _shopSheet.AddToClassList("sheet--closed");
+            _shop.schedule.Execute(() => { if (!ShopOpen) _shop.AddToClassList("hidden"); }).StartingIn(220);
+        }
+
+        /// <summary>가지고 있는 수 = 보관함 + 방에 놓인 것.</summary>
+        public static int OwnedCount(FurnitureData d)
+        {
+            int n = Inventory.I ? Inventory.I.Count(d) : 0;
+            if (FurnitureManager.I)
+                foreach (var f in FurnitureManager.I.Placed) if (f && f.data == d) n++;
+            return n;
+        }
+
+        /// <summary>가구를 산다: 모래알을 쓰고 보관함에 넣는다. 모자라면 false.</summary>
+        public bool Buy(FurnitureData d)
+        {
+            if (!d || !Wallet.I || !Inventory.I) return false;
+            if (!Wallet.I.TrySpend(d.price, "shop:" + d.id))
+            {
+                UISound?.Invoke("error");
+                ShowToast($"모래알이 {d.price - Wallet.I.Sand:N0}개 모자라요");
+                return false;
+            }
+            Inventory.I.Add(d);
+            UISound?.Invoke("buy");
+            ShowToast($"{d.displayName}{EulReul(d.displayName)} 샀어요! 꾸미기에서 놓아 보세요");
+            RefreshShop();
+            return true;
+        }
+
+        public void SetShopTab(ShopTab tab)
+        {
+            if (CurrentShopTab != tab) UISound?.Invoke("click");
+            CurrentShopTab = tab;
+            _shopList.scrollOffset = Vector2.zero;
+            RefreshShop();
+        }
+
+        /// <summary>선물을 산다: 모래알을 쓰고 선물 가방에 넣는다.</summary>
+        public bool BuyGift(GiftData g)
+        {
+            if (!g || !Wallet.I || !GiftBag.I) return false;
+            if (!Wallet.I.TrySpend(g.price, "gift:" + g.id))
+            {
+                UISound?.Invoke("error");
+                ShowToast($"모래알이 {g.price - Wallet.I.Sand:N0}개 모자라요");
+                return false;
+            }
+            GiftBag.I.Add(g);
+            UISound?.Invoke("buy");
+            ShowToast($"{g.displayName}{EulReul(g.displayName)} 샀어요! 친구 화면에서 선물해 보세요");
+            RefreshShop();
+            return true;
+        }
+
+        /// <summary>반응을 보고 알게 된, 이 선물을 좋아하는 친구들 이름.</summary>
+        static string KnownLikers(GiftData g)
+        {
+            var names = new List<string>();
+            foreach (var c in CharacterController2D.All)
+                if (c.State.knownGiftTastes.Contains(g.id)) names.Add(c.config.displayName);
+            return names.Count > 0 ? "♥ " + string.Join(", ", names) : null;
+        }
+
+        void RefreshGiftShop(int sand)
+        {
+            if (gifts == null) return;
+            var items = new List<GiftData>(gifts);
+            items.RemoveAll(g => !g);
+            items.Sort((a, b) => a.price.CompareTo(b.price));
+            foreach (var g in items)
+            {
+                var data = g;
+                var card = new VisualElement();
+                card.AddToClassList("shop-item");
+                var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("gift-icon");
+                if (g.icon) icon.style.backgroundImage = new StyleBackground(g.icon);
+                var name = new Label(g.displayName) { pickingMode = PickingMode.Ignore };
+                name.AddToClassList("shop-name"); name.AddToClassList("bold");
+                card.Add(icon); card.Add(name);
+                if (!string.IsNullOrEmpty(g.description))
+                {
+                    var d = new Label(g.description) { pickingMode = PickingMode.Ignore };
+                    d.AddToClassList("shop-desc");
+                    card.Add(d);
+                }
+                string likers = KnownLikers(g);
+                if (likers != null)
+                {
+                    var lk = new Label(likers) { pickingMode = PickingMode.Ignore };
+                    lk.AddToClassList("shop-likes");
+                    card.Add(lk);
+                }
+                int owned = GiftBag.I ? GiftBag.I.Count(g) : 0;
+                if (owned > 0)
+                {
+                    var o = new Label($"가방 {owned}") { pickingMode = PickingMode.Ignore };
+                    o.AddToClassList("shop-owned");
+                    card.Add(o);
+                }
+                var buy = new Button(() => BuyGift(data)) { name = "buy-gift-" + g.id };
+                buy.AddToClassList("shop-buy");
+                buy.EnableInClassList("shop-buy--poor", sand < g.price);
+                var bi = new VisualElement { pickingMode = PickingMode.Ignore };
+                bi.AddToClassList("shop-buy-icon");
+                if (sandIcon) bi.style.backgroundImage = new StyleBackground(sandIcon);
+                var price = new Label(g.price.ToString("N0")) { pickingMode = PickingMode.Ignore };
+                price.AddToClassList("shop-buy-price"); price.AddToClassList("bold");
+                buy.Add(bi); buy.Add(price);
+                card.Add(buy);
+                _shopList.Add(card);
+            }
+        }
+
+        void RefreshShop()
+        {
+            if (_shopList == null) return;
+            _shopWallet.text = (Wallet.I ? Wallet.I.Sand : 0).ToString("N0");
+            float y = _shopList.scrollOffset.y;
+            _shopList.Clear();
+            Root.Q("tab-shop-furniture").EnableInClassList("deco-tab--on", CurrentShopTab == ShopTab.Furniture);
+            Root.Q("tab-shop-gift").EnableInClassList("deco-tab--on", CurrentShopTab == ShopTab.Gift);
+            Root.Q<Label>("shop-hint").text = CurrentShopTab == ShopTab.Gift
+                ? "산 선물은 가방에 담겨요. 친구 화면에서 건네 보세요."
+                : "산 가구는 보관함으로 가요. 꾸미기에서 방에 놓아 보세요.";
+            if (CurrentShopTab == ShopTab.Gift)
+            {
+                RefreshGiftShop(Wallet.I ? Wallet.I.Sand : 0);
+                _shopList.schedule.Execute(() => _shopList.scrollOffset = new Vector2(0f, y));
+                return;
+            }
+            if (catalog == null) return;
+            var items = new List<FurnitureData>(catalog);
+            items.RemoveAll(f => !f);
+            items.Sort((a, b) => a.price != b.price ? a.price.CompareTo(b.price) : string.CompareOrdinal(a.id, b.id));
+            int sand = Wallet.I ? Wallet.I.Sand : 0;
+            foreach (var d in items)
+            {
+                var data = d;
+                var card = new VisualElement();
+                card.AddToClassList("shop-item");
+                card.EnableInClassList("shop-item--premium", d.tier == FurnitureTier.Premium);
+                var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("shop-icon");
+                if (d.sprite) icon.style.backgroundImage = new StyleBackground(d.sprite);
+                var name = new Label(d.displayName) { pickingMode = PickingMode.Ignore };
+                name.AddToClassList("shop-name");
+                name.AddToClassList("bold");
+                card.Add(icon); card.Add(name);
+                var meta = new Label(FurnitureInfo(d, false)) { pickingMode = PickingMode.Ignore };
+                meta.AddToClassList("shop-meta");
+                card.Add(meta);
+                string fans = FansText(d);
+                if (fans != null)
+                {
+                    var fl = new Label("♥ " + fans) { pickingMode = PickingMode.Ignore };
+                    fl.AddToClassList("shop-fans");
+                    card.Add(fl);
+                }
+
+                int owned = OwnedCount(d);
+                if (owned > 0)
+                {
+                    var o = new Label($"보유 {owned}") { pickingMode = PickingMode.Ignore };
+                    o.AddToClassList("shop-owned");
+                    card.Add(o);
+                }
+                if (d.tier == FurnitureTier.Premium)
+                {
+                    var t = new Label("고급") { pickingMode = PickingMode.Ignore };
+                    t.AddToClassList("shop-tag");
+                    card.Add(t);
+                }
+
+                var buy = new Button(() => Buy(data)) { name = "buy-" + d.id };
+                buy.AddToClassList("shop-buy");
+                buy.EnableInClassList("shop-buy--poor", sand < d.price);
+                var bi = new VisualElement { pickingMode = PickingMode.Ignore };
+                bi.AddToClassList("shop-buy-icon");
+                if (sandIcon) bi.style.backgroundImage = new StyleBackground(sandIcon);
+                var price = new Label(d.price.ToString("N0")) { pickingMode = PickingMode.Ignore };
+                price.AddToClassList("shop-buy-price");
+                price.AddToClassList("bold");
+                buy.Add(bi); buy.Add(price);
+                card.Add(buy);
+                _shopList.Add(card);
+            }
+            _shopList.schedule.Execute(() => _shopList.scrollOffset = new Vector2(0f, y));
+        }
+
+        /// <summary>받침 있는 말 뒤에는 '을', 없으면 '를'.</summary>
+        static string EulReul(string word)
+        {
+            if (string.IsNullOrEmpty(word)) return "를";
+            char last = word[word.Length - 1];
+            if (last < 0xAC00 || last > 0xD7A3) return "를";
+            return (last - 0xAC00) % 28 != 0 ? "을" : "를";
+        }
+
+        // ---------- 선물하기 ----------
+
+        public void OpenGiftPicker(CharacterController2D c)
+        {
+            if (Root == null || !c) return;
+            UISound?.Invoke("open");
+            _giftTarget = c;
+            GiftPickerOpen = true;
+            Root.Q<Label>("gift-title").text = $"{c.config.displayName}에게 선물";
+            RefreshGiftPicker();
+            _giftPicker.RemoveFromClassList("hidden");
+            _giftSheet.schedule.Execute(() => _giftSheet.RemoveFromClassList("sheet--closed")).StartingIn(16);
+        }
+
+        public void CloseGiftPicker()
+        {
+            if (Root == null || !GiftPickerOpen) return;
+            GiftPickerOpen = false;
+            _giftSheet.AddToClassList("sheet--closed");
+            _giftPicker.schedule.Execute(() => { if (!GiftPickerOpen) _giftPicker.AddToClassList("hidden"); }).StartingIn(220);
+        }
+
+        void RefreshGiftPicker()
+        {
+            _giftList.Clear();
+            var bag = GiftBag.I;
+            bool empty = !bag || bag.Total == 0;
+            _giftEmpty.EnableInClassList("hidden", !empty);
+            _giftList.EnableInClassList("hidden", empty);
+            if (empty || !_giftTarget) return;
+            foreach (var e in bag.Items)
+            {
+                var g = e.gift;
+                var card = new Button(() => GiveGift(_giftTarget, g)) { name = "give-" + g.id };
+                card.AddToClassList("shop-item");
+                card.AddToClassList("gift-item");
+                var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("gift-icon");
+                if (g.icon) icon.style.backgroundImage = new StyleBackground(g.icon);
+                var name = new Label(g.displayName) { pickingMode = PickingMode.Ignore };
+                name.AddToClassList("shop-name"); name.AddToClassList("bold");
+                var cnt = new Label($"×{e.count}") { pickingMode = PickingMode.Ignore };
+                cnt.AddToClassList("shop-owned");
+                card.Add(icon); card.Add(name); card.Add(cnt);
+                // 반응을 본 적이 있으면 취향을 알려 준다
+                if (_giftTarget.State.knownGiftTastes.Contains(g.id))
+                {
+                    var lv = _giftTarget.config.GetGiftLevel(g);
+                    var t = new Label(lv == GiftLevel.Loved ? "아주 좋아해요" : "좋아해요") { pickingMode = PickingMode.Ignore };
+                    t.AddToClassList("gift-taste");
+                    t.EnableInClassList("gift-taste--loved", lv == GiftLevel.Loved);
+                    card.Add(t);
+                }
+                _giftList.Add(card);
+            }
+        }
+
+        /// <summary>선물을 건넨다. 화면을 닫고 방에서 반응을 보여 준다.</summary>
+        public bool GiveGift(CharacterController2D c, GiftData g)
+        {
+            if (!GiftSystem.I) return false;
+            var r = GiftSystem.I.Give(c, g);
+            if (!r.ok)
+            {
+                UISound?.Invoke("error");
+                ShowToast(r.reason);
+                return false;
+            }
+            UISound?.Invoke("gift");
+            CloseGiftPicker();
+            CloseFriends();
+            CloseShop();
+            return true;
+        }
+
+        string KnownGiftNames(CharacterController2D c)
+        {
+            if (gifts == null) return null;
+            var names = new List<string>();
+            foreach (var g in gifts)
+                if (g && c.State.knownGiftTastes.Contains(g.id)) names.Add(g.displayName);
+            return names.Count > 0 ? string.Join(", ", names) : null;
         }
 
         void RefreshFriends()
@@ -298,6 +770,15 @@ namespace SandFriends.UI
             var portrait = new VisualElement();   // 원형 초상화는 USS의 friend-card--{id}에서 지정
             portrait.AddToClassList("friend-portrait");
             card.Add(portrait);
+
+            var giftBtn = new Button(() => OpenGiftPicker(c)) { name = "gift-" + key };
+            giftBtn.AddToClassList("friend-gift-btn");
+            var gi = new VisualElement { pickingMode = PickingMode.Ignore };
+            gi.AddToClassList("friend-gift-icon");
+            if (giftIcon) gi.style.backgroundImage = new StyleBackground(giftIcon);
+            var gl = new Label("선물") { pickingMode = PickingMode.Ignore };
+            gl.AddToClassList("friend-gift-label"); gl.AddToClassList("bold");
+            giftBtn.Add(gi); giftBtn.Add(gl);
 
             var body = new VisualElement();
             body.AddToClassList("friend-body");
@@ -319,13 +800,19 @@ namespace SandFriends.UI
                 body.Add(p);
             }
 
+            var aff = AffectionRow(c);
+            if (aff != null) body.Add(aff);
             body.Add(HeartsRow("행복도", c.Happiness / 100f));
+            body.Add(Row("방 만족도", SatisfactionText(c), false));
 
             var fav = FavoriteFurniture(cfg);
             bool favKnown = fav && c.State.HasUsed(fav.id);
             body.Add(Row("좋아하는 가구", favKnown ? fav.displayName : "???", !favKnown));
             body.Add(Row("좋아하는 때", c.State.preferredPeriodRevealed ? PeriodNames[(int)cfg.preferredPeriod] : "???", !c.State.preferredPeriodRevealed));
+            string likes = KnownGiftNames(c);
+            body.Add(Row("좋아하는 선물", likes ?? "???", likes == null));
             body.Add(Row("발견한 행동", $"{c.State.discovered.Count} / {TotalBehaviors(cfg)}", false));
+            card.Add(giftBtn);   // 맨 위에 그려지도록 마지막에
             return card;
         }
 
@@ -344,6 +831,40 @@ namespace SandFriends.UI
             var vl = new Label(v); vl.AddToClassList("friend-val");
             if (hidden) vl.AddToClassList("friend-val--hidden");
             row.Add(kl); row.Add(vl);
+            return row;
+        }
+
+        /// <summary>호감도: 레벨 배지(단계 숫자) + 단계 이름 + 다음 단계까지 남은 양 + 게이지.</summary>
+        VisualElement AffectionRow(CharacterController2D c)
+        {
+            var aff = AffectionSystem.I;
+            if (!aff || !aff.balance) return null;
+            int stage = aff.Stage(c);
+            int toNext = aff.ToNextStage(c);
+            float t = aff.StageProgress(c);
+
+            var row = new VisualElement(); row.AddToClassList("aff-row");
+            var badge = new VisualElement(); badge.AddToClassList("aff-badge");
+            var num = new Label(stage.ToString()); num.AddToClassList("aff-badge-num"); num.AddToClassList("bold");
+            badge.Add(num);
+            row.Add(badge);
+
+            var body = new VisualElement(); body.AddToClassList("aff-body");
+            var top = new VisualElement(); top.AddToClassList("aff-top");
+            var name = new Label(aff.balance.AffectionStageName(stage));
+            name.AddToClassList("aff-name"); name.AddToClassList("bold"); name.AddToClassList($"friend-name--{c.config.id.ToLowerInvariant()}");
+            var next = new Label(toNext > 0 ? $"다음 단계까지 {toNext}" : "최고 단계");
+            next.AddToClassList("aff-next");
+            top.Add(name); top.Add(next);
+            body.Add(top);
+
+            var gauge = new VisualElement(); gauge.AddToClassList("aff-gauge");
+            var fill = new VisualElement(); fill.AddToClassList("aff-fill");
+            fill.style.width = Length.Percent(t * 100f);
+            fill.EnableInClassList("aff-fill--empty", t <= 0f);
+            gauge.Add(fill);
+            body.Add(gauge);
+            row.Add(body);
             return row;
         }
 
@@ -395,7 +916,175 @@ namespace SandFriends.UI
             return ids.Count;
         }
 
+        // 단계 상승 알림 (본격 연출은 다음 단계에서)
+        void OnAffectionStageUp(CharacterController2D c, int from, int to)
+        {
+            var b = AffectionSystem.I ? AffectionSystem.I.balance : null;
+            string stageName = b ? b.AffectionStageName(to) : $"{to}단계";
+            ShowToast($"{c.config.displayName}{WaGwa(c.config.displayName)} 더 가까워졌어요! ♥ {stageName}", 3f);
+            UISound?.Invoke("affection_up");
+        }
+
+        /// <summary>받침이 있으면 "과", 없으면 "와".</summary>
+        static string WaGwa(string word)
+        {
+            if (string.IsNullOrEmpty(word)) return "와";
+            char last = word[word.Length - 1];
+            if (last < 0xAC00 || last > 0xD7A3) return "와";
+            return (last - 0xAC00) % 28 != 0 ? "과" : "와";
+        }
+
         // ---------- 공통 ----------
+
+        // ---------- 방 점수 ----------
+
+        /// <summary>꾸미기 상단: 방 점수 · 등급 · 다음 등급까지 (가구를 옮기는 대로 바로 바뀐다).</summary>
+        void RefreshRoomScore()
+        {
+            var rs = RoomScore.I;
+            if (_decoRoom == null || !rs || !rs.balance) return;
+            var b = rs.Current;
+            _decoRoom.text = $"방 점수 {b.score:0} · ★{b.grade} {rs.balance.RoomGradeName(b.grade)} (생산 ×{b.multiplier:0.##})";
+            var th = rs.balance.roomGradeThresholds;
+            float lo = b.grade >= 2 ? th[b.grade - 2] : 0f;
+            bool top = b.grade - 1 >= th.Length;
+            float hi = top ? lo : th[b.grade - 1];
+            float t = top ? 1f : Mathf.Clamp01((b.score - lo) / Mathf.Max(1f, hi - lo));
+            _decoRoomFill.style.width = Length.Percent(t * 100f);
+            string clean = b.cleanliness < 0.999f ? $" · 먼지로 청결 {b.cleanliness * 100f:0}%" : "";
+            _decoRoomNext.text = top ? $"최고 등급이에요!{clean}" : $"다음 등급까지 {rs.ToNextGrade:0}점{clean}";
+        }
+
+        /// <summary>가구 점수 · 분위기 (꾸미기 선택 줄은 좋아하는 친구까지).</summary>
+        string FurnitureInfo(FurnitureData d, bool withFans)
+        {
+            var rs = RoomScore.I;
+            float score = rs ? rs.FurnitureScore(d) : 0f;
+            string mood = RoomScore.MoodName(d.mood);
+            string s = $"+{score:0}점" + (mood.Length > 0 ? $" · {mood}" : "");
+            if (withFans)
+            {
+                string fans = FansText(d);
+                if (fans != null) s += $" · {fans}{(EndsWithBatchim(fans) ? "이" : "가")} 좋아해요";
+            }
+            return s;
+        }
+
+        static string FansText(FurnitureData d)
+        {
+            var fans = RoomScore.FansOf(d);
+            if (fans.Count == 0) return null;
+            var names = new List<string>();
+            foreach (var c in fans) names.Add(c.config.displayName);
+            return string.Join("·", names);
+        }
+
+        static bool EndsWithBatchim(string word)
+        {
+            if (string.IsNullOrEmpty(word)) return false;
+            char last = word[word.Length - 1];
+            return last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 != 0;
+        }
+
+        static string SatisfactionText(CharacterController2D c)
+        {
+            var rs = RoomScore.I;
+            if (!rs) return "-";
+            var s = rs.SatisfactionOf(c.config);
+            var parts = new List<string>();
+            if (s.favorite > 0f) parts.Add($"좋아하는 가구 +{s.favorite:0}");
+            if (s.mood > 0f) parts.Add($"분위기 +{s.mood:0}");
+            if (s.grade > 0f) parts.Add($"방 +{s.grade:0}");
+            if (s.dust < 0f) parts.Add($"먼지 {s.dust:0}");
+            string total = s.Total >= 0f ? $"+{s.Total:0}" : $"{s.Total:0}";
+            return parts.Count > 0 ? $"{total} ({string.Join(", ", parts)})" : total;
+        }
+
+        void OnRoomGradeChanged(int from, int to)
+        {
+            if (Root == null || !RoomScore.I || DecorateMode.I && DecorateMode.I.Active) return;   // 꾸미는 중엔 상단 막대로 보인다
+            string name = RoomScore.I.balance.RoomGradeName(to);
+            string msg = to > from ? $"방 등급이 올랐어요! ★{to} {name}" : $"먼지 때문에 방 등급이 내려갔어요 (★{to} {name})";
+            // 다른 안내(먼지 알림 등)가 떠 있으면 그 뒤에
+            float wait = _toastUntil - Time.unscaledTime;
+            if (wait > 0f) Root.schedule.Execute(() => ShowToast(msg, 2.6f)).StartingIn((long)(wait * 1000f) + 250);
+            else ShowToast(msg, 2.6f);
+        }
+
+        void OnDustAllClearedToast(int peak)
+        {
+            var b = DustManager.I ? DustManager.I.balance : null;
+            if (b) ShowToast($"반짝반짝! {b.sparkleMinutes:0}분 동안 모래알 생산 +{b.sparkleProductionBonus * 100f:0}%", 3f);
+        }
+
+        // ---------- 오프라인 보상 ----------
+
+        void OnOfflineReady(OfflineReward.Result r) => OpenOffline(r);
+
+        public void OpenOffline(OfflineReward.Result r)
+        {
+            if (_offline == null) return;
+            OfflineOpen = true;
+            _offlineAway.text = r.awayHours > 0f ? $"{AwayText(r.awayHours)} 동안 친구들이 모래알을 모았어요" : "지난번에 받지 못한 모래알이에요";
+            _offlineAmount.text = r.Claimable.ToString("N0");
+            _offlineRows.Clear();
+            if (r.awayHours > 0f)
+            {
+                _offlineRows.Add(OfflineRow("기본 생산", $"+{r.baseAmount:N0}", false));
+                if (r.timeLoss > 0) _offlineRows.Add(OfflineRow("오래 비워서", $"-{r.timeLoss:N0}", true));
+                if (r.dustLoss > 0) _offlineRows.Add(OfflineRow("먼지 때문에", $"-{r.dustLoss:N0}", true));
+            }
+            if (r.carried > 0) _offlineRows.Add(OfflineRow("지난번 못 받은 것", $"+{r.carried:N0}", false));
+            var b = OfflineReward.I ? OfflineReward.I.balance : null;
+            string tip = "";
+            if (b && r.awayHours > b.OfflineCapHours) tip = $"최대 {b.OfflineCapHours:0}시간까지만 모아요. ";
+            if (r.timeLoss > 0 || r.dustLoss > 0) tip += "자주 들르고 먼지를 치워 두면 더 많이 모여요!";
+            _offlineTip.text = tip;
+            _offlineTip.EnableInClassList("hidden", tip.Length == 0);
+            _offline.RemoveFromClassList("hidden");
+            _offlineCard.schedule.Execute(() => _offlineCard.AddToClassList("offline-card--on"));
+            UISound?.Invoke("open");
+        }
+
+        VisualElement OfflineRow(string k, string v, bool bad)
+        {
+            var row = new VisualElement(); row.AddToClassList("offline-row");
+            var kl = new Label(k); kl.AddToClassList("offline-row-key");
+            var vl = new Label(v); vl.AddToClassList("offline-row-val");
+            if (bad) vl.AddToClassList("offline-row-val--bad");
+            row.Add(kl); row.Add(vl);
+            return row;
+        }
+
+        static string AwayText(float hours)
+        {
+            if (hours >= 24f) return $"{Mathf.FloorToInt(hours / 24f)}일 {Mathf.FloorToInt(hours % 24f)}시간";
+            if (hours >= 1f) return $"{Mathf.FloorToInt(hours)}시간 {Mathf.FloorToInt(hours * 60f % 60f)}분";
+            return $"{Mathf.Max(1, Mathf.FloorToInt(hours * 60f))}분";
+        }
+
+        public void ClaimOffline()
+        {
+            if (!OfflineOpen) return;
+            OfflineOpen = false;
+            if (OfflineReward.I) OfflineReward.I.Claim();
+            _offlineCard.RemoveFromClassList("offline-card--on");
+            _offline.AddToClassList("hidden");
+            UISound?.Invoke("close");
+            if (_deferredDustToast.HasValue)
+            {
+                var d = _deferredDustToast.Value;
+                _deferredDustToast = null;
+                Root.schedule.Execute(() => OnDustAccumulated(d.added, d.away)).StartingIn(900);   // 모래알이 날아간 뒤
+            }
+        }
+
+        void OnDustAccumulated(int added, float awayHours)
+        {
+            if (OfflineOpen) { _deferredDustToast = (added, awayHours); return; }   // 받기 화면 뒤에
+            string away = awayHours >= 24f ? $"{Mathf.FloorToInt(awayHours / 24f)}일" : $"{Mathf.FloorToInt(awayHours)}시간";
+            ShowToast($"{away} 만이에요! 먼지가 {added}개 굴러다녀요. 눌러서 치워 주세요", 3.5f);
+        }
 
         public void ShowToast(string msg, float seconds = 2.2f)
         {

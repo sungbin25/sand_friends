@@ -35,8 +35,24 @@ namespace SandFriends.DebugTools
                     clock.balance.testMode = !clock.balance.testMode;
                 if (GUI.Button(new Rect(104, y + 20, 60, 20), "+3시간")) clock.hourOffset += 3f;
                 if (GUI.Button(new Rect(168, y + 20, 60, 20), "시각 초기화")) clock.hourOffset = 0f;
+                if (DustManager.I)
+                {
+                    if (GUI.Button(new Rect(232, y + 20, 70, 20), "8시간 비움")) DustManager.I.SimulateAway(8f);
+                    if (GUI.Button(new Rect(306, y + 20, 70, 20), $"먼지 치움({DustManager.I.Count})")) DustManager.I.ClearAll();
+                }
             }
             y += 48;
+            if (SaveSystem.I)
+            {
+                var sv = SaveSystem.I;
+                GUI.Box(new Rect(4, y, w - 8, 24), GUIContent.none, _box);
+                string when = sv.LastSaveUtc == default ? "없음" : sv.LastSaveUtc.ToLocalTime().ToString("HH:mm:ss");
+                GUI.Label(new Rect(10, y + 3, 200, 18), SaveSystem.Disabled ? "저장 꺼짐 (테스트)" : $"마지막 저장 {when}", _label);
+                if (GUI.Button(new Rect(w - 160, y + 2, 70, 20), "지금 저장")) sv.Save();
+                if (PrologueController.I && GUI.Button(new Rect(w - 234, y + 2, 70, 20), "프롤로그")) PrologueController.I.Play();
+                if (GUI.Button(new Rect(w - 86, y + 2, 78, 20), "저장 초기화")) sv.DeleteAndRestart();
+                y += 28;
+            }
 
             foreach (var c in CharacterController2D.All)
             {

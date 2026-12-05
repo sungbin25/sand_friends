@@ -18,8 +18,6 @@ MonoBehaviour:
   socialDecay: 0.5
   offlineDecayFactor: 0.5
   offlineNeedFloor: 30
-  offlineProductionFactor: 0.5
-  offlineCapHours: 8
   nextDecisionDelay: {x: 2, y: 6}
   repeatPenaltyLast: 0.4
   repeatPenaltyRecent: 0.7
@@ -28,6 +26,9 @@ MonoBehaviour:
   walkScore: 0.6
   idleScore: 0.5
   placementGuaranteeSeconds: 30
+  distanceWeight: 0.1
+  unreachableRetrySeconds: 30
+  preferredPeriodMultiplier: 1.2
   nightRestMultiplier: 1.5
   nightActiveMultiplier: 0.3
   nightWalkSpeed: 0.8
@@ -40,5 +41,97 @@ MonoBehaviour:
   preferredWeightThreshold: 1.5
   gloomyBelow: 30
   excitedFrom: 70
+  startingSand: 200
+  sandPerCharacterPerMinute: 4
+  productionMultiplier: {x: 1, y: 1.1, z: 1.25}
+  discoveryReward: 50
+  idlePopSeconds: 40
+  tapSocial: 5
+  tapCooldownSeconds: 30
+  petHappiness: 3
+  petDailyLimit: 10
+  longPressSeconds: 0.45
+  spamWindowSeconds: 10
+  dustMax: 10
+  dustOnlineMinutes: 30
+  dustActiveChance: 0.1
+  dustOfflineStartHours: 1
+  dustOfflineHoursPerBunny: 1.5
+  cleanlinessPerDust: 0.06
+  dustStage2From: 4
+  dustStage3From: 7
+  dustClearReward: 5
+  dustComboSeconds: 2
+  dustComboFrom: 3
+  dustComboBonus: 1
+  sparkleMinDust: 4
+  sparkleMinutes: 30
+  sparkleProductionBonus: 0.1
+  dustRemarkMinutes: 10
+  cleanerDustFrom: 4
+  cleanerDailyClears: 2
+  cleanerScoreMultiplier: 3
+  dustyFurnitureRadius: 1
+  dustyFurnitureMultiplier: 0.5
+  furnitureScorePriceDivisor: 20
+  furnitureScoreTierMultiplier: 1.5
+  themeScoreBonus: 5
+  moodSetCounts: 0300000005000000i
+  moodSetBonus:
+  - 0.1
+  - 0.2
+  roomGradeThresholds: 1e0000003c0000006400000096000000i
+  roomGradeMultipliers:
+  - 1
+  - 1.15
+  - 1.3
+  - 1.5
+  - 1.7
+  roomGradeNames:
+  - "\uD145 \uBE48 \uBC29"
+  - "\uC544\uB2F4\uD55C \uBC29"
+  - "\uD3EC\uADFC\uD55C \uBC29"
+  - "\uBA4B\uC9C4 \uBC29"
+  - "\uAFC8\uC758 \uBC29"
+  satisfactionPerMood: 2
+  satisfactionMoodMax: 10
+  satisfactionPerFavorite: 4
+  satisfactionFavoriteMax: 8
+  satisfactionPerGrade: 2
+  satisfactionPerDust: 2
+  favoriteFurnitureScoreMultiplier: 1.3
+  offlineBaseFactor: 0.5
+  offlineSegmentHours:
+  - 2
+  - 6
+  - 12
+  - 24
+  offlineSegmentEfficiency:
+  - 1
+  - 0.6
+  - 0.3
+  - 0.1
+  offlineMinMinutes: 5
+  affectionThresholds: 000000001e0000005a000000b40000002c010000i
+  affectionStageNames:
+  - "\uB0AF\uAC00\uB9BC"
+  - "\uC544\uB294 \uC5BC\uAD74"
+  - "\uCE5C\uD55C \uC0AC\uC774"
+  - "\uB2E8\uC9DD"
+  - "\uC18C\uC911\uD55C \uCE5C\uAD6C"
+  tapAffection: 1
+  tapAffectionDailyCap: 10
+  petAffection: 2
+  petAffectionDailyCap: 20
+  favoriteFurnitureAffection: 5
+  discoverAffection: 3
+  giftsPerDay: 1
+  giftAffection: 020000000500000008000000i
+  giftSocial:
+  - 5
+  - 10
+  - 15
+  giftHearts: 010000000300000005000000i
+  giftJoyMinutes: 5
   testMode: 0
   testTimeScale: 10

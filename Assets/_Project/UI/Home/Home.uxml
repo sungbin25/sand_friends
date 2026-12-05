@@ -2,21 +2,43 @@
     <ui:Style src="Home.uss" />
     <ui:VisualElement name="home" class="home home-root" picking-mode="Ignore">
 
+        <!-- 친구 머리 위 연출 (말풍선·하트·모래알): 패널 아래층, 입력은 받지 않음 -->
+        <ui:VisualElement name="fx-layer" class="fx-layer" picking-mode="Ignore" />
+
+        <!-- 상단 재화 -->
+        <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+            <ui:VisualElement name="hud-sand" class="hud-pill ui-blocker">
+                <ui:VisualElement name="hud-sand-icon" class="hud-icon" picking-mode="Ignore" />
+                <ui:Label name="hud-sand-value" text="0" class="hud-value bold" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="hud-dust" class="hud-pill hud-dust hidden" picking-mode="Ignore">
+                <ui:VisualElement name="hud-dust-icon" class="hud-icon hud-dust-icon" picking-mode="Ignore" />
+                <ui:Label name="hud-dust-value" text="0" class="hud-dust-value" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="hud-room" class="hud-pill hud-small hud-room" picking-mode="Ignore">
+                <ui:Label name="hud-room-grade" text="1" class="hud-room-grade bold" picking-mode="Ignore" />
+                <ui:Label name="hud-room-value" text="텅 빈 방" class="hud-small-value bold" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="hud-sparkle" class="hud-pill hud-small hud-sparkle hidden" picking-mode="Ignore">
+                <ui:VisualElement name="hud-sparkle-icon" class="hud-icon hud-small-icon" picking-mode="Ignore" />
+                <ui:Label name="hud-sparkle-value" text="반짝반짝 30분" class="hud-small-value bold" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <!-- 하단 탐색: 상점 / 꾸미기 / 앨범 / 친구 -->
         <ui:VisualElement name="nav" class="nav-bar ui-blocker">
-            <ui:Button name="nav-shop" class="nav-btn" enabled="false">
+            <ui:Button name="nav-shop" class="nav-btn">
                 <ui:VisualElement name="nav-shop-icon" class="nav-icon" picking-mode="Ignore" />
                 <ui:Label text="상점" class="nav-label" picking-mode="Ignore" />
-                <ui:VisualElement class="nav-lock" picking-mode="Ignore" />
             </ui:Button>
             <ui:Button name="nav-decorate" class="nav-btn">
                 <ui:VisualElement name="nav-decorate-icon" class="nav-icon" picking-mode="Ignore" />
                 <ui:Label text="꾸미기" class="nav-label" picking-mode="Ignore" />
             </ui:Button>
-            <ui:Button name="nav-album" class="nav-btn" enabled="false">
+            <ui:Button name="nav-album" class="nav-btn">
                 <ui:VisualElement name="nav-album-icon" class="nav-icon" picking-mode="Ignore" />
                 <ui:Label text="앨범" class="nav-label" picking-mode="Ignore" />
-                <ui:VisualElement class="nav-lock" picking-mode="Ignore" />
+                <ui:Label name="nav-album-new" text="NEW" class="nav-new bold hidden" picking-mode="Ignore" />
             </ui:Button>
             <ui:Button name="nav-friends" class="nav-btn">
                 <ui:VisualElement name="nav-friends-icon" class="nav-icon" picking-mode="Ignore" />
@@ -34,6 +56,11 @@
                 <ui:VisualElement class="deco-title-box ui-blocker">
                     <ui:Label text="꾸미기" class="deco-title bold" />
                     <ui:Label name="deco-count" text="가구 0/8" class="deco-count" />
+                    <ui:Label name="deco-room" text="" class="deco-room bold" />
+                    <ui:VisualElement name="deco-room-bar" class="deco-room-bar">
+                        <ui:VisualElement name="deco-room-fill" class="deco-room-fill" />
+                    </ui:VisualElement>
+                    <ui:Label name="deco-room-next" text="" class="deco-count" />
                 </ui:VisualElement>
                 <ui:Button name="deco-done" class="btn btn--primary ui-blocker">
                     <ui:VisualElement class="btn-icon icon-confirm" picking-mode="Ignore" />
@@ -47,12 +74,21 @@
                         <ui:Label name="sel-name" text="쿠션" class="sel-name bold" />
                         <ui:Label name="sel-hint" text="끌어서 옮겨요" class="sel-hint" />
                     </ui:VisualElement>
+                    <ui:Button name="sel-flip" class="btn sel-flip">
+                        <ui:VisualElement class="btn-icon icon-flip" picking-mode="Ignore" />
+                        <ui:Label text="뒤집기" class="btn-label" picking-mode="Ignore" />
+                    </ui:Button>
                     <ui:Button name="sel-store" class="btn">
                         <ui:VisualElement class="btn-icon icon-store" picking-mode="Ignore" />
                         <ui:Label text="보관" class="btn-label" picking-mode="Ignore" />
                     </ui:Button>
                 </ui:VisualElement>
-                <ui:Label text="보관함" class="section-label bold" />
+                <ui:VisualElement name="deco-tabs" class="deco-tabs">
+                    <ui:Button name="tab-furniture" text="가구" class="deco-tab deco-tab--on bold" />
+                    <ui:Button name="tab-wall" text="벽지" class="deco-tab bold" />
+                    <ui:Button name="tab-floor" text="바닥" class="deco-tab bold" />
+                </ui:VisualElement>
+                <ui:ScrollView name="theme-scroll" mode="Horizontal" class="inv-scroll hidden" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
                 <ui:ScrollView name="inv-scroll" mode="Horizontal" class="inv-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
                 <ui:Label name="inv-empty" text="보관함이 비어 있어요. 방의 가구를 눌러 보관할 수 있어요." class="inv-empty hidden" />
             </ui:VisualElement>
@@ -70,6 +106,118 @@
                 <ui:ScrollView name="friend-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
             </ui:VisualElement>
         </ui:VisualElement>
+
+        <!-- 상점 -->
+        <ui:VisualElement name="shop" class="sheet-overlay ui-blocker hidden">
+            <ui:VisualElement name="shop-sheet" class="sheet sheet--closed shop-sheet">
+                <ui:VisualElement class="sheet-header">
+                    <ui:Label text="상점" class="sheet-title bold" />
+                    <ui:VisualElement class="shop-header-right">
+                        <ui:VisualElement name="shop-wallet" class="hud-pill shop-wallet">
+                            <ui:VisualElement name="shop-wallet-icon" class="hud-icon" picking-mode="Ignore" />
+                            <ui:Label name="shop-wallet-value" text="0" class="hud-value bold" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Button name="shop-close" class="btn-round" tooltip="닫기">
+                            <ui:VisualElement class="btn-round-icon icon-close" picking-mode="Ignore" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="shop-tabs" class="deco-tabs">
+                    <ui:Button name="tab-shop-furniture" text="가구" class="deco-tab deco-tab--on bold" />
+                    <ui:Button name="tab-shop-gift" text="선물" class="deco-tab bold" />
+                </ui:VisualElement>
+                <ui:Label name="shop-hint" text="산 가구는 보관함으로 가요. 꾸미기에서 방에 놓아 보세요." class="shop-hint" />
+                <ui:ScrollView name="shop-list" class="shop-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 선물 고르기 -->
+        <ui:VisualElement name="gift-picker" class="sheet-overlay ui-blocker hidden">
+            <ui:VisualElement name="gift-sheet" class="sheet sheet--closed gift-sheet">
+                <ui:VisualElement class="sheet-header">
+                    <ui:Label name="gift-title" text="선물하기" class="sheet-title bold" />
+                    <ui:Button name="gift-close" class="btn-round" tooltip="닫기">
+                        <ui:VisualElement class="btn-round-icon icon-close" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:Label name="gift-hint" text="가방에서 하나를 골라 주세요. 하루에 한 번, 마음이 전해져요." class="shop-hint" />
+                <ui:ScrollView name="gift-list" class="shop-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
+                <ui:VisualElement name="gift-empty" class="gift-empty hidden">
+                    <ui:Label text="가방에 선물이 없어요." class="gift-empty-text" />
+                    <ui:Button name="gift-go-shop" class="btn btn--primary">
+                        <ui:Label text="상점에서 고르기" class="btn-label" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 추억 앨범 -->
+        <ui:VisualElement name="album" class="sheet-overlay ui-blocker hidden">
+            <ui:VisualElement name="album-sheet" class="sheet sheet--closed album-sheet">
+                <ui:VisualElement class="sheet-header">
+                    <ui:VisualElement class="album-ribbon">
+                        <ui:Label text="추억 앨범" class="album-ribbon-text bold" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="shop-header-right">
+                        <ui:Label name="album-count" text="0/10" class="album-count bold" />
+                        <ui:Button name="album-close" class="btn-round" tooltip="닫기">
+                            <ui:VisualElement class="btn-round-icon icon-close" picking-mode="Ignore" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label text="친구들이 스스로 한 일을 지켜보면 사진이 찍혀요." class="shop-hint" />
+                <ui:ScrollView name="album-list" class="album-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 앨범 사진 크게 보기 -->
+        <ui:VisualElement name="album-detail" class="sheet-overlay offline-overlay ui-blocker hidden">
+            <ui:VisualElement name="album-detail-card" class="album-detail-card">
+                <ui:VisualElement class="album-detail-photo-frame">
+                    <ui:VisualElement name="album-detail-photo" class="album-detail-photo">
+                        <ui:VisualElement name="album-detail-grain" class="album-grain-mark hidden" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Label name="album-detail-title" text="" class="album-detail-title bold" />
+                </ui:VisualElement>
+                <ui:Label name="album-detail-meta" text="" class="album-detail-meta" />
+                <ui:VisualElement class="album-note">
+                    <ui:Label name="album-detail-note" text="" class="album-note-text" />
+                </ui:VisualElement>
+                <ui:Label name="album-detail-grain-hint" text="" class="album-grain-hint" />
+                <ui:Button name="album-detail-close" class="btn btn--primary offline-claim">
+                    <ui:Label text="닫기" class="btn-label" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 찰칵: 하얀 번쩍임과 앨범으로 날아가는 사진 -->
+        <ui:VisualElement name="album-flash" class="album-flash" picking-mode="Ignore" />
+        <ui:VisualElement name="album-fly" class="album-fly hidden" picking-mode="Ignore">
+            <ui:VisualElement name="album-fly-photo" class="album-fly-photo" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- 오프라인 보상 받기 -->
+        <ui:VisualElement name="offline" class="sheet-overlay offline-overlay ui-blocker hidden">
+            <ui:VisualElement name="offline-card" class="offline-card">
+                <ui:Label text="다녀오셨어요!" class="offline-title bold" />
+                <ui:Label name="offline-away" text="" class="offline-away" />
+                <ui:VisualElement class="offline-amount-row">
+                    <ui:VisualElement name="offline-icon" class="offline-icon" picking-mode="Ignore" />
+                    <ui:Label name="offline-amount" text="0" class="offline-amount bold" />
+                </ui:VisualElement>
+                <ui:VisualElement name="offline-rows" class="offline-rows" />
+                <ui:Label name="offline-tip" text="" class="offline-tip" />
+                <ui:Button name="offline-claim" class="btn btn--primary offline-claim">
+                    <ui:Label text="받기" class="btn-label" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 첫날 프롤로그: 건너뛰기 -->
+        <ui:Button name="prologue-skip" class="prologue-skip ui-blocker hidden">
+            <ui:Label text="건너뛰기" class="prologue-skip-label bold" picking-mode="Ignore" />
+            <ui:VisualElement class="prologue-skip-icon" picking-mode="Ignore" />
+        </ui:Button>
 
         <ui:Label name="toast" class="toast" picking-mode="Ignore" />
         <!-- 타이틀에서 넘어올 때 같은 크림색에서 서서히 드러난다 -->

@@ -29,9 +29,23 @@ public static class SliceAtlases
         public Job(string f, string d, int c, int r, Kind k, params string[] n) { file = f; dir = d; cols = c; rows = r; kind = k; names = n; }
     }
 
-    // 가구·벽 장식은 시트 전체에 같은 배율을 써서 원본 아틀라스의 상대 크기를 그대로 유지한다 (260px = 1유닛, 1칸 = 0.5유닛)
+    // 벽 장식은 시트 전체에 같은 배율 (260px = 1유닛, 1칸 = 0.5유닛)
     const float FurniturePPU = 260f;
-    static readonly HashSet<string> Rugs = new HashSet<string> { "rug_oval" };
+
+    // 바닥 가구는 실제 크기감에 맞춰 가구마다 그림 폭(유닛)을 정한다. 가로세로 비율은 원본 그대로.
+    // 기준: 친구 키 ≈ 1.4~1.7유닛, 방 폭 7.2유닛. 대형(침대·소파·책장) > 중형(탁자·가전) > 소형(방석·공·화분)
+    static readonly Dictionary<string, float> WorldWidth = new Dictionary<string, float>
+    {
+        // 대형
+        { "bed", 2.0f }, { "sofa", 2.2f }, { "bookshelf", 1.6f }, { "piano", 2.0f }, { "dining_table", 2.0f },
+        { "desk", 1.8f }, { "bench", 1.8f }, { "cabinet", 1.6f }, { "rug_oval", 2.2f },
+        // 중형
+        { "fridge", 1.15f }, { "sink", 1.35f }, { "stove", 1.25f }, { "rocking_chair", 1.3f }, { "tea_table", 1.35f },
+        { "low_table", 1.45f }, { "chest", 1.2f }, { "mirror", 1.0f }, { "record_player", 1.0f },
+        // 소형
+        { "floor_lamp", 0.8f }, { "plant_stand", 0.85f }, { "flower_pot", 0.8f }, { "cushion_round", 0.9f },
+        { "snack_table", 0.95f }, { "ball", 0.55f },
+    };
 
     static readonly Job[] Jobs =
     {
@@ -182,9 +196,9 @@ public static class SliceAtlases
             {
                 if (w.kind == Kind.Furniture)
                 {
-                    // 러그는 중앙 피벗(바닥에 깔림), 나머지는 아래 가운데
-                    var pivot = Rugs.Contains(w.name) ? new Vector2(0.5f, 0.5f) : new Vector2(0.5f, (float)Pad / w.h);
-                    Import(w.path, FurniturePPU, pivot, true);
+                    var pivot = new Vector2(0.5f, (float)Pad / w.h);   // 모두 아래 가운데 (점유 칸의 아래 가장자리)
+                    float ppu = WorldWidth.TryGetValue(w.name, out var ww) ? (w.w - 2 * Pad) / ww : FurniturePPU;
+                    Import(w.path, ppu, pivot, true);
                 }
                 else Import(w.path, 100f, new Vector2(0.5f, 0.5f), true);
             }

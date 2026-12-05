@@ -208,6 +208,35 @@
     padding: 0;
 }
 .inv-scroll { height: 280px; }
+
+/* 꾸미기 탭: 가구 / 벽지 / 바닥 */
+.deco-tabs { flex-direction: row; margin: 0 0 var(--sp-2) 0; }
+.deco-tab {
+    margin: 0 var(--sp-1) 0 0;
+    padding: 6px var(--sp-3);
+    border-radius: 999px;
+    border-width: 4px;
+    border-color: var(--ink-faint);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--ink-soft);
+    font-size: var(--fs-caption);
+}
+.deco-tab:hover { background-color: var(--sand-100); }
+.deco-tab--on { border-color: var(--ink); background-color: var(--accent); color: var(--ink); }
+.deco-tab--on:hover { background-color: var(--accent); }
+
+.theme-item { background-color: var(--sand-50); }
+.theme-swatch {
+    width: 170px; height: 150px;
+    border-radius: var(--radius-s);
+    border-width: 4px;
+    border-color: var(--sand-300);
+    -unity-background-scale-mode: scale-and-crop;
+}
+.theme-item--on { border-color: var(--ok); background-color: #E4F3E2; }
+.theme-item--on .theme-swatch { border-color: var(--ok); }
+.icon-flip { background-image: url("project://database/Assets/_Project/UI/Icons/ic_flip.png"); }
+.sel-flip { margin-right: var(--sp-2); }
 .inv-scroll .unity-scroll-view__content-container { flex-direction: row; }
 .inv-item {
     width: 220px; height: 262px;
@@ -265,6 +294,112 @@
     transition-timing-function: ease-out-cubic;
 }
 .sheet--closed { translate: 0 100%; }
+
+/* ---------- 상점 ---------- */
+.shop-sheet { height: 82%; }
+.shop-header-right { flex-direction: row; align-items: center; }
+.shop-wallet { margin-right: var(--sp-2); }
+.shop-hint { font-size: var(--fs-caption); color: var(--ink-soft); margin: 0 0 var(--sp-3) var(--sp-1); padding: 0; white-space: normal; }
+.shop-list { flex-grow: 1; }
+.shop-list .unity-scroll-view__content-container { flex-direction: row; flex-wrap: wrap; justify-content: space-between; padding-bottom: var(--sp-5); }
+.shop-item {
+    width: 48.5%;
+    margin-bottom: var(--sp-3);
+    padding: var(--sp-3) var(--sp-2) var(--sp-2) var(--sp-2);
+    border-radius: var(--radius-m);
+    border-width: var(--line);
+    border-bottom-width: 10px;
+    border-color: var(--ink);
+    background-color: var(--sand-100);
+    align-items: center;
+}
+.shop-item--premium { background-color: #FFF3D6; border-color: #B4874A; }
+.shop-icon { width: 260px; height: 200px; margin-bottom: var(--sp-1); -unity-background-scale-mode: scale-to-fit; }
+.shop-name { font-size: var(--fs-body); margin: 0; padding: 0; }
+.shop-owned {
+    position: absolute; top: 12px; left: 14px;
+    font-size: 26px;
+    padding: 2px 14px;
+    border-radius: 16px;
+    background-color: var(--ink);
+    color: var(--sand-50);
+}
+.shop-tag {
+    position: absolute; top: 12px; right: 14px;
+    font-size: 26px;
+    padding: 2px 14px;
+    border-radius: 16px;
+    background-color: var(--gold);
+    color: var(--ink);
+}
+.shop-buy {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 100%; height: 104px;
+    margin: var(--sp-2) 0 0 0;
+    padding: 0 0 8px 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/_Project/UI/Icons/btn_pill_mint.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 70; -unity-slice-right: 70; -unity-slice-top: 0; -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.73px;
+    transition-property: scale;
+    transition-duration: 120ms;
+}
+.shop-buy:hover { scale: 1.03 1.03; }
+.shop-buy:active { scale: 0.95 0.95; }
+.shop-buy--poor { background-image: url("project://database/Assets/_Project/UI/Icons/btn_pill_gray.png"); }
+.shop-desc { font-size: 26px; color: var(--ink-soft); margin: 4px 0 0 0; padding: 0; white-space: normal; -unity-text-align: upper-center; }
+.shop-likes { font-size: 26px; color: var(--mongzi); margin: 4px 0 0 0; padding: 0; }
+.gift-icon { width: 170px; height: 150px; margin: var(--sp-2) 0 var(--sp-1) 0; -unity-background-scale-mode: scale-to-fit; }
+
+/* 선물 고르기 */
+.gift-sheet { height: 70%; }
+.gift-item { padding-bottom: var(--sp-3); }
+.gift-item:hover { background-color: var(--sand-200); }
+.gift-item:active { scale: 0.96 0.96; }
+.gift-taste {
+    position: absolute; top: 12px; right: 14px;
+    font-size: 26px;
+    padding: 2px 14px;
+    border-radius: 16px;
+    background-color: #F7C9D6;
+    color: var(--ink);
+}
+.gift-taste--loved { background-color: var(--mongzi-soft); color: #FFFFFF; }
+.gift-empty { flex-grow: 1; align-items: center; justify-content: center; }
+.gift-empty-text { font-size: var(--fs-body); color: var(--ink-faint); margin-bottom: var(--sp-3); }
+
+/* 친구 카드의 선물 버튼 */
+.friend-gift-btn {
+    position: absolute; top: var(--sp-2); right: var(--sp-2);
+    flex-direction: row; align-items: center;
+    margin: 0; padding: 6px 18px 6px 10px;
+    border-radius: 999px;
+    border-width: 4px; border-color: var(--ink);
+    background-color: #FFFFFF;
+    transition-property: scale; transition-duration: 120ms;
+}
+.friend-gift-btn:hover { background-color: var(--sand-100); }
+.friend-gift-btn:active { scale: 0.94 0.94; }
+.friend-gift-icon { width: 54px; height: 54px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; }
+.friend-gift-label { font-size: var(--fs-caption); margin: 0; padding: 0; }
+
+/* 선물 연출 */
+.gift-fly { position: absolute; width: 120px; height: 120px; translate: -50% -50%; -unity-background-scale-mode: scale-to-fit; }
+.aff-pop {
+    position: absolute; translate: -50% -50%;
+    font-size: 34px; color: var(--mongzi);
+    padding: 4px 18px; margin: 0;
+    border-radius: 999px; border-width: 4px; border-color: var(--mongzi-soft);
+    background-color: rgba(255, 255, 255, 0.95);
+}
+
+.shop-buy-icon { width: 54px; height: 54px; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; }
+.shop-buy-price { font-size: var(--fs-label); margin: 0; padding: 0; color: var(--ink); }
+.shop-buy--poor .shop-buy-price { color: var(--ink-soft); }
 .sheet-header { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
 .sheet-title { font-size: var(--fs-title); margin: 0; padding: 0; }
 
@@ -307,16 +442,159 @@
 .friend-val { flex-grow: 1; font-size: var(--fs-body); -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf"); margin: 0; padding: 0; }
 .friend-val--hidden { color: var(--ink-faint); }
 /* 행복도: 하트 5개 (반 칸 단위) */
+/* 호감도: 레벨 배지 + 단계 이름 + 게이지 */
+.aff-row { flex-direction: row; align-items: center; margin: 4px 0 var(--sp-2) 0; }
+.aff-badge {
+    width: 92px; height: 96px; margin-right: var(--sp-2);
+    background-image: url("project://database/Assets/_Project/UI/Icons/badge_level.png");
+    -unity-background-scale-mode: scale-to-fit;
+    align-items: center;
+}
+.aff-badge-num { font-size: var(--fs-label); color: var(--ink); margin: 14px 0 0 0; padding: 0; -unity-text-align: middle-center; }
+.aff-body { flex-grow: 1; flex-shrink: 1; }
+.aff-top { flex-direction: row; align-items: flex-end; margin-bottom: 6px; }
+.aff-name { font-size: var(--fs-body); margin: 0; padding: 0; flex-grow: 1; }
+.aff-next { font-size: var(--fs-caption); color: var(--ink-soft); margin: 0; padding: 0; }
+.aff-gauge {
+    height: 46px;
+    background-image: url("project://database/Assets/_Project/UI/Icons/gauge_bg.png");
+    -unity-slice-left: 68; -unity-slice-right: 68; -unity-slice-top: 0; -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.34px;
+    padding: 5px 6px;
+}
+.aff-fill {
+    height: 100%;
+    min-width: 36px;
+    background-image: url("project://database/Assets/_Project/UI/Icons/gauge_fill.png");
+    -unity-slice-left: 58; -unity-slice-right: 58; -unity-slice-top: 0; -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.3px;
+}
+.aff-fill--empty { display: none; }
+
 .hearts { flex-direction: row; flex-grow: 1; }
 .heart { width: 50px; height: 44px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; }
 .heart--full { background-image: url("project://database/Assets/_Project/UI/Icons/heart_full.png"); }
 .heart--half { background-image: url("project://database/Assets/_Project/UI/Icons/heart_half.png"); }
 .heart--empty { background-image: url("project://database/Assets/_Project/UI/Icons/heart_empty.png"); }
 
+/* ---------- 상단 재화 ---------- */
+.hud {
+    position: absolute;
+    left: var(--sp-4); top: var(--sp-5);
+    flex-direction: column;
+    align-items: flex-start;
+    transition-property: opacity, translate;
+    transition-duration: 220ms;
+}
+.hud--hidden { opacity: 0; translate: 0 -40px; }
+.hud-pill {
+    flex-direction: row;
+    align-items: center;
+    height: 100px;
+    padding-left: 10px; padding-right: 40px;
+    border-radius: 50px;
+    border-width: var(--line);
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+    transition-property: scale;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out-back;
+}
+.hud-pill--bump { scale: 1.1 1.1; }
+.hud-icon { width: 80px; height: 80px; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; }
+.hud-value { font-size: var(--fs-label); min-width: 110px; margin: 0; padding: 0; color: var(--ink); }
+
+/* ---------- 친구 머리 위 연출 ---------- */
+.fx-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+
+.bubble {
+    position: absolute;
+    translate: -50% -100%;
+    padding: 14px 30px 16px 30px;
+    border-radius: 40px;
+    border-width: var(--line);
+    border-color: var(--ink);
+    background-color: #FFFFFF;
+    max-width: 560px;
+    opacity: 0;
+    scale: 0.5 0.5;
+    transform-origin: 50% 100%;
+    transition-property: opacity, scale;
+    transition-duration: 120ms, 220ms;
+    transition-timing-function: ease-out, ease-out-back;
+}
+.bubble--on { opacity: 1; scale: 1 1; }
+.bubble-text {
+    font-size: var(--fs-body);
+    color: var(--ink);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 0; padding: 0;
+}
+.bubble-tail {
+    position: absolute;
+    width: 30px; height: 30px;
+    left: 50%; bottom: -19px;
+    translate: -50% 0;
+    rotate: 45deg;
+    background-color: #FFFFFF;
+    border-right-width: var(--line); border-bottom-width: var(--line);
+    border-color: var(--ink);
+}
+.bubble--umong { border-color: var(--umong); }
+.bubble--umong > .bubble-tail { border-color: var(--umong); }
+.bubble--mongzi { border-color: var(--mongzi); }
+.bubble--mongzi > .bubble-tail { border-color: var(--mongzi); }
+.bubble--dam { border-color: var(--dam); }
+.bubble--dam > .bubble-tail { border-color: var(--dam); }
+
+.fly { position: absolute; flex-direction: row; align-items: center; translate: -50% -50%; }
+.fly-icon { width: 76px; height: 76px; -unity-background-scale-mode: scale-to-fit; }
+.fly-label {
+    font-size: var(--fs-title);
+    color: var(--ink);
+    margin: 0 0 0 4px; padding: 0;
+    -unity-text-outline-width: 4px;
+    -unity-text-outline-color: #FFF9EC;
+}
+.fly--bonus .fly-label { color: #B9792A; font-size: var(--fs-display); }
+.fly--bonus .fly-icon { width: 96px; height: 96px; }
+
+.heart-fx { position: absolute; width: 70px; height: 70px; translate: -50% -50%; -unity-background-scale-mode: scale-to-fit; }
+
+/* 머리 위 상태 아이콘 (감정 / 생각 풍선) */
+.status {
+    position: absolute;
+    width: 92px; height: 92px;
+    translate: -50% -100%;
+    align-items: center; justify-content: center;
+    -unity-background-scale-mode: scale-to-fit;
+    opacity: 0;
+    scale: 0.4 0.4;
+    transition-property: opacity, scale;
+    transition-duration: 0.18s, 0.28s;
+    transition-timing-function: ease-out, ease-out-back;
+}
+.status--on { opacity: 1; scale: 1 1; }
+.status-icon { width: 84px; height: 84px; -unity-background-scale-mode: scale-to-fit; }
+.status--thought { width: 150px; height: 128px; padding-bottom: 14px; }
+.status--thought .status-icon { width: 70px; height: 70px; }
+
+.zzz { position: absolute; translate: -50% -50%; font-size: 52px; color: rgb(126, 136, 196); -unity-text-outline-width: 4px; -unity-text-outline-color: rgb(255, 255, 255); }
+.sparkle-fx { position: absolute; width: 64px; height: 64px; translate: -50% -50%; -unity-background-scale-mode: scale-to-fit; }
+.sparkle-fx--small { width: 44px; height: 44px; }
+.fly--small { scale: 0.75 0.75; }
+
+/* 먼지 경고: 모래알 아래 작은 줄 */
+.hud-dust { margin-top: var(--sp-1); align-self: flex-start; background-color: rgba(238, 230, 236, 0.95); border-color: #8C7C88; }
+.hud-dust-icon { width: 52px; height: 52px; }
+.hud-dust-value { font-size: var(--fs-caption); color: #6E5E6A; margin: 0 0 0 8px; padding: 0; }
+.heartup-fx { position: absolute; width: 150px; height: 150px; translate: -50% -50%; -unity-background-scale-mode: scale-to-fit; }
+
 /* ---------- 안내 토스트 ---------- */
 .toast {
     position: absolute;
-    left: 10%; right: 10%; top: 260px;
+    left: 10%; right: 10%; top: 500px;   /* 상단 HUD(모래알·먼지·방 등급·버프) 아래 */
     padding: var(--sp-2) var(--sp-3);
     border-radius: var(--radius-m);
     background-color: rgba(90, 62, 46, 0.92);
@@ -342,3 +620,234 @@
     transition-timing-function: ease-out;
 }
 .scene-fade--out { opacity: 0; }
+
+/* ---------- 방 등급 · 반짝반짝 · 먼지 단계 ---------- */
+.hud-small { height: 72px; margin-top: var(--sp-1); padding-left: 10px; padding-right: 28px; align-self: flex-start; }
+.hud-small-icon { width: 52px; height: 52px; margin-right: 6px; }
+.hud-small-value { font-size: var(--fs-caption); color: var(--ink); margin: 0 0 0 8px; padding: 0; }
+.hud-room-grade {
+    min-width: 52px; height: 52px;
+    border-radius: 26px;
+    background-color: var(--gold);
+    color: var(--ink);
+    font-size: var(--fs-caption);
+    -unity-text-align: middle-center;
+    margin: 0; padding: 0;
+}
+.hud-room--up { scale: 1.12 1.12; }
+.hud-sparkle { background-color: #FFF6CF; border-color: #C59A2E; }
+.hud-dust--s2 { background-color: #FFF1C2; border-color: #C59A2E; }
+.hud-dust--s2 .hud-dust-value { color: #8A6A16; }
+.hud-dust--s3 { background-color: #FFDDB8; border-color: #C9733A; }
+.hud-dust--s3 .hud-dust-value { color: #9A4B1C; }
+.hud-dust--shake { rotate: 4deg; }
+.hud-dust { transition-property: rotate, scale; transition-duration: 90ms; }
+
+.deco-room { font-size: var(--fs-caption); color: var(--ink); margin: 4px 0 0 0; padding: 0; }
+.deco-room-bar { width: 300px; height: 14px; margin-top: 4px; border-radius: 7px; background-color: var(--sand-200); overflow: hidden; }
+.deco-room-fill { height: 100%; width: 0%; border-radius: 7px; background-color: var(--gold); }
+
+.shop-meta { font-size: 26px; color: var(--ink-soft); margin: 2px 0 0 0; padding: 0; -unity-text-align: middle-center; white-space: normal; }
+.shop-fans { font-size: 26px; color: var(--mongzi); margin: 0; padding: 0; -unity-text-align: middle-center; }
+
+.offline-overlay { justify-content: center; align-items: center; }
+.offline-card {
+    width: 86%;
+    padding: var(--sp-5) var(--sp-4) var(--sp-4) var(--sp-4);
+    border-radius: var(--radius-l);
+    border-width: var(--line);
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+    align-items: center;
+    scale: 0.8 0.8; opacity: 0;
+    transition-property: scale, opacity;
+    transition-duration: 220ms;
+    transition-timing-function: ease-out-back;
+}
+.offline-card--on { scale: 1 1; opacity: 1; }
+.offline-title { font-size: var(--fs-title); color: var(--ink); margin: 0; padding: 0; }
+.offline-away { font-size: var(--fs-body); color: var(--ink-soft); margin: var(--sp-1) 0 0 0; padding: 0; }
+.offline-amount-row { flex-direction: row; align-items: center; margin: var(--sp-3) 0; }
+.offline-icon { width: 110px; height: 110px; margin-right: 16px; -unity-background-scale-mode: scale-to-fit; }
+.offline-amount { font-size: 88px; color: var(--ink); margin: 0; padding: 0; }
+.offline-rows { align-self: stretch; padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-m); background-color: var(--sand-100); }
+.offline-row { flex-direction: row; justify-content: space-between; margin: 4px 0; }
+.offline-row-key { font-size: var(--fs-body); color: var(--ink-soft); margin: 0; padding: 0; }
+.offline-row-val { font-size: var(--fs-body); color: var(--ink); margin: 0; padding: 0; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf"); }
+.offline-row-val--bad { color: var(--bad); }
+.offline-tip { font-size: var(--fs-caption); color: var(--ink-soft); margin: var(--sp-2) 0 0 0; padding: 0; white-space: normal; -unity-text-align: middle-center; }
+.offline-claim { margin-top: var(--sp-3); min-width: 360px; height: 120px; }
+
+/* ---------- 추억 앨범 ---------- */
+.nav-new {
+    position: absolute;
+    top: 2px; right: 10px;
+    padding: 2px 12px;
+    border-radius: 18px;
+    background-color: var(--mongzi);
+    color: var(--sand-50);
+    font-size: 24px;
+    margin: 0;
+}
+.album-sheet { height: 88%; }
+.album-ribbon {
+    width: 420px; height: 136px;
+    margin-left: -8px;
+    background-image: url("project://database/Assets/_Project/UI/Icons/ribbon_title.png");
+    -unity-background-scale-mode: scale-to-fit;
+    justify-content: center;
+}
+.album-ribbon-text { font-size: 44px; color: var(--ink); -unity-text-align: middle-center; margin: -14px 0 0 0; padding: 0; }
+.album-count { font-size: var(--fs-label); color: var(--ink-soft); margin: 0 var(--sp-3) 0 0; padding: 0; }
+.album-list { flex-grow: 1; margin-top: var(--sp-2); }
+
+.album-chapter { flex-direction: row; align-items: center; margin: var(--sp-3) 0 var(--sp-2) 0; }
+.album-chapter-dot { width: 22px; height: 22px; border-radius: 11px; margin-right: 12px; background-color: var(--sand-300); }
+.album-chapter-dot--Umong { background-color: var(--umong); }
+.album-chapter-dot--Mongzi { background-color: var(--mongzi); }
+.album-chapter-dot--Dam { background-color: var(--dam); }
+.album-chapter-dot--Together { background-color: var(--gold); }
+.album-chapter-dot--Room { background-color: var(--accent-dark); }
+.album-chapter-name { font-size: var(--fs-label); color: var(--ink); margin: 0; padding: 0; }
+.album-chapter-count { font-size: var(--fs-body); color: var(--ink-faint); margin: 0 0 0 14px; padding: 0; }
+.album-grid { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+
+/* 폴라로이드 한 장 */
+.album-card {
+    width: 48.5%;
+    margin-bottom: var(--sp-3);
+    padding: 18px 18px 10px 18px;
+    border-radius: 14px;
+    border-width: var(--line);
+    border-color: var(--ink);
+    background-color: #FFFDF6;
+    transition-property: scale, rotate;
+    transition-duration: 120ms;
+}
+.album-card:active { scale: 0.96 0.96; }
+.album-card--tilt-l { rotate: -1.2deg; }
+.album-card--tilt-r { rotate: 1.2deg; }
+.album-photo {
+    width: 100%;
+    border-radius: 6px;
+    background-color: var(--sand-200);
+    -unity-background-scale-mode: scale-and-crop;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+}
+.album-card--locked .album-photo { -unity-background-image-tint-color: rgba(90, 70, 56, 0.4); background-color: #3E3027; }
+.album-lock { width: 96px; height: 104px; -unity-background-scale-mode: scale-to-fit; background-image: url("project://database/Assets/_Project/UI/Icons/ic_lock.png"); }
+.album-card-title { font-size: var(--fs-caption); color: var(--ink); margin: 10px 0 0 0; padding: 0; -unity-text-align: middle-center; white-space: normal; }
+.album-card-hint { font-size: 26px; color: var(--ink-soft); margin: 2px 0 0 0; padding: 0; -unity-text-align: middle-center; white-space: normal; }
+.album-card-new {
+    position: absolute;
+    top: -14px; right: -10px;
+    padding: 2px 14px;
+    border-radius: 18px;
+    background-color: var(--mongzi);
+    color: var(--sand-50);
+    font-size: 26px;
+    margin: 0;
+}
+
+/* 크게 보기 */
+.album-detail-card {
+    width: 90%;
+    padding: var(--sp-4);
+    border-radius: var(--radius-l);
+    border-width: var(--line);
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+    align-items: center;
+    scale: 0.8 0.8; opacity: 0;
+    transition-property: scale, opacity;
+    transition-duration: 220ms;
+    transition-timing-function: ease-out-back;
+}
+.album-detail-card--on { scale: 1 1; opacity: 1; }
+.album-detail-photo-frame {
+    align-self: stretch;
+    padding: 22px 22px 14px 22px;
+    border-radius: 14px;
+    border-width: var(--line);
+    border-color: var(--ink);
+    background-color: #FFFDF6;
+    rotate: -0.8deg;
+}
+.album-detail-photo {
+    width: 100%;
+    border-radius: 6px;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.album-detail-title { font-size: var(--fs-title); color: var(--ink); margin: 12px 0 0 0; padding: 0; -unity-text-align: middle-center; }
+.album-detail-meta { font-size: var(--fs-caption); color: var(--ink-soft); margin: var(--sp-2) 0 0 0; padding: 0; }
+.album-note {
+    align-self: stretch;
+    min-height: 210px;
+    margin-top: var(--sp-2);
+    padding: 82px 56px 44px 100px;
+    background-image: url("project://database/Assets/_Project/UI/Icons/card_note.png");
+    -unity-slice-left: 72; -unity-slice-right: 112; -unity-slice-top: 96; -unity-slice-bottom: 46;
+    justify-content: center;
+}
+.album-note-text { font-size: var(--fs-body); color: var(--ink); margin: 0; padding: 0; white-space: normal; -unity-text-align: middle-center; }
+.album-grain-hint { font-size: var(--fs-caption); color: var(--ink-soft); margin: var(--sp-2) 0 0 0; padding: 0; white-space: normal; -unity-text-align: middle-center; }
+.album-grain-hint--found { color: #B98A1E; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf"); }
+.album-grain-mark {
+    position: absolute;
+    width: 120px; height: 120px;
+    translate: -50% -50%;
+    border-radius: 60px;
+    border-width: 6px;
+    border-color: #FFD24A;
+    background-color: rgba(255, 230, 140, 0.25);
+}
+
+/* 찰칵 */
+.album-flash {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: #FFFFFF;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 380ms;
+    transition-timing-function: ease-out;
+}
+.album-flash--on { opacity: 0.85; transition-duration: 60ms; }
+.album-fly {
+    position: absolute;
+    width: 420px;
+    padding: 16px 16px 56px 16px;
+    border-radius: 12px;
+    border-width: var(--line);
+    border-color: var(--ink);
+    background-color: #FFFDF6;
+    translate: -50% -50%;
+}
+.album-fly-photo { width: 100%; border-radius: 4px; -unity-background-scale-mode: scale-and-crop; }
+
+/* ---------- 첫날 프롤로그 ---------- */
+#hud, #nav { transition-property: opacity, translate; transition-duration: 400ms; transition-timing-function: ease-out; }
+.home--prologue #hud { opacity: 0; translate: 0 -40px; }
+.home--prologue #nav { opacity: 0; translate: 0 60px; }
+.prologue-skip {
+    position: absolute;
+    right: var(--sp-4); bottom: 80px;
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3);
+    border-radius: var(--radius-m);
+    border-width: 4px;
+    border-color: rgba(53, 73, 64, 0.5);
+    background-color: rgba(255, 249, 236, 0.8);
+}
+.prologue-skip:active { scale: 0.95 0.95; }
+.prologue-skip-label { font-size: var(--fs-caption); color: var(--ink-soft); margin: 0; padding: 0; }
+.prologue-skip-icon {
+    width: 44px; height: 44px; margin-left: 4px;
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("project://database/Assets/_Project/UI/Icons/ic_next.png");
+    -unity-background-image-tint-color: rgb(102, 120, 108);
+}

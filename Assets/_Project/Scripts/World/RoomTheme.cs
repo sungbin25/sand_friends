@@ -1,0 +1,96 @@
+using System;
+using UnityEngine;
+
+namespace SandFriends
+{
+    /// <summary>
+    /// 벽지·바닥 바꾸기. 방 배경 그림(크림 벽 + 밝은 나무 바닥) 위에 벽과 바닥 구역을 타일로 덮는다.
+    /// 0번 선택지는 배경 그림 그대로 (타일 없음). 걸레받이 띠는 배경 그림의 것을 그대로 보여 준다.
+    /// </summary>
+    public class RoomTheme : MonoBehaviour
+    {
+        public static RoomTheme I { get; private set; }
+
+        [Serializable]
+        public class Option
+        {
+            public string id;
+            public string displayName;
+            [Tooltip("방에 깔 타일 (없으면 배경 그림 그대로)")]
+            public Sprite tile;
+            [Tooltip("선택 카드에 보일 그림")]
+            public Sprite preview;
+        }
+
+        public Option[] walls;
+        public Option[] floors;
+        public SpriteRenderer wallRenderer;
+        public SpriteRenderer floorRenderer;
+        [Tooltip("벽 구역 (월드): 걸레받이 위부터 방 위끝까지")]
+        public Rect wallRect = new Rect(-3.6f, 0.60f, 7.2f, 5.8f);
+        [Tooltip("바닥 구역 (월드): 방 아래끝부터 걸레받이 아래까지")]
+        public Rect floorRect = new Rect(-3.6f, -6.4f, 7.2f, 6.847f);
+
+        public int WallIndex { get; private set; }
+        public int FloorIndex { get; private set; }
+        public event Action Changed;
+
+        void Awake()
+        {
+            I = this;
+            Apply();
+        }
+
+        void OnDestroy()
+        {
+            if (I == this) I = null;
+        }
+
+        public void SetWall(int index)
+        {
+            if (walls == null || walls.Length == 0) return;
+            WallIndex = Mathf.Clamp(index, 0, walls.Length - 1);
+            Apply();
+            Changed?.Invoke();
+        }
+
+        public void SetFloor(int index)
+        {
+            if (floors == null || floors.Length == 0) return;
+            FloorIndex = Mathf.Clamp(index, 0, floors.Length - 1);
+            Apply();
+            Changed?.Invoke();
+        }
+
+        public Vector2Int Snapshot() => new Vector2Int(WallIndex, FloorIndex);
+
+        public void Restore(Vector2Int s)
+        {
+            if (s == Snapshot()) return;
+            WallIndex = s.x; FloorIndex = s.y;
+            Apply();
+            Changed?.Invoke();
+        }
+
+        void Apply()
+        {
+            Lay(wallRenderer, walls, WallIndex, wallRect);
+            Lay(floorRenderer, floors, FloorIndex, floorRect);
+        }
+
+        static void Lay(SpriteRenderer r, Option[] options, int index, Rect rect)
+        {
+            if (!r) return;
+            var tile = options != null && index >= 0 && index < options.Length ? options[index].tile : null;
+            r.enabled = tile;
+            if (!tile) return;
+            r.sprite = tile;
+            r.drawMode = SpriteDrawMode.Tiled;
+            r.tileMode = SpriteTileMode.Continuous;
+            r.size = rect.size;
+            // 피벗이 어디든 구역을 정확히 덮도록 위치를 맞춘다
+            Vector2 pivot = tile.pivot / tile.rect.size;
+            r.transform.position = new Vector3(rect.xMin + pivot.x * rect.width, rect.yMin + pivot.y * rect.height, 0f);
+        }
+    }
+}

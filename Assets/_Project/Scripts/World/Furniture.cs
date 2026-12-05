@@ -19,6 +19,21 @@ namespace SandFriends
         public bool Interactable { get; private set; } = true;
         public bool IsPlacedOnGrid => _onGrid;
         public SpriteRenderer Renderer => _renderer ? _renderer : _renderer = GetComponent<SpriteRenderer>();
+        /// <summary>좌우로 뒤집혀 있는지. 사용 지점과 바라보는 방향도 같이 뒤집힌다.</summary>
+        public bool Flipped { get; private set; }
+
+        public void SetFlipped(bool flipped)
+        {
+            Flipped = flipped;
+            Renderer.flipX = flipped;
+        }
+
+        /// <summary>뒤집힘을 반영한 사용 지점 (가구 기준 오프셋).</summary>
+        public Vector2 UseOffset(int slot)
+        {
+            var p = data.usePoints[Mathf.Clamp(slot, 0, SlotCount - 1)];
+            return Flipped ? new Vector2(-p.x, p.y) : p;
+        }
 
         void Awake()
         {
@@ -125,17 +140,19 @@ namespace SandFriends
             return n;
         }
 
-        public Vector2 GetUsePoint(int slot) =>
-            (Vector2)transform.position + data.usePoints[Mathf.Clamp(slot, 0, SlotCount - 1)];
+        public Vector2 GetUsePoint(int slot) => (Vector2)transform.position + UseOffset(slot);
 
-        public int GetFacing(int slot) =>
-            data.useFacing != null && slot < data.useFacing.Length ? data.useFacing[slot] : 0;
+        public int GetFacing(int slot)
+        {
+            int f = data.useFacing != null && slot < data.useFacing.Length ? data.useFacing[slot] : 0;
+            return Flipped ? -f : f;
+        }
 
         void OnDrawGizmosSelected()
         {
             if (!data || data.usePoints == null) return;
             Gizmos.color = Color.cyan;
-            foreach (var p in data.usePoints) Gizmos.DrawWireSphere((Vector2)transform.position + p, 0.12f);
+            for (int i = 0; i < SlotCount; i++) Gizmos.DrawWireSphere(GetUsePoint(i), 0.12f);
         }
     }
 
@@ -147,6 +164,17 @@ namespace SandFriends
         /// <summary>바닥에 까는 가구는 서 있는 것(친구·가구)보다 항상 아래. 배경(-10000)·격자(-9000)보다는 위.</summary>
         public const int FlatBase = -8000;
 
-        public static int ForFurniture(FurnitureData d, float y) => d && d.flatOnFloor ? FlatBase + FromY(y) / 10 : FromY(y);
+        /// <summary>
+        /// 가구 정렬값. 바닥에 까는 가구는 FlatBase 대역.
+        /// 친구 아래 가구(의자·침대)는 그림 윗변 높이로 정렬한다: 발이 그 아래에 있는 친구(앉은 친구 포함)는 언제나 위에 그려지고,
+        /// 다른 가구와는 실제로 겹치는 부분 기준으로 앞뒤가 맞는다.
+        /// </summary>
+        public static int ForFurniture(FurnitureData d, float y)
+        {
+            if (!d) return FromY(y);
+            if (d.flatOnFloor) return FlatBase + FromY(y) / 10;
+            if (d.belowCharacters && d.sprite) return FromY(y + d.sprite.bounds.max.y);
+            return FromY(y);
+        }
     }
 }

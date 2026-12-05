@@ -39,6 +39,13 @@ namespace SandFriends
             GameSeconds += DeltaGame;
         }
 
+        /// <summary>저장에서 불러온 게임 시계로 맞춘다. 시각(Now)은 지금 기기 시각을 그대로 따른다.</summary>
+        public void Restore(double gameSeconds)
+        {
+            GameSeconds = Math.Max(0.0, gameSeconds);
+            _startLocal = DateTime.Now.AddSeconds(-GameSeconds);
+        }
+
         public DateTime Now => _startLocal.AddSeconds(GameSeconds).AddHours(hourOffset);
 
         public float Hour

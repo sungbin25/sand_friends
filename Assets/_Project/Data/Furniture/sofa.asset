@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bad4e47c09609e45b66d511d2d71c58, type: 3}
+  m_Name: sofa
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.FurnitureData
+  id: sofa
+  displayName: "\uC18C\uD30C"
+  tier: 0
+  price: 520
+  mood: 1
+  sprite: {fileID: 21300000, guid: 99de55df51dee0b4fb35c1fdd89207b9, type: 3}
+  footprint: {x: 4, y: 2}
+  advertisements:
+  - {fileID: 11400000, guid: 8891971400cd2724ca85ef6cfc6e68c7, type: 2}
+  - {fileID: 11400000, guid: 3d184157d6b094f49b145497067a3aac, type: 2}
+  - {fileID: 11400000, guid: c013e38211e3e8946a86d9f7dff4d731, type: 2}
+  usePoints:
+  - {x: -0.45, y: 0.35}
+  - {x: 0.45, y: 0.35}
+  useFacing: 0000000000000000i
+  userInFront: 1
+  flatOnFloor: 0
+  belowCharacters: 1

@@ -17,6 +17,29 @@ namespace SandFriends
         public List<double> preferredCompletions = new List<double>(); // 선호 행동 완료 시각 (게임 초)
         public bool preferredPeriodRevealed;                         // 친구 화면 '선호 시간대' 공개 여부
         [System.NonSerialized] public Dictionary<string, int> furnitureUses = new Dictionary<string, int>(); // 가구 ID → 사용 횟수
+        public int affection;                                          // 플레이어와의 호감도 (누적, 떨어지지 않음)
+        public string affectionDay;                                    // 하루 상한을 센 날짜
+        public int tapAffectionToday, petAffectionToday;
+        public List<string> favoriteFurnitureRewarded = new List<string>(); // 좋아하는 가구 첫 사용 보상을 받은 가구 ID
+        // 선물: 하루에 몇 번 받았는지, 반응을 보고 알게 된 취향 (친구 화면·상점 표시)
+        public string giftDay;
+        public int giftsToday;
+        public List<string> knownGiftTastes = new List<string>();
+        public List<double> petTimes = new List<double>();            // 쓰다듬기 효과 시각 (게임 초, 1시간 유지)
+        public string petDay;                                          // 쓰다듬기 횟수를 센 날짜 (yyyy-MM-dd)
+        public int petCountToday;
+        public string dustCleanDay;                                    // 청소로 먼지를 치운 날짜·횟수 (하루 한도)
+        public int dustCleansToday;
+
+        /// <summary>쓰다듬기 효과를 쓸 수 있으면 기록하고 true. 하루 한도를 넘으면 false.</summary>
+        public bool TryPet(double now, int dailyLimit, string today)
+        {
+            if (petDay != today) { petDay = today; petCountToday = 0; }
+            if (petCountToday >= dailyLimit) return false;
+            petCountToday++;
+            petTimes.Add(now);
+            return true;
+        }
 
         public void RecordFurnitureUse(string furnitureId)
         {
@@ -40,12 +63,14 @@ namespace SandFriends
             }
         }
 
-        /// <summary>행복도 = 욕구 평균 × 0.7 + 최근 1시간 선호 행동 완료 수 × 3 (최대 30).</summary>
+        /// <summary>행복도 = 욕구 평균 × 0.7 + 최근 1시간 선호 행동 완료 수 × 3 (최대 30) + 최근 1시간 쓰다듬기 × 3.</summary>
         public float Happiness(GameBalance b, double now)
         {
             preferredCompletions.RemoveAll(t => now - t > 3600.0);
+            petTimes.RemoveAll(t => now - t > 3600.0);
             float avg = (needs[0] + needs[1] + needs[2] + needs[3]) / 4f;
-            float bonus = Mathf.Min(b.preferredCompletionCap, preferredCompletions.Count * b.preferredCompletionBonus);
+            float bonus = Mathf.Min(b.preferredCompletionCap, preferredCompletions.Count * b.preferredCompletionBonus)
+                        + petTimes.Count * b.petHappiness;
             return Mathf.Clamp(avg * b.happinessNeedWeight + bonus, 0f, 100f);
         }
 

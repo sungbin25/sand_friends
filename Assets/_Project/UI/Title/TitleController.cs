@@ -213,6 +213,7 @@ namespace SandFriends.UI
 
         IEnumerator FadeAndLoad()
         {
+            PrologueController.FromTitle = true;   // 새 게임이면 Home에서 첫날 프롤로그를 재생
             var op = SceneManager.LoadSceneAsync(nextScene);
             if (op != null) op.allowSceneActivation = false;
             for (float f = 0f; f < 1f; f += Time.unscaledDeltaTime / 0.35f)

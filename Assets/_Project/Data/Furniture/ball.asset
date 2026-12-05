@@ -18,11 +18,12 @@ MonoBehaviour:
   price: 240
   mood: 2
   sprite: {fileID: 21300000, guid: c49454e2cc4ac6b43a41104b36d4a89f, type: 3}
-  footprint: {x: 2, y: 1}
+  footprint: {x: 1, y: 1}
   advertisements:
   - {fileID: 11400000, guid: f27a73898b824624697185a7e9a0ded1, type: 2}
   usePoints:
-  - {x: -0.75, y: 0.25}
+  - {x: -0.5, y: 0.25}
   useFacing: 01000000i
   userInFront: 1
   flatOnFloor: 0
+  belowCharacters: 0

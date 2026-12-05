@@ -85,9 +85,163 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 89f0a27e615d03f49ac00c417738ca08, type: 3}
   - key: doll
     sprite: {fileID: 21300000, guid: 4a98675ff946c654fa02932695f505d2, type: 3}
+  - key: sit
+    sprite: {fileID: 21300000, guid: c0363fa5a44de6642be826a8955529e3, type: 3}
+  - key: sleep
+    sprite: {fileID: 21300000, guid: 7357d2734be096f4f9539bb35ec22801, type: 3}
+  - key: tea
+    sprite: {fileID: 21300000, guid: 81802a9704d368a42945bbc958b223d7, type: 3}
+  - key: water
+    sprite: {fileID: 21300000, guid: 1e10104172236844fae6a48e7c735955, type: 3}
+  - key: cry
+    sprite: {fileID: 21300000, guid: 2f27bd0863a0222459c87f970e2ae20a, type: 3}
+  - key: doll
+    sprite: {fileID: 21300000, guid: a37d560c1b5f3b140be1625017fd1057, type: 3}
+  - key: gift
+    sprite: {fileID: 21300000, guid: 1831908243272ed49b60c0ce78f9d215, type: 3}
+  - key: sweep
+    sprite: {fileID: 21300000, guid: 2a8e5ed0a00d0914d88a759ca72c81e0, type: 3}
+  - key: sweep
+    sprite: {fileID: 21300000, guid: c7ba641a1b8bb394b8bc7e9f2d43d646, type: 3}
+  - key: excited
+    sprite: {fileID: 21300000, guid: cc78d93e1d5d0bf48a9657c618e47eb3, type: 3}
+  - key: cheer
+    sprite: {fileID: 21300000, guid: 0820dce30d05bc6479e95b26787bb92f, type: 3}
+  - key: nervous
+    sprite: {fileID: 21300000, guid: 70937c8d59999b047a5113d437965c98, type: 3}
+  - key: held
+    sprite: {fileID: 21300000, guid: 868d9bde0ea9b024ea2ddf5b05201064, type: 3}
   freeBehaviors:
   - {fileID: 11400000, guid: 359a76eb2d75bb9449bfe43d3dda529f, type: 2}
+  - {fileID: 11400000, guid: 4411709ea00b2a348855c020c7dcafc9, type: 2}
   greetings:
   - "\uC74C\u2026 \uB530\uB73B\uD574"
   - "\u2026\uC870\uC6A9\uD558\uB2E4"
   - "\uC74C\u2026 \uD3ED\uC2E0\uD574"
+  greetPose: happy
+  petPose: shy
+  sleepLine: "\uC74C\uB0D0\u2026"
+  spamTaps: 3
+  spamPose: hide_book
+  spamLine: "\u2026\uBD80, \uBD80\uB044\uB7EC\uC6CC"
+  spamEmotion: 7
+  spamEmotionMinutes: 1
+  stageReactions:
+  - greetPose: nervous
+    greetLines:
+    - "\u2026\uC544, \uC548\uB155."
+    - "(\uAFB8\uBC85)"
+    petPose: shy
+    petLines:
+    - "\u2026!"
+  - greetPose: happy
+    greetLines:
+    - "\uB610 \uC654\uAD6C\uB098."
+    - "\uC74C\u2026 \uBC18\uAC00\uC6CC."
+    petPose: shy
+    petLines:
+    - "\u2026\uAC04\uC9C0\uB7EC\uC6CC."
+  - greetPose: happy
+    greetLines:
+    - "\uC624\uB298\uC740 \uBB50 \uC77D\uC744\uAE4C."
+    - "\uC640 \uC918\uC11C \uC88B\uC544."
+    petPose: shy
+    petLines:
+    - "\uC74C\u2026 \uC88B\uC544."
+  - greetPose: excited
+    greetLines:
+    - "\uAE30\uB2E4\uB9AC\uACE0 \uC788\uC5C8\uC5B4."
+    - "\uC870\uC6A9\uD788 \uAC19\uC774 \uC788\uC790."
+    petPose: happy
+    petLines:
+    - "\u2026\uC870\uAE08\uB9CC \uB354."
+  - greetPose: cheer
+    greetLines:
+    - "\uB108\uB791 \uC788\uC73C\uBA74 \uD3EC\uADFC\uD574."
+    - "\u2026\uB298 \uACE0\uB9C8\uC6CC."
+    petPose: cheer
+    petLines:
+    - "\u2026\uC870\uAE08\uB9CC \uB354."
+    - "\uD3EC\uADFC\uD574\u2026"
+  friendlySpamFromStage: 4
+  friendlySpamPose: shy
+  friendlySpamLine: "\u2026\uBD80\uB044\uB7FD\uC9C0\uB9CC, \uAD1C\uCC2E\uC544"
+  sleepTalkFromStage: 5
+  sleepTalkLines:
+  - "\u2026\uCC45\u2026 \uB2E4 \uC77D\uC5C8\uC5B4\u2026"
+  - "\u2026\uC74C\uB0D0\u2026 \uD3EC\uADFC\uD574\u2026"
+  petLimitLine: "\uC624\uB298\uC740 \uCDA9\uBD84\uD574."
+  stageUpPose: gift
+  stageUpLines:
+  - "\u2026\uB108\uB791\uC740 \uD3B8\uD574."
+  - "\uC774\uAC70\u2026 \uB108 \uC904\uAC8C."
+  heldPose: held
+  grabLines:
+  - "\uC5B4, \uC5B4\uC5B4\u2026?!"
+  - "\uD788\uC775\u2026 \uB192\uC544\u2026"
+  - "\uB0B4, \uB0B4\uB824 \uC918\u2026"
+  grabCloseFromStage: 4
+  grabLinesClose:
+  - "\u2026\uB108\uB77C\uBA74, \uAD1C\uCC2E\uC544."
+  - "\uC870\uAE08 \uB192\uC9C0\uB9CC\u2026 \uC7AC\uBC0C\uB2E4."
+  dangleLines:
+  - "\u2026\uBB34\uC11C\uC6CC\u2026"
+  - "\uCC45\u2026 \uB5A8\uC5B4\uB728\uB9B4 \uAC83 \uAC19\uC544\u2026"
+  - "\uBC14\uB2E5\uC774\u2026 \uBA40\uC5B4\u2026"
+  dropLines:
+  - "\uD734\uC6B0\u2026"
+  - "\u2026\uB2E4\uB9AC\uAC00 \uD6C4\uB4E4\uAC70\uB824."
+  - "\uB545\uC774\uB2E4\u2026 \uB2E4\uD589\uC774\uC57C."
+  landPose: nervous
+  landMotion: 6
+  grabEmotion: 3
+  grabEmotionMinutes: 1
+  giftTastes:
+  - gift: {fileID: 11400000, guid: cfca8834935cdfb43babbe5b7ee8f6d4, type: 2}
+    level: 2
+  - gift: {fileID: 11400000, guid: 6d7678275cde4944faa83bc5f77425f1, type: 2}
+    level: 2
+  - gift: {fileID: 11400000, guid: b5d5ea6d908f8ea43a37b76c28003634, type: 2}
+    level: 1
+  - gift: {fileID: 11400000, guid: 15dd16b4b1f82704e92e24a120e2acce, type: 2}
+    level: 2
+  giftReceivePose: gift
+  giftReactions:
+  - pose: shy
+    motion: 1
+    lines:
+    - "\uC544, \uACE0\uB9C8\uC6CC\u2026"
+    - "(\uAFB8\uBC85) \uC798 \uC4F8\uAC8C."
+  - pose: happy
+    motion: 4
+    lines:
+    - "\uACE0\uB9C8\uC6CC. \uC18C\uC911\uD788 \uD560\uAC8C."
+    - "\uC74C\u2026 \uAE30\uBED0."
+  - pose: cheer
+    motion: 5
+    lines:
+    - "\u2026\uC774\uAC70, \uC815\uB9D0 \uC88B\uC544\uD574!"
+    - "\uC5B4\uB5BB\uAC8C \uC54C\uC558\uC5B4\u2026? \uACE0\uB9C8\uC6CC."
+  giftLimitLine: "\uC624\uB298\uC740 \uBC8C\uC368 \uBC1B\uC558\uB294\uAC78\u2026 \uADF8\uB798\uB3C4 \uACE0\uB9C8\uC6CC."
+  favoriteMoods: 01000000i
+  favoriteFurniture:
+  - {fileID: 11400000, guid: 8990b79c7b244254ab13da245a904294, type: 2}
+  - {fileID: 11400000, guid: 689b77b3d0a42004aa31051721a5fa81, type: 2}
+  - {fileID: 11400000, guid: c3d89f8bf15c65041aede3e4c21fe3a4, type: 2}
+  dustSensitivity: 1.5
+  cleansDust: 1
+  dustLines2:
+  - "\u2026\uC5EC\uAE30 \uBA3C\uC9C0 \uC788\uC5B4."
+  - "\uCCAD\uC18C\uD558\uACE0 \uC2F6\uB2E4\u2026"
+  - "(\uBA3C\uC9C0\uB97C \uBE64\uD788 \uBCF8\uB2E4)"
+  dustLines3:
+  - "\u2026\uC228\uC26C\uAE30 \uB2F5\uB2F5\uD574."
+  - "\uAC19\uC774 \uCE58\uC6CC \uC904\uB798\u2026?"
+  - "\uCC45\uC5D0 \uBA3C\uC9C0 \uC549\uACA0\uB2E4\u2026"
+  dustClearedLines:
+  - "\u2026\uACE0\uB9C8\uC6CC. \uC0C1\uCF8C\uD574."
+  - "\uBC18\uC9DD\uBC18\uC9DD\uD558\uB2E4."
+  dustReactPose: worry
+  dustReactMotion: 6
+  dustInterruptChance: 0.3
+  dustClearedPose: cheer

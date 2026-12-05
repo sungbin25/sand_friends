@@ -30,7 +30,8 @@ namespace SandFriends
         public event Action StateChanged;   // 들어감/나감/선택/배치 변화
         public event Action<string> Message; // 짧은 안내 ("놓을 자리가 없어요")
 
-        struct Snap { public Furniture f; public Vector2 pos; }
+        struct Snap { public Furniture f; public Vector2 pos; public bool flipped; }
+        Vector2Int _themeSnapshot;
         readonly List<Snap> _snapshot = new List<Snap>();
         List<Inventory.Entry> _inventorySnapshot;
         readonly HashSet<Furniture> _spawnedThisSession = new HashSet<Furniture>();
@@ -66,7 +67,8 @@ namespace SandFriends
             if (Active) return;
             Active = true;
             _snapshot.Clear();
-            foreach (var f in FurnitureManager.I.Placed) _snapshot.Add(new Snap { f = f, pos = f.transform.position });
+            foreach (var f in FurnitureManager.I.Placed) _snapshot.Add(new Snap { f = f, pos = f.transform.position, flipped = f.Flipped });
+            if (RoomTheme.I) _themeSnapshot = RoomTheme.I.Snapshot();
             _inventorySnapshot = Inventory.I.Snapshot();
             _spawnedThisSession.Clear();
             _storedThisSession.Clear();
@@ -96,10 +98,18 @@ namespace SandFriends
                 if (!s.f) continue;
                 if (!s.f.Interactable) s.f.PutDown(s.pos);
                 s.f.Renderer.color = Color.white;
+                if (s.f.Flipped != s.flipped)
+                {
+                    bool on = s.f.gameObject.activeSelf && s.f.IsPlacedOnGrid;
+                    if (on) s.f.PickUp();
+                    s.f.SetFlipped(s.flipped);
+                    if (on) s.f.PutDown(s.f.transform.position);
+                }
                 if (!s.f.gameObject.activeSelf) { s.f.transform.position = s.pos; s.f.gameObject.SetActive(true); }
                 else if ((Vector2)s.f.transform.position != s.pos) { s.f.PickUp(); s.f.PutDown(s.pos); }
             }
             Inventory.I.Restore(_inventorySnapshot);
+            if (RoomTheme.I) RoomTheme.I.Restore(_themeSnapshot);
             Exit();
         }
 
@@ -149,6 +159,28 @@ namespace SandFriends
             StateChanged?.Invoke();
         }
 
+        /// <summary>고른 가구를 좌우로 뒤집는다. 뒤집으면 앞이 막히면 되돌리고 false.</summary>
+        public bool FlipSelected()
+        {
+            var f = Selected;
+            if (!Active || !f) return false;
+            if (!f.Interactable) { f.SetFlipped(!f.Flipped); StateChanged?.Invoke(); return true; }   // 들고 있는 중
+            Vector2 pos = f.transform.position;
+            f.SetFlipped(!f.Flipped);
+            if (!RoomGrid.I.CanPlace(f.data, pos, f, out var reason))
+            {
+                f.SetFlipped(!f.Flipped);
+                Message?.Invoke("뒤집으면 " + reason);
+                return false;
+            }
+            // 쓰던 친구는 자리에서 내려오고, 칸은 그대로
+            f.PickUp();
+            f.PutDown(pos);
+            f.Renderer.color = new Color(1f, 1f, 0.85f);
+            StateChanged?.Invoke();
+            return true;
+        }
+
         bool FindFreeSpot(FurnitureData d, out Vector2 pos)
         {
             var g = RoomGrid.I;
@@ -159,10 +191,26 @@ namespace SandFriends
                 {
                     var p = g.Snap(d, g.CellCenter(new Vector2Int(x, y)) - new Vector2(0, g.cellSize * 0.5f));
                     if (!g.CanPlace(d, p, null, out _)) continue;
-                    float dist = (p - center).sqrMagnitude;
-                    if (dist < best) { best = dist; pos = p; found = true; }
+                    float score = (p - center).sqrMagnitude + 2f * CrowdedCells(g, g.FootprintAt(d, p));
+                    if (score < best) { best = score; pos = p; found = true; }
                 }
             return found;
+        }
+
+        /// <summary>
+        /// 발자리 둘레의 다른 가구 칸 수. 가구 그림은 발자리보다 위로 높게 솟으므로 위쪽은 두 줄을 본다.
+        /// 보관함에서 꺼낸 가구가 다른 가구에 딱 붙어 겹쳐 보이지 않게 여유 있는 자리를 고르는 데 쓴다.
+        /// </summary>
+        static int CrowdedCells(RoomGrid g, RectInt fp)
+        {
+            int n = 0;
+            for (int y = fp.yMin - 1; y < fp.yMax + 2; y++)
+                for (int x = fp.xMin - 1; x < fp.xMax + 1; x++)
+                {
+                    if (x >= fp.xMin && x < fp.xMax && y >= fp.yMin && y < fp.yMax) continue;
+                    if (g.OccupantAt(new Vector2Int(x, y))) n++;
+                }
+            return n;
         }
 
         // ---------- 선택 / 끌기 ----------

@@ -82,7 +82,7 @@ namespace SandFriends
                     foreach (var b in fu.data.advertisements)
                     {
                         if (!b || b.characterId != c.config.id || st.OnCooldown(b.id, now)) continue;
-                        _cands.Add(new Candidate { plan = new ActionPlan { kind = PlanKind.Behavior, behavior = b, furniture = fu }, score = Score(c, b, true, distMul) });
+                        _cands.Add(new Candidate { plan = new ActionPlan { kind = PlanKind.Behavior, behavior = b, furniture = fu }, score = Score(c, b, true, distMul, fu) });
                     }
                 }
 
@@ -121,13 +121,20 @@ namespace SandFriends
         /// 보완서 공식에 거리 가중(distMul)을 곱한다. 미발견 보너스는 거리와 상관없이 더해
         /// 새 가구를 멀리 놓아도 첫 사용을 보러 오게 한다.
         /// </summary>
-        public float Score(CharacterController2D c, BehaviorData b, bool usesFurniture, float distMul = 1f)
+        public float Score(CharacterController2D c, BehaviorData b, bool usesFurniture, float distMul = 1f, Furniture furniture = null)
         {
             var st = c.State;
             float w = c.config.GetWeight(b.category);
             float needTerm = 1f + (100f - st.GetNeed(b.need)) / 100f;
             float score = w * needTerm * TimeMultiplier(c, b.category) * EmotionMultiplier(st.emotion, b.category)
                           * st.RepeatPenalty(b.id, balance) * distMul;
+            if (furniture)
+            {
+                if (c.config.LikesFurniture(furniture.data)) score *= balance.favoriteFurnitureScoreMultiplier;   // 좋아하는 가구
+                if (DustManager.I && DustManager.I.IsDustyNear(furniture.transform.position)) score *= balance.dustyFurnitureMultiplier;   // 먼지 뭉치 근처는 피한다
+            }
+            // 청소하는 친구는 먼지가 많으면 청소부터
+            if (b.category == BehaviorCategory.Clean && DustManager.I && DustManager.I.WantsCleaning(c)) score *= balance.cleanerScoreMultiplier;
             if (usesFurniture && !st.discovered.Contains(b.id)) score += balance.undiscoveredBonus;
             return score;
         }

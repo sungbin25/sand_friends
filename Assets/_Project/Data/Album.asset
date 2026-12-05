@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50db4bf5740bc6b4bbbbbe41a5c2f442, type: 3}
+  m_Name: Album
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.AlbumData
+  entries:
+  - id: U1
+    chapter: 0
+    title: "\uCC45 \uC18D \uC624\uD6C4"
+    image: {fileID: 21300000, guid: 48c6437edbf0e454ba0270189ea3901c, type: 3}
+    scene: "\uC624\uD6C4 \uD587\uC0B4 \uC544\uB798 \uCC45\uC7A5\uC5D0 \uADC0\uB97C \uAC78\uCE58\uACE0 \uCC45\uC744 \uC77D\uB294 \uC6B0\uBABD"
+    note: "\u2026\uC774 \uCC45, \uC138 \uBC88\uC9F8 \uC77D\uB294 \uAC70\uC57C. \uADF8\uB798\uB3C4 \uC88B\uC544."
+    hint: "\uCC45\uC7A5 \uADFC\uCC98\uAC00 \uC870\uC6A9\uD574\uC694\u2026"
+    grade: 0
+    condition: 1
+    characterId: Umong
+    param: U003
+    value: 0
+    grain: {x: 0.926, y: 0.912}
+  - id: U2
+    chapter: 0
+    title: "\uAFB8\uBC85, \uC548\uB155"
+    image: {fileID: 21300000, guid: e66cbc3f5a5306a4aadf25cd9300638c, type: 3}
+    scene: "\uCC45\uC744 \uD488\uC5D0 \uAF2D \uC548\uACE0 \uC218\uC90D\uAC8C \uC778\uC0AC\uD558\uB294 \uC6B0\uBABD"
+    note: "\u2026\uC548, \uC548\uB155. \uC624\uB298\uB3C4 \uC640 \uC92C\uAD6C\uB098."
+    hint: "\uC790\uAFB8 \uC778\uC0AC\uD574 \uC8FC\uBA74\u2026"
+    grade: 1
+    condition: 2
+    characterId: Umong
+    param: 
+    value: 2
+    grain: {x: 0.933, y: 0.782}
+  - id: M1
+    chapter: 1
+    title: "\uACF5 \uD558\uB098\uBA74 \uCDA9\uBD84\uD574"
+    image: {fileID: 21300000, guid: 01e02af680e7d8f419048e97b05464cc, type: 3}
+    scene: "\uB9AC\uBCF8 \uB2EC\uB9B0 \uACF5 \uC704\uB85C \uD3F4\uC9DD \uB6F0\uC5B4\uC624\uB978 \uBABD\uC9C0"
+    note: "\uBD24\uC5B4? \uBD24\uC5B4? \uB098 \uC5C4\uCCAD \uB192\uC774 \uB6F0\uC5C8\uC9C0!"
+    hint: "\uACF5\uC774 \uAD74\uB7EC\uB2E4\uB2C8\uBA74\u2026"
+    grade: 0
+    condition: 1
+    characterId: Mongzi
+    param: M004
+    value: 0
+    grain: {x: 0.137, y: 0.866}
+  - id: M2
+    chapter: 1
+    title: "\uD765!"
+    image: {fileID: 21300000, guid: 88f60c74912fe2d409908b2b7934fa55, type: 3}
+    scene: "\uD314\uC9F1\uC744 \uB07C\uACE0 \uBCFC\uC744 \uBD80\uD480\uB9B0 \uBABD\uC9C0"
+    note: "\uD765! \u2026\uADF8\uB798\uB3C4 \uC870\uAE08\uB9CC \uB354 \uB180\uC544 \uC8FC\uBA74 \uBD10\uC904\uAC8C."
+    hint: "\uB108\uBB34 \uC790\uAFB8 \uAC74\uB4DC\uB9AC\uBA74?"
+    grade: 0
+    condition: 3
+    characterId: Mongzi
+    param: 
+    value: 0
+    grain: {x: 0.105, y: 0.622}
+  - id: D1
+    chapter: 2
+    title: "\uB784\uB77C, \uD0EC\uBC84\uB9B0"
+    image: {fileID: 21300000, guid: c42dd5f7c78686e4cae9e8cd16e3d3db, type: 3}
+    scene: "\uD55C\uCABD \uBC1C\uC744 \uB4E4\uACE0 \uD0EC\uBC84\uB9B0\uC744 \uB450\uB4DC\uB9AC\uB294 \uB2F4"
+    note: "\uB784\uB77C~ \uAC19\uC774 \uBD88\uB7EC \uC904\uB798~?"
+    hint: "\uB2F4\uC774 \uD765\uC5BC\uAC70\uB9B4 \uB54C\uAC00 \uC788\uC5B4\uC694"
+    grade: 0
+    condition: 1
+    characterId: Dam
+    param: D005
+    value: 0
+    grain: {x: 0.769, y: 0.817}
+  - id: D2
+    chapter: 2
+    title: "\uBC18\uAC00\uC6CC~"
+    image: {fileID: 21300000, guid: 9e2896523a133984db4d435699eaa330, type: 3}
+    scene: "\uD604\uAD00\uC5D0\uC11C \uB450 \uD314\uC744 \uBC8C\uB824 \uB9DE\uC774\uD558\uB294 \uB2F4"
+    note: "\uC5B4\uC11C \uC640~ \uAE30\uB2E4\uB9AC\uACE0 \uC788\uC5C8\uC5B4~"
+    hint: "\uC790\uAFB8 \uC778\uC0AC\uD574 \uC8FC\uBA74\u2026"
+    grade: 1
+    condition: 2
+    characterId: Dam
+    param: 
+    value: 2
+    grain: {x: 0.912, y: 0.838}
+  - id: T1
+    chapter: 3
+    title: "\uC18C\uD30C\uB294 \uB458\uC774 \uC549\uC544\uC57C"
+    image: {fileID: 21300000, guid: d02607d59d73db94eba9156ee81bc3b2, type: 3}
+    scene: "\uAFB8\uBC85\uAFB8\uBC85 \uC870\uB294 \uC6B0\uBABD\uC758 \uC5B4\uAE68\uC5D0 \uBABD\uC9C0\uAC00 \uAE30\uB300\uB294 \uC21C\uAC04"
+    note: "\uC27F, \uC6B0\uBABD\uC774 \uAE68\uBA74 \uC548 \uB3FC. \u2026\uB098\uB3C4 \uC878\uB824. (\uBABD\uC9C0)"
+    hint: "\uC18C\uD30C\uB294 \uD63C\uC790 \uC4F0\uAE30 \uB113\uC5B4\uC694"
+    grade: 1
+    condition: 4
+    characterId: 
+    param: sofa
+    value: 2
+    grain: {x: 0.806, y: 0.63}
+  - id: T2
+    chapter: 3
+    title: "\uD2F0\uD0C0\uC784"
+    image: {fileID: 21300000, guid: 8881208c581b92d478b375d8ff789eaf, type: 3}
+    scene: "\uC0B4\uAD6C\uBE5B \uC800\uB141, \uCC3B\uC0C1\uC744 \uB9C8\uC8FC \uBCF4\uACE0 \uCC28\uB97C \uB9C8\uC2DC\uB294 \uC6B0\uBABD\uACFC \uB2F4"
+    note: "\uCC28\uB294 \uB458\uC774 \uB9C8\uC154\uC57C \uB354 \uB530\uB73B\uD574~ (\uB2F4)"
+    hint: "\uCC3B\uC0C1\uC5D0\uB294 \uC790\uB9AC\uAC00 \uB458\uC774\uC5D0\uC694"
+    grade: 1
+    condition: 4
+    characterId: 
+    param: tea_table
+    value: 2
+    grain: {x: 0.704, y: 0.808}
+  - id: R1
+    chapter: 4
+    title: "\uC6B0\uB9AC \uBC29 \uCCAB\uB0A0"
+    image: {fileID: 21300000, guid: c5ba3919b8b588545954c6abe786d91a, type: 3}
+    scene: "\uC544\uC9C1 \uAC00\uAD6C\uAC00 \uC5C6\uB294 \uC0C8 \uBC29\uC5D0 \uB098\uB780\uD788 \uC120 \uC138 \uCE5C\uAD6C"
+    note: "\uC5EC\uAE30\uAC00 \uC6B0\uB9AC \uBC29\uC774\uC57C! \uBB50\uBD80\uD130 \uB193\uC744\uAE4C? (\uBABD\uC9C0)"
+    hint: 
+    grade: 0
+    condition: 0
+    characterId: 
+    param: 
+    value: 0
+    grain: {x: 0.5, y: 0.926}
+  - id: R2
+    chapter: 4
+    title: "\uC0C8 \uAC00\uAD6C \uC654\uB2E4!"
+    image: {fileID: 21300000, guid: 80effa443119ef845b1f6e5f2f868b26, type: 3}
+    scene: "\uC0C1\uC790\uC5D0\uC11C \uAEBC\uB0B8 \uD754\uB4E4\uC758\uC790\uB97C \uB458\uB7EC\uBCF4\uB294 \uC138 \uCE5C\uAD6C"
+    note: "\uC6B0\uC640, \uD754\uB4E4\uD754\uB4E4\uD55C\uB2E4! \uB0B4\uAC00 \uBA3C\uC800 \uC549\uC544 \uBCFC\uB798! (\uBABD\uC9C0)"
+    hint: "\uC0C1\uC810\uC5D0\uC11C \uBB34\uC5B8\uAC00\uB97C \uC0AC\uBA74"
+    grade: 1
+    condition: 5
+    characterId: 
+    param: 
+    value: 0
+    grain: {x: 0.19, y: 0.894}
+  rewardDaily: 30
+  rewardSpecial: 80
+  rewardPrecious: 150
+  grainReward: 10
+  grainHitRadius: 0.075
+  starterFurniture:
+  - cushion
+  - snack_plate
+  - ball
+  - bookshelf
+  - plant

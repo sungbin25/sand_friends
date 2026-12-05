@@ -94,8 +94,9 @@ namespace SandFriends
                 }
 
             if (d.usePoints != null)
-                foreach (var up in d.usePoints)
+                foreach (var raw in d.usePoints)
                 {
+                    var up = self && self.Flipped ? new Vector2(-raw.x, raw.y) : raw;   // 뒤집힌 가구는 사용 지점도 거울
                     var c = WorldToCell(pos + up);
                     if (fp.Contains(c)) continue; // 가구 위에 앉는 사용 지점 (쿠션)
                     if (!IsFree(c, self)) { reason = "앞을 다른 가구가 막아요"; return false; }

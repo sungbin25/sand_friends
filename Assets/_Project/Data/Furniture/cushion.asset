@@ -28,3 +28,4 @@ MonoBehaviour:
   useFacing: 00000000i
   userInFront: 1
   flatOnFloor: 1
+  belowCharacters: 0
