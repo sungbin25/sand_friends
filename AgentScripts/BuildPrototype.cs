@@ -82,12 +82,12 @@ public static class BuildPrototype
         cushion.flatOnFloor = true;   // 방석은 바닥에 깔림: 친구가 앞뒤 어디에 있든 친구 아래
         var plate = Fur("snack_plate", "간식 접시", 180, MoodTag.Cozy, "snack_table", new Vector2Int(2, 1),
             new[] { new Vector2(-0.75f, 0.25f), new Vector2(0.75f, 0.25f) }, new[] { 1, -1 }, false, "U008", "M007", "D007");
-        var ball = Fur("ball", "공", 240, MoodTag.Lively, "ball", new Vector2Int(1, 1),
-            new[] { new Vector2(-0.5f, 0.25f) }, new[] { 1 }, true, "M004");
+        var ball = Fur("ball", "공", 240, MoodTag.Lively, "ball", new Vector2Int(2, 1),
+            new[] { new Vector2(-0.75f, 0.25f) }, new[] { 1 }, true, "M004");
         var shelf = Fur("bookshelf", "책장", 420, MoodTag.Cozy, "bookshelf", new Vector2Int(3, 1),
             new[] { new Vector2(0f, -0.25f) }, new[] { 0 }, true, "U003", "D009");                 // 책장 앞 칸
-        var plant = Fur("plant", "화분", 160, MoodTag.Garden, "flower_pot", new Vector2Int(1, 1),
-            new[] { new Vector2(-0.5f, 0.25f) }, new[] { 1 }, true, "U010", "M010", "D010");
+        var plant = Fur("plant", "화분", 160, MoodTag.Garden, "flower_pot", new Vector2Int(2, 1),
+            new[] { new Vector2(-0.75f, 0.25f) }, new[] { 1 }, true, "U010", "M010", "D010");
 
         // ---- characters ----
         CharacterConfig Chr(string id, string name, string hex, float walk, float tempo,
@@ -192,11 +192,11 @@ public static class BuildPrototype
             r.sortingOrder = -9000 + order;
             if (!r.sprite) Debug.LogWarning($"[BuildPrototype] missing wall sprite {name}");
         }
-        Decor("window_arch", 1.5f, 1.55f, 0);
-        Decor("curtain", 1.5f, 1.35f, 1);
-        Decor("frame_landscape", -2.0f, 2.0f, 0);
-        Decor("wall_clock", -0.3f, 2.5f, 0);
-        Decor("garland", 0.0f, 4.3f, 0);
+        Decor("window_arch", 1.5f, 1.7f, 0);
+        Decor("curtain", 1.5f, 1.62f, 1);
+        Decor("frame_landscape", -2.0f, 1.75f, 0);
+        Decor("wall_clock", -0.25f, 2.3f, 0);
+        Decor("garland", 0.0f, 4.0f, 0);
 
         var sys = new GameObject("GameSystems");
         sys.AddComponent<GameClock>().balance = balance;
@@ -234,7 +234,7 @@ public static class BuildPrototype
             go.AddComponent<Furniture>().data = d;
         }
         Place(shelf, 1, 9);     // 벽 앞 맨 뒷줄
-        Place(plant, 11, 9);
+        Place(plant, 10, 9);
         Place(cushion, 3, 4);
 
         // ---- UI (UI Toolkit) ----

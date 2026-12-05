@@ -29,19 +29,8 @@ public static class SliceAtlases
         public Job(string f, string d, int c, int r, Kind k, params string[] n) { file = f; dir = d; cols = c; rows = r; kind = k; names = n; }
     }
 
-    // 가구 월드 폭(유닛). 1칸 = 0.5유닛. 없는 항목은 1.0
-    static readonly Dictionary<string, float> WorldWidth = new Dictionary<string, float>
-    {
-        { "sofa", 1.5f }, { "cushion_round", 1.0f }, { "bed", 1.6f }, { "bookshelf", 1.4f }, { "tea_table", 1.1f },
-        { "snack_table", 1.0f }, { "record_player", 0.9f }, { "ball", 0.5f }, { "flower_pot", 0.6f }, { "bench", 1.2f },
-        { "chest", 1.0f }, { "cabinet", 1.2f },
-        { "floor_lamp", 0.7f }, { "rug_oval", 1.6f }, { "low_table", 1.2f }, { "rocking_chair", 1.0f }, { "fridge", 0.8f },
-        { "sink", 1.0f }, { "stove", 0.9f }, { "dining_table", 1.3f }, { "piano", 1.3f }, { "mirror", 0.7f },
-        { "desk", 1.3f }, { "plant_stand", 0.8f },
-        { "window_square", 1.3f }, { "window_arch", 1.3f }, { "curtain", 1.9f }, { "wall_clock", 0.7f },
-        { "frame_flower", 0.8f }, { "frame_landscape", 0.9f }, { "garland", 1.6f }, { "macrame", 0.8f },
-        { "shelf_books", 1.0f }, { "shelf_plant", 1.0f }, { "wall_lamp", 0.7f }, { "hook_rack", 1.0f },
-    };
+    // 가구·벽 장식은 시트 전체에 같은 배율을 써서 원본 아틀라스의 상대 크기를 그대로 유지한다 (260px = 1유닛, 1칸 = 0.5유닛)
+    const float FurniturePPU = 260f;
     static readonly HashSet<string> Rugs = new HashSet<string> { "rug_oval" };
 
     static readonly Job[] Jobs =
@@ -193,10 +182,9 @@ public static class SliceAtlases
             {
                 if (w.kind == Kind.Furniture)
                 {
-                    float ww = WorldWidth.TryGetValue(w.name, out var v) ? v : 1f;
                     // 러그는 중앙 피벗(바닥에 깔림), 나머지는 아래 가운데
                     var pivot = Rugs.Contains(w.name) ? new Vector2(0.5f, 0.5f) : new Vector2(0.5f, (float)Pad / w.h);
-                    Import(w.path, w.w / ww, pivot, true);
+                    Import(w.path, FurniturePPU, pivot, true);
                 }
                 else Import(w.path, 100f, new Vector2(0.5f, 0.5f), true);
             }
