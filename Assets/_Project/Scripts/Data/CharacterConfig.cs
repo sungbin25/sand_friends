@@ -35,6 +35,12 @@ namespace SandFriends
         [Header("성격 가중치 (1.0 보통, 1.5↑ 좋아함, 0.6↓ 잘 안 함)")]
         public CategoryWeight[] weights;
 
+        [Header("선호 (친구 화면에서 처음엔 ???로 숨김)")]
+        [Tooltip("선호 시간대. 이 시간대에 행동을 한 번 마치면 공개된다")]
+        public TimeOfDay preferredPeriod = TimeOfDay.Day;
+        [Tooltip("성격 한 줄 소개")]
+        [TextArea] public string personality;
+
         [Header("욕구 감소 배율")]
         public NeedValue[] needDecayMultipliers;
         [Range(0f, 100f)] public float startingNeed = 70f;

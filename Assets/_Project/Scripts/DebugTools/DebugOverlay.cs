@@ -8,7 +8,7 @@ namespace SandFriends.DebugTools
     /// </summary>
     public class DebugOverlay : MonoBehaviour
     {
-        public bool visible = true;
+        public bool visible = false;
         GUIStyle _box, _label;
 
         void OnGUI()

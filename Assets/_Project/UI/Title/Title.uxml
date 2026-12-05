@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Title.uss" />
+    <ui:VisualElement name="title" class="title-root">
+        <ui:VisualElement name="title-bg" class="title-bg" picking-mode="Ignore" />
+        <!-- 3:4 무대: 원본 모션 미리보기와 같은 비율. 위치·크기는 TitleController가 정한다 -->
+        <ui:VisualElement name="title-stage" class="title-stage" picking-mode="Ignore">
+            <ui:VisualElement name="actor-umong" class="actor" picking-mode="Ignore" />
+            <ui:VisualElement name="actor-mongzi" class="actor" picking-mode="Ignore" />
+            <ui:VisualElement name="actor-dam" class="actor" picking-mode="Ignore" />
+            <ui:VisualElement name="actor-logo" class="actor" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:Label name="tap-prompt" text="화면을 터치해 주세요" class="tap-prompt" picking-mode="Ignore" />
+        <ui:VisualElement name="title-fade" class="title-fade" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

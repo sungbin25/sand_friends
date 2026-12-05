@@ -29,6 +29,14 @@ namespace SandFriends
         public float idleScore = 0.5f;
         [Tooltip("구매 직후 보장: 이 시간(초) 안에 가장 좋아하는 친구가 사용")]
         public float placementGuaranteeSeconds = 30f;
+        [Tooltip("거리 가중: 가구 행동 점수 × 1 / (1 + 값 × 거리). 0이면 거리 무시 (제안값)")]
+        public float distanceWeight = 0.1f;
+        [Tooltip("길이 막힌 행동을 다시 고르지 않는 시간 (게임 초)")]
+        public float unreachableRetrySeconds = 30f;
+
+        [Header("선호 시간대 (제안)")]
+        [Tooltip("캐릭터의 선호 시간대에 좋아하는 카테고리(가중치 1.5↑) 점수 배율")]
+        public float preferredPeriodMultiplier = 1.2f;
 
         [Header("시간대 배율")]
         public float nightRestMultiplier = 1.5f;

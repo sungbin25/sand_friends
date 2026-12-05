@@ -1,0 +1,39 @@
+/* 모래알 친구들 타이틀. 기준 해상도 1080x1920 (세로) */
+.title-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+    background-color: #FCE8B8;
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf");
+}
+/* 배경은 화면을 꽉 채우고 넘치는 좌우를 잘라낸다 */
+.title-bg {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.title-stage { position: absolute; }
+.actor {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.tap-prompt {
+    position: absolute;
+    left: 20%; right: 20%; bottom: 7%;
+    padding: 14px 44px;
+    border-radius: 40px;
+    border-width: 5px;
+    border-color: #354940;
+    background-color: rgba(255, 249, 236, 0.92);
+    color: #354940;
+    font-size: 44px;
+    -unity-text-align: middle-center;
+    opacity: 0;
+}
+/* 퇴장 후 덮는 색 = Home 벽색. Home은 같은 색에서 페이드 인한다 */
+.title-fade {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: #F9EADB;
+    opacity: 0;
+}

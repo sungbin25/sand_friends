@@ -15,6 +15,16 @@ namespace SandFriends
         [System.NonSerialized] public Dictionary<string, double> cooldowns = new Dictionary<string, double>();
         [System.NonSerialized] public HashSet<string> discovered = new HashSet<string>();  // 한 번이라도 한 행동 ID
         public List<double> preferredCompletions = new List<double>(); // 선호 행동 완료 시각 (게임 초)
+        public bool preferredPeriodRevealed;                         // 친구 화면 '선호 시간대' 공개 여부
+        [System.NonSerialized] public Dictionary<string, int> furnitureUses = new Dictionary<string, int>(); // 가구 ID → 사용 횟수
+
+        public void RecordFurnitureUse(string furnitureId)
+        {
+            furnitureUses.TryGetValue(furnitureId, out var n);
+            furnitureUses[furnitureId] = n + 1;
+        }
+
+        public bool HasUsed(string furnitureId) => furnitureUses.ContainsKey(furnitureId);
 
         public float GetNeed(NeedType n) => needs[(int)n];
 

@@ -17,13 +17,15 @@ MonoBehaviour:
   tier: 0
   price: 180
   mood: 1
-  sprite: {fileID: 21300000, guid: e5c48ccb4e4aea3468bb09d26e97fd75, type: 3}
+  sprite: {fileID: 21300000, guid: f852b1c694f369748aafc05520208d86, type: 3}
+  footprint: {x: 2, y: 1}
   advertisements:
   - {fileID: 11400000, guid: 3f06586488e5e74458c65933f00f1ac1, type: 2}
   - {fileID: 11400000, guid: 58ad7b1c0d74f4c47bf732842517ae45, type: 2}
   - {fileID: 11400000, guid: d537d6962ab09864da331e12854ed5af, type: 2}
   usePoints:
-  - {x: -0.6, y: 0.06}
-  - {x: 0.6, y: 0.06}
+  - {x: -0.75, y: 0.25}
+  - {x: 0.75, y: 0.25}
   useFacing: 01000000ffffffffi
   userInFront: 0
+  flatOnFloor: 0

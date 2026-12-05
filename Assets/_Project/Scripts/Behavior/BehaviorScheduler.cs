@@ -77,10 +77,12 @@ namespace SandFriends
                 foreach (var fu in FurnitureManager.I.Placed)
                 {
                     if (!fu || !fu.data || fu.data.advertisements == null || !fu.HasFreeSlot()) continue;
+                    float dist = Vector2.Distance(c.transform.position, fu.transform.position);
+                    float distMul = 1f / (1f + balance.distanceWeight * dist);
                     foreach (var b in fu.data.advertisements)
                     {
                         if (!b || b.characterId != c.config.id || st.OnCooldown(b.id, now)) continue;
-                        _cands.Add(new Candidate { plan = new ActionPlan { kind = PlanKind.Behavior, behavior = b, furniture = fu }, score = Score(c, b, true) });
+                        _cands.Add(new Candidate { plan = new ActionPlan { kind = PlanKind.Behavior, behavior = b, furniture = fu }, score = Score(c, b, true, distMul) });
                     }
                 }
 
@@ -115,22 +117,34 @@ namespace SandFriends
             return plan;
         }
 
-        public float Score(CharacterController2D c, BehaviorData b, bool usesFurniture)
+        /// <summary>
+        /// 보완서 공식에 거리 가중(distMul)을 곱한다. 미발견 보너스는 거리와 상관없이 더해
+        /// 새 가구를 멀리 놓아도 첫 사용을 보러 오게 한다.
+        /// </summary>
+        public float Score(CharacterController2D c, BehaviorData b, bool usesFurniture, float distMul = 1f)
         {
             var st = c.State;
             float w = c.config.GetWeight(b.category);
             float needTerm = 1f + (100f - st.GetNeed(b.need)) / 100f;
-            float score = w * needTerm * TimeMultiplier(b.category) * EmotionMultiplier(st.emotion, b.category) * st.RepeatPenalty(b.id, balance);
+            float score = w * needTerm * TimeMultiplier(c, b.category) * EmotionMultiplier(st.emotion, b.category)
+                          * st.RepeatPenalty(b.id, balance) * distMul;
             if (usesFurniture && !st.discovered.Contains(b.id)) score += balance.undiscoveredBonus;
             return score;
         }
 
-        float TimeMultiplier(BehaviorCategory cat)
+        float TimeMultiplier(CharacterController2D c, BehaviorCategory cat)
         {
-            if (!GameClock.I || GameClock.I.Period != TimeOfDay.Night) return 1f;
-            if (cat == BehaviorCategory.Rest) return balance.nightRestMultiplier;
-            if (cat == BehaviorCategory.HobbyActive) return balance.nightActiveMultiplier;
-            return 1f;
+            if (!GameClock.I) return 1f;
+            var period = GameClock.I.Period;
+            float m = 1f;
+            if (period == TimeOfDay.Night)
+            {
+                if (cat == BehaviorCategory.Rest) m *= balance.nightRestMultiplier;
+                if (cat == BehaviorCategory.HobbyActive) m *= balance.nightActiveMultiplier;
+            }
+            if (period == c.config.preferredPeriod && c.config.GetWeight(cat) >= balance.preferredWeightThreshold)
+                m *= balance.preferredPeriodMultiplier;
+            return m;
         }
 
         float EmotionMultiplier(Emotion e, BehaviorCategory cat)
@@ -147,16 +161,20 @@ namespace SandFriends
         /// </summary>
         public Vector2 PickFreeSpot(CharacterController2D c, float maxRange = 0f)
         {
-            var room = RoomArea.I;
+            var grid = RoomGrid.I;
             Vector2 here = c.transform.position;
-            Vector2 best = here;
+            Vector2 best = grid ? grid.NearestFreePoint(grid.ClampToGrid(here)) : here;
             float bestScore = float.MinValue;
             float idealTravel = maxRange > 0f ? maxRange * 0.7f : 2f;
             for (int i = 0; i < 16; i++)
             {
                 Vector2 p = maxRange > 0f ? here + Random.insideUnitCircle * maxRange
-                          : room ? room.RandomPoint() : here + Random.insideUnitCircle * 2f;
-                if (room) p = room.Clamp(p);
+                          : grid ? grid.RandomFreePoint() : here + Random.insideUnitCircle * 2f;
+                if (grid)
+                {
+                    p = grid.ClampToGrid(p);
+                    if (!grid.IsFreeWorld(p)) continue; // 가구 칸에는 서지 않는다
+                }
                 float minD = float.MaxValue;
                 foreach (var o in CharacterController2D.All)
                 {

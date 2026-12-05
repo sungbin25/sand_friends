@@ -9,15 +9,17 @@ namespace SandFriends
     {
         public static FurnitureManager I { get; private set; }
 
+        [Tooltip("방에 놓을 수 있는 가구 수 (기본 방 배치 칸 8)")]
+        public int maxPlaced = 8;
+
         readonly List<Furniture> _placed = new List<Furniture>();
         public IReadOnlyList<Furniture> Placed => _placed;
 
-        /// <summary>새로 배치된 가구 (구매 직후 보장 규칙에 사용).</summary>
+        /// <summary>새로 배치가 확정된 가구 (구매 직후 보장 규칙에 사용).</summary>
         public event Action<Furniture> FurniturePlaced;
 
         // 씬에 미리 놓인 가구는 Furniture.OnEnable/Start에서 스스로 등록한다.
         void Awake() => I = this;
-
         void OnDestroy() { if (I == this) I = null; }
 
         public void Register(Furniture f)
@@ -28,10 +30,11 @@ namespace SandFriends
 
         public void Unregister(Furniture f) => _placed.Remove(f);
 
-        /// <summary>가구를 새로 배치한다. 배치 직후 가장 좋아하는 친구가 30초 안에 사용한다.</summary>
-        public Furniture Place(FurnitureData data, Vector2 position)
+        /// <summary>가구 오브젝트를 만든다. 배치 확정 알림은 NotifyPlaced로 따로 보낸다.</summary>
+        public Furniture Spawn(FurnitureData data, Vector2 position, Transform parent = null)
         {
             var go = new GameObject(data.displayName);
+            if (parent) go.transform.SetParent(parent);
             go.transform.position = position;
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = data.sprite;
@@ -40,7 +43,16 @@ namespace SandFriends
             f.data = data;
             go.SetActive(true);
             Register(f);
-            FurniturePlaced?.Invoke(f);
+            return f;
+        }
+
+        public void NotifyPlaced(Furniture f) => FurniturePlaced?.Invoke(f);
+
+        /// <summary>코드에서 바로 배치 (꾸미기 모드 밖). 배치 직후 보장 규칙이 적용된다.</summary>
+        public Furniture Place(FurnitureData data, Vector2 position)
+        {
+            var f = Spawn(data, position);
+            NotifyPlaced(f);
             return f;
         }
 

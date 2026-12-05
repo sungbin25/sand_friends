@@ -65,9 +65,14 @@ public static class SliceSprites
             imp.textureType = TextureImporterType.Sprite;
             imp.spriteImportMode = SpriteImportMode.Single;
             imp.spritePixelsPerUnit = PixelsPerUnit;
-            imp.mipmapEnabled = false;
+            // 화면에서 크게 축소되어 그려지므로 밉맵 + 트라이리니어 + 고품질 압축 (계단 현상·블록 노이즈 방지)
+            imp.mipmapEnabled = true;
+            imp.mipmapFilter = TextureImporterMipFilter.KaiserFilter;
+            imp.mipMapsPreserveCoverage = true;
+            imp.alphaTestReferenceValue = 0.5f;
             imp.alphaIsTransparency = true;
-            imp.filterMode = FilterMode.Bilinear;
+            imp.filterMode = FilterMode.Trilinear;
+            imp.textureCompression = TextureImporterCompression.CompressedHQ;
             var s = new TextureImporterSettings();
             imp.ReadTextureSettings(s);
             s.spriteAlignment = (int)SpriteAlignment.Custom;

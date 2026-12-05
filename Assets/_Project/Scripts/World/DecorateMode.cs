@@ -1,0 +1,268 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace SandFriends
+{
+    /// <summary>
+    /// 꾸미기 모드 (월드 쪽). 가구를 끌어 칸에 맞춰 놓고, 보관함에서 꺼내고, 보관한다.
+    /// 완료하면 새로 놓은 가구에 '구매 직후 보장' 알림을 보내고, 취소하면 들어오기 전 상태로 되돌린다.
+    /// UI는 HomeUIController가 맡고, 이 컴포넌트의 공개 메서드를 부른다.
+    /// </summary>
+    public class DecorateMode : MonoBehaviour
+    {
+        public static DecorateMode I { get; private set; }
+
+        public GridOverlay overlay;
+        public Transform furnitureRoot;
+        [Tooltip("이 거리(화면 px) 이상 움직여야 끌기로 본다")]
+        public float dragThresholdPx = 12f;
+
+        public bool Active { get; private set; }
+        public Furniture Selected { get; private set; }
+        /// <summary>선택한 가구를 지금 위치에 둘 수 없는 이유 (가능하면 null).</summary>
+        public string SelectedProblem { get; private set; }
+
+        /// <summary>화면 좌표가 UI 위인지 (UI 쪽에서 채운다). 월드 터치와 겹치지 않게 한다.</summary>
+        public Func<Vector2, bool> IsPointerOverUI;
+
+        public event Action StateChanged;   // 들어감/나감/선택/배치 변화
+        public event Action<string> Message; // 짧은 안내 ("놓을 자리가 없어요")
+
+        struct Snap { public Furniture f; public Vector2 pos; }
+        readonly List<Snap> _snapshot = new List<Snap>();
+        List<Inventory.Entry> _inventorySnapshot;
+        readonly HashSet<Furniture> _spawnedThisSession = new HashSet<Furniture>();
+        readonly HashSet<Furniture> _storedThisSession = new HashSet<Furniture>();
+
+        bool _pressing, _dragging;
+        Vector2 _pressScreen, _grabOffset, _dragStartPos;
+        Camera _cam;
+
+        void Awake() => I = this;
+        void OnDestroy() { if (I == this) I = null; }
+
+        void Start()
+        {
+            _cam = Camera.main;
+            if (overlay) overlay.Show(false);
+        }
+
+        public int PlacedCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var f in FurnitureManager.I.Placed) if (f && f.gameObject.activeInHierarchy) n++;
+                return n;
+            }
+        }
+
+        // ---------- 들어가기 / 완료 / 취소 ----------
+
+        public void Enter()
+        {
+            if (Active) return;
+            Active = true;
+            _snapshot.Clear();
+            foreach (var f in FurnitureManager.I.Placed) _snapshot.Add(new Snap { f = f, pos = f.transform.position });
+            _inventorySnapshot = Inventory.I.Snapshot();
+            _spawnedThisSession.Clear();
+            _storedThisSession.Clear();
+            if (overlay) overlay.Show(true);
+            StateChanged?.Invoke();
+        }
+
+        public void Complete()
+        {
+            if (!Active) return;
+            if (Selected && !Selected.Interactable) DropSelected(); // 들고 있던 것 정리
+            Select(null);
+            foreach (var f in _storedThisSession) if (f) Destroy(f.gameObject);
+            var fresh = new List<Furniture>();
+            foreach (var f in _spawnedThisSession) if (f && f.gameObject.activeInHierarchy) fresh.Add(f);
+            Exit();
+            foreach (var f in fresh) FurnitureManager.I.NotifyPlaced(f); // 새 가구는 친구가 30초 안에 써 본다
+        }
+
+        public void Cancel()
+        {
+            if (!Active) return;
+            Select(null);
+            foreach (var f in _spawnedThisSession) if (f) { f.gameObject.SetActive(false); Destroy(f.gameObject); }
+            foreach (var s in _snapshot)
+            {
+                if (!s.f) continue;
+                if (!s.f.Interactable) s.f.PutDown(s.pos);
+                s.f.Renderer.color = Color.white;
+                if (!s.f.gameObject.activeSelf) { s.f.transform.position = s.pos; s.f.gameObject.SetActive(true); }
+                else if ((Vector2)s.f.transform.position != s.pos) { s.f.PickUp(); s.f.PutDown(s.pos); }
+            }
+            Inventory.I.Restore(_inventorySnapshot);
+            Exit();
+        }
+
+        void Exit()
+        {
+            Active = false;
+            _pressing = _dragging = false;
+            _spawnedThisSession.Clear();
+            _storedThisSession.Clear();
+            if (overlay) { overlay.ClearHighlight(); overlay.Show(false); }
+            StateChanged?.Invoke();
+        }
+
+        // ---------- 보관함 ----------
+
+        /// <summary>보관함에서 꺼내 방 가운데 근처 빈자리에 놓고 선택한다.</summary>
+        public bool PlaceFromInventory(FurnitureData d)
+        {
+            if (!Active || Inventory.I.Count(d) <= 0) return false;
+            if (PlacedCount >= FurnitureManager.I.maxPlaced)
+            {
+                Message?.Invoke($"가구는 {FurnitureManager.I.maxPlaced}개까지 놓을 수 있어요");
+                return false;
+            }
+            if (!FindFreeSpot(d, out var pos))
+            {
+                Message?.Invoke("놓을 자리가 없어요");
+                return false;
+            }
+            Inventory.I.Take(d);
+            var f = FurnitureManager.I.Spawn(d, pos, furnitureRoot);
+            _spawnedThisSession.Add(f);
+            Select(f);
+            return true;
+        }
+
+        /// <summary>선택한 가구를 보관함에 넣는다. 쓰던 친구는 행동을 정상 종료한다.</summary>
+        public void StoreSelected()
+        {
+            var f = Selected;
+            if (!f) return;
+            Select(null);
+            Inventory.I.Add(f.data);
+            if (!f.Interactable) f.PutDown(f.transform.position); // 상태 정리 후 끔
+            if (_spawnedThisSession.Remove(f)) Destroy(f.gameObject);
+            else { f.gameObject.SetActive(false); _storedThisSession.Add(f); } // 취소하면 되살린다
+            StateChanged?.Invoke();
+        }
+
+        bool FindFreeSpot(FurnitureData d, out Vector2 pos)
+        {
+            var g = RoomGrid.I;
+            Vector2 center = g.WorldRect.center;
+            float best = float.MaxValue; pos = center; bool found = false;
+            for (int y = 0; y < g.rows; y++)
+                for (int x = 0; x < g.cols; x++)
+                {
+                    var p = g.Snap(d, g.CellCenter(new Vector2Int(x, y)) - new Vector2(0, g.cellSize * 0.5f));
+                    if (!g.CanPlace(d, p, null, out _)) continue;
+                    float dist = (p - center).sqrMagnitude;
+                    if (dist < best) { best = dist; pos = p; found = true; }
+                }
+            return found;
+        }
+
+        // ---------- 선택 / 끌기 ----------
+
+        public void Select(Furniture f)
+        {
+            if (Selected == f) return;
+            if (Selected) Selected.Renderer.color = Color.white;
+            Selected = f;
+            SelectedProblem = null;
+            if (overlay) overlay.ClearHighlight();
+            if (f)
+            {
+                f.Renderer.color = new Color(1f, 1f, 0.85f);
+                if (overlay) overlay.SetHighlight(RoomGrid.I.FootprintAt(f.data, f.transform.position), true);
+            }
+            StateChanged?.Invoke();
+        }
+
+        void Update()
+        {
+            if (!Active) return;
+            var pointer = Pointer.current;
+            if (pointer == null) return;
+            if (!_cam) _cam = Camera.main;
+            Vector2 screen = pointer.position.ReadValue();
+
+            if (pointer.press.wasPressedThisFrame)
+            {
+                if (IsPointerOverUI != null && IsPointerOverUI(screen)) return;
+                var hit = HitTest(ScreenToWorld(screen));
+                _pressing = true;
+                _dragging = false;
+                _pressScreen = screen;
+                Select(hit);
+                if (hit) { _grabOffset = (Vector2)hit.transform.position - ScreenToWorld(screen); _dragStartPos = hit.transform.position; }
+            }
+
+            if (_pressing && pointer.press.isPressed && Selected)
+            {
+                if (!_dragging && (screen - _pressScreen).magnitude > dragThresholdPx)
+                {
+                    _dragging = true;
+                    Selected.PickUp(); // 쓰던 친구는 정상 종료, 칸 비움
+                }
+                if (_dragging) DragTo(ScreenToWorld(screen) + _grabOffset);
+            }
+
+            if (_pressing && pointer.press.wasReleasedThisFrame)
+            {
+                _pressing = false;
+                if (_dragging) { _dragging = false; DropSelected(); }
+            }
+        }
+
+        void DragTo(Vector2 desired)
+        {
+            var g = RoomGrid.I;
+            var d = Selected.data;
+            var snapped = g.Snap(d, desired);
+            Selected.transform.position = snapped;
+            bool ok = g.CanPlace(d, snapped, Selected, out var why);
+            SelectedProblem = ok ? null : why;
+            Selected.Renderer.color = ok ? new Color(0.85f, 1f, 0.85f) : new Color(1f, 0.7f, 0.7f);
+            if (overlay) overlay.SetHighlight(g.FootprintAt(d, snapped), ok);
+            StateChanged?.Invoke();
+        }
+
+        void DropSelected()
+        {
+            var f = Selected;
+            if (!f) return;
+            var g = RoomGrid.I;
+            Vector2 pos = f.transform.position;
+            if (!g.CanPlace(f.data, pos, f, out var why))
+            {
+                Message?.Invoke(why + " — 원래 자리로 돌려놓았어요");
+                pos = _dragStartPos;
+            }
+            f.PutDown(pos);
+            f.Renderer.color = new Color(1f, 1f, 0.85f);
+            SelectedProblem = null;
+            if (overlay) overlay.SetHighlight(g.FootprintAt(f.data, pos), true);
+            StateChanged?.Invoke();
+        }
+
+        Furniture HitTest(Vector2 world)
+        {
+            Furniture best = null; int bestOrder = int.MinValue;
+            foreach (var f in FurnitureManager.I.Placed)
+            {
+                if (!f || !f.gameObject.activeInHierarchy) continue;
+                var b = f.Renderer.bounds;
+                b.Expand(new Vector3(0.1f, 0.1f, 10f)); // 작은 가구(공)도 잡기 쉽게
+                if (!b.Contains(new Vector3(world.x, world.y, b.center.z))) continue;
+                if (f.Renderer.sortingOrder > bestOrder) { bestOrder = f.Renderer.sortingOrder; best = f; }
+            }
+            return best;
+        }
+
+        Vector2 ScreenToWorld(Vector2 s) => _cam.ScreenToWorldPoint(new Vector3(s.x, s.y, -_cam.transform.position.z));
+    }
+}

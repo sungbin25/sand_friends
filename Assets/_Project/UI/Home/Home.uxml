@@ -1,0 +1,78 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Home.uss" />
+    <ui:VisualElement name="home" class="home home-root" picking-mode="Ignore">
+
+        <!-- 하단 탐색: 상점 / 꾸미기 / 앨범 / 친구 -->
+        <ui:VisualElement name="nav" class="nav-bar ui-blocker">
+            <ui:Button name="nav-shop" class="nav-btn" enabled="false">
+                <ui:VisualElement name="nav-shop-icon" class="nav-icon" picking-mode="Ignore" />
+                <ui:Label text="상점" class="nav-label" picking-mode="Ignore" />
+                <ui:VisualElement class="nav-lock" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="nav-decorate" class="nav-btn">
+                <ui:VisualElement name="nav-decorate-icon" class="nav-icon" picking-mode="Ignore" />
+                <ui:Label text="꾸미기" class="nav-label" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="nav-album" class="nav-btn" enabled="false">
+                <ui:VisualElement name="nav-album-icon" class="nav-icon" picking-mode="Ignore" />
+                <ui:Label text="앨범" class="nav-label" picking-mode="Ignore" />
+                <ui:VisualElement class="nav-lock" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="nav-friends" class="nav-btn">
+                <ui:VisualElement name="nav-friends-icon" class="nav-icon" picking-mode="Ignore" />
+                <ui:Label text="친구" class="nav-label" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+
+        <!-- 꾸미기 모드 -->
+        <ui:VisualElement name="decorate" class="home hidden" picking-mode="Ignore">
+            <ui:VisualElement name="deco-top" class="deco-top" picking-mode="Ignore">
+                <ui:Button name="deco-cancel" class="btn ui-blocker">
+                    <ui:VisualElement class="btn-icon icon-cancel" picking-mode="Ignore" />
+                    <ui:Label text="취소" class="btn-label" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:VisualElement class="deco-title-box ui-blocker">
+                    <ui:Label text="꾸미기" class="deco-title bold" />
+                    <ui:Label name="deco-count" text="가구 0/8" class="deco-count" />
+                </ui:VisualElement>
+                <ui:Button name="deco-done" class="btn btn--primary ui-blocker">
+                    <ui:VisualElement class="btn-icon icon-confirm" picking-mode="Ignore" />
+                    <ui:Label text="완료" class="btn-label" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="deco-bottom" class="deco-bottom ui-blocker">
+                <ui:VisualElement name="deco-selection" class="deco-selection invisible">
+                    <ui:VisualElement class="sel-text">
+                        <ui:Label name="sel-name" text="쿠션" class="sel-name bold" />
+                        <ui:Label name="sel-hint" text="끌어서 옮겨요" class="sel-hint" />
+                    </ui:VisualElement>
+                    <ui:Button name="sel-store" class="btn">
+                        <ui:VisualElement class="btn-icon icon-store" picking-mode="Ignore" />
+                        <ui:Label text="보관" class="btn-label" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:Label text="보관함" class="section-label bold" />
+                <ui:ScrollView name="inv-scroll" mode="Horizontal" class="inv-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+                <ui:Label name="inv-empty" text="보관함이 비어 있어요. 방의 가구를 눌러 보관할 수 있어요." class="inv-empty hidden" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 친구 화면 -->
+        <ui:VisualElement name="friends" class="sheet-overlay ui-blocker hidden">
+            <ui:VisualElement name="friends-sheet" class="sheet sheet--closed">
+                <ui:VisualElement class="sheet-header">
+                    <ui:Label text="친구들" class="sheet-title bold" />
+                    <ui:Button name="friends-close" class="btn-round" tooltip="닫기">
+                        <ui:VisualElement class="btn-round-icon icon-close" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:ScrollView name="friend-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:Label name="toast" class="toast" picking-mode="Ignore" />
+        <!-- 타이틀에서 넘어올 때 같은 크림색에서 서서히 드러난다 -->
+        <ui:VisualElement name="scene-fade" class="scene-fade" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,344 @@
+/* 모래알 친구들 Home UI — 방향: 포근한 종이 공예 방 일기장.
+   기준 해상도 1080x1920. 색·크기·간격은 아래 토큰만 바꿔서 조정한다. */
+.home-root {
+    --sand-50: #FFF9EC;
+    --sand-100: #FFF0D4;
+    --sand-200: #F6E0BC;
+    --sand-300: #E2C79C;
+    --ink: #354940;
+    --ink-soft: #66786C;
+    --ink-faint: #A7B2A6;
+    --accent: #A8D5AE;
+    --accent-dark: #8CC196;
+    --ok: #5FAE6E;
+    --bad: #D9605F;
+    --umong: #6F9A6A;
+    --umong-soft: #C5D8B9;
+    --mongzi: #D9587A;
+    --mongzi-soft: #E28AA6;
+    --dam: #4F8ED6;
+    --dam-soft: #79ADDA;
+    --gold: #FFD887;
+
+    --radius-s: 18px;
+    --radius-m: 28px;
+    --radius-l: 44px;
+    --line: 5px;
+
+    --sp-1: 8px;
+    --sp-2: 16px;
+    --sp-3: 24px;
+    --sp-4: 32px;
+    --sp-5: 48px;
+
+    --fs-caption: 30px;
+    --fs-body: 36px;
+    --fs-label: 42px;
+    --fs-title: 54px;
+    --fs-display: 64px;
+
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Regular.otf");
+    color: var(--ink);
+}
+
+.home {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+.hidden { display: none; }
+.invisible { visibility: hidden; }
+
+.bold { -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf"); }
+
+/* ---------- 공통 버튼 ---------- */
+.btn {
+    margin: 0;
+    padding: var(--sp-2) var(--sp-4);
+    border-radius: var(--radius-m);
+    border-width: var(--line);
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+    color: var(--ink);
+    font-size: var(--fs-label);
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf");
+    border-bottom-width: 10px;
+    transition-property: scale, background-color, translate;
+    transition-duration: 120ms, 150ms, 120ms;
+    transition-timing-function: ease-out;
+}
+.btn:hover { background-color: var(--sand-100); }
+.btn:active { scale: 0.96 0.96; translate: 0 4px; border-bottom-width: var(--line); }
+.btn:focus { border-color: var(--accent-dark); }
+.btn:disabled { opacity: 0.45; }
+.btn { flex-direction: row; align-items: center; justify-content: center; }
+.btn-icon { width: 60px; height: 60px; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; }
+.btn-label {
+    margin: 0; padding: 0;
+    font-size: var(--fs-label);
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf");
+}
+.btn-round {
+    width: 112px; height: 112px;
+    margin: 0; padding: 0;
+    border-width: 0; border-radius: 56px;
+    background-color: rgba(0, 0, 0, 0);
+    transition-property: scale;
+    transition-duration: 120ms;
+}
+.btn-round:hover { scale: 1.05 1.05; }
+.btn-round:active { scale: 0.92 0.92; }
+.btn-round-icon { flex-grow: 1; -unity-background-scale-mode: scale-to-fit; }
+.icon-confirm { background-image: url("project://database/Assets/_Project/UI/Icons/ic_confirm.png"); }
+.icon-cancel { background-image: url("project://database/Assets/_Project/UI/Icons/ic_close.png"); }
+.icon-close { background-image: url("project://database/Assets/_Project/UI/Icons/ic_close.png"); }
+.icon-store { background-image: url("project://database/Assets/_Project/UI/Icons/ic_store.png"); }
+.btn--primary { background-color: var(--accent); color: var(--ink); border-color: var(--ink); }
+.btn--primary:hover { background-color: var(--accent-dark); }
+
+/* ---------- 하단 탐색 바 ---------- */
+.nav-bar {
+    position: absolute;
+    left: var(--sp-4); right: var(--sp-4); bottom: var(--sp-4);
+    height: 196px;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: var(--sp-2);
+    border-radius: var(--radius-l);
+    border-width: var(--line);
+    border-bottom-width: 12px;
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+}
+.nav-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 var(--sp-1);
+    padding: var(--sp-1);
+    border-radius: var(--radius-m);
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    align-items: center;
+    justify-content: center;
+    transition-property: scale, background-color;
+    transition-duration: 120ms, 150ms;
+}
+.nav-btn:hover { background-color: var(--sand-100); }
+.nav-btn:active { scale: 0.94 0.94; }
+.nav-btn:disabled { opacity: 1; }
+.nav-btn:disabled .nav-icon, .nav-btn:disabled .nav-label { opacity: 0.45; }
+.nav-btn--on { background-color: var(--sand-200); }
+.nav-icon {
+    width: 128px; height: 100px;
+    -unity-background-scale-mode: scale-to-fit;
+    margin-bottom: 4px;
+}
+/* 탐색 아이콘 (에디터 미리보기에서도 보이도록 USS에서 지정) */
+#nav-shop-icon { background-image: url("project://database/Assets/_Project/UI/Icons/ic_shop.png"); }
+#nav-decorate-icon { background-image: url("project://database/Assets/_Project/UI/Icons/ic_decorate.png"); }
+#nav-album-icon { background-image: url("project://database/Assets/_Project/UI/Icons/ic_album.png"); }
+#nav-friends-icon { background-image: url("project://database/Assets/_Project/UI/Icons/ic_friends.png"); }
+.nav-label {
+    font-size: var(--fs-caption);
+    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf");
+    -unity-text-align: middle-center;
+    margin: 0; padding: 0;
+}
+/* 잠긴 메뉴: 자물쇠 배지 */
+.nav-lock {
+    position: absolute;
+    top: 8px; right: 22px;
+    width: 52px; height: 56px;
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("project://database/Assets/_Project/UI/Icons/ic_lock.png");
+}
+
+/* ---------- 꾸미기 모드 ---------- */
+.deco-top {
+    position: absolute;
+    left: var(--sp-4); right: var(--sp-4); top: var(--sp-5);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+.deco-title-box {
+    align-items: center;
+    padding: var(--sp-1) var(--sp-4);
+    border-radius: var(--radius-m);
+    background-color: rgba(255, 248, 238, 0.92);
+    border-width: var(--line);
+    border-color: var(--ink);
+}
+.deco-title { font-size: var(--fs-title); margin: 0; padding: 0; }
+.deco-count { font-size: var(--fs-caption); color: var(--ink-soft); margin: 0; padding: 0; }
+.deco-count--full { color: var(--bad); }
+
+.deco-bottom {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: var(--sp-3) var(--sp-4) var(--sp-4) var(--sp-4);
+    border-top-left-radius: var(--radius-l);
+    border-top-right-radius: var(--radius-l);
+    border-width: var(--line);
+    border-bottom-width: 0;
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+}
+
+.deco-selection {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--sp-2) var(--sp-3);
+    margin-bottom: var(--sp-3);
+    border-radius: var(--radius-m);
+    background-color: var(--sand-100);
+    border-width: 3px;
+    border-color: var(--sand-300);
+}
+.sel-text { flex-grow: 1; flex-shrink: 1; }
+.sel-name { font-size: var(--fs-label); margin: 0; padding: 0; }
+.sel-hint { font-size: var(--fs-caption); color: var(--ink-soft); margin: 0; padding: 0; white-space: normal; }
+.sel-hint--bad { color: var(--bad); }
+
+.section-label {
+    font-size: var(--fs-caption);
+    color: var(--ink-soft);
+    letter-spacing: 2px;
+    margin: 0 0 var(--sp-2) var(--sp-1);
+    padding: 0;
+}
+.inv-scroll { height: 280px; }
+.inv-scroll .unity-scroll-view__content-container { flex-direction: row; }
+.inv-item {
+    width: 220px; height: 262px;
+    margin: 0 var(--sp-2) 0 0;
+    padding: var(--sp-2);
+    border-radius: var(--radius-m);
+    border-width: var(--line);
+    border-bottom-width: 10px;
+    border-color: var(--ink);
+    background-color: var(--sand-100);
+    align-items: center;
+    justify-content: space-between;
+    transition-property: scale, background-color;
+    transition-duration: 120ms, 150ms;
+}
+.inv-item:hover { background-color: var(--sand-200); }
+.inv-item:active { scale: 0.95 0.95; }
+.inv-icon { width: 150px; height: 120px; -unity-background-scale-mode: scale-to-fit; }
+.inv-name { font-size: var(--fs-caption); -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf"); margin: 0; padding: 0; }
+.inv-count {
+    position: absolute; top: 8px; right: 10px;
+    font-size: 26px;
+    padding: 0 12px;
+    border-radius: 16px;
+    background-color: var(--ink);
+    color: var(--sand-50);
+}
+.inv-empty {
+    height: 280px;
+    font-size: var(--fs-body);
+    color: var(--ink-faint);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+/* ---------- 친구 화면 ---------- */
+.sheet-overlay {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(60, 40, 28, 0.45);
+    justify-content: flex-end;
+}
+.sheet {
+    max-height: 88%;
+    padding: var(--sp-4);
+    border-top-left-radius: var(--radius-l);
+    border-top-right-radius: var(--radius-l);
+    border-width: var(--line);
+    border-bottom-width: 0;
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+    translate: 0 0;
+    transition-property: translate;
+    transition-duration: 220ms;
+    transition-timing-function: ease-out-cubic;
+}
+.sheet--closed { translate: 0 100%; }
+.sheet-header { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
+.sheet-title { font-size: var(--fs-title); margin: 0; padding: 0; }
+
+.friend-card {
+    flex-direction: row;
+    padding: var(--sp-3);
+    margin-bottom: var(--sp-3);
+    border-radius: var(--radius-m);
+    border-width: var(--line);
+    border-color: var(--ink);
+    background-color: var(--sand-100);
+}
+.friend-card--umong { background-color: #EEF4E6; }
+.friend-card--mongzi { background-color: #FCEAF0; }
+.friend-card--dam { background-color: #E8F1FA; }
+.friend-portrait {
+    width: 196px; height: 196px;
+    margin-right: var(--sp-3);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.friend-card--umong .friend-portrait { background-image: url("project://database/Assets/_Project/UI/Icons/badge_umong.png"); }
+.friend-card--mongzi .friend-portrait { background-image: url("project://database/Assets/_Project/UI/Icons/badge_mongzi.png"); }
+.friend-card--dam .friend-portrait { background-image: url("project://database/Assets/_Project/UI/Icons/badge_dam.png"); }
+.friend-body { flex-grow: 1; flex-shrink: 1; }
+.friend-name-row { flex-direction: row; align-items: center; }
+.friend-name { font-size: var(--fs-title); margin: 0 var(--sp-2) 0 0; padding: 0; }
+.friend-name--umong { color: var(--umong); }
+.friend-name--mongzi { color: var(--mongzi); }
+.friend-name--dam { color: var(--dam); }
+.friend-now {
+    font-size: var(--fs-caption);
+    padding: 2px 14px;
+    border-radius: 16px;
+    background-color: var(--sand-50);
+    color: var(--ink-soft);
+}
+.friend-personality { font-size: var(--fs-caption); color: var(--ink-soft); white-space: normal; margin: 0 0 var(--sp-2) 0; padding: 0; }
+.friend-row { flex-direction: row; align-items: center; margin-top: 6px; }
+.friend-key { width: 190px; font-size: var(--fs-caption); color: var(--ink-soft); margin: 0; padding: 0; }
+.friend-val { flex-grow: 1; font-size: var(--fs-body); -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf"); margin: 0; padding: 0; }
+.friend-val--hidden { color: var(--ink-faint); }
+/* 행복도: 하트 5개 (반 칸 단위) */
+.hearts { flex-direction: row; flex-grow: 1; }
+.heart { width: 50px; height: 44px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; }
+.heart--full { background-image: url("project://database/Assets/_Project/UI/Icons/heart_full.png"); }
+.heart--half { background-image: url("project://database/Assets/_Project/UI/Icons/heart_half.png"); }
+.heart--empty { background-image: url("project://database/Assets/_Project/UI/Icons/heart_empty.png"); }
+
+/* ---------- 안내 토스트 ---------- */
+.toast {
+    position: absolute;
+    left: 10%; right: 10%; top: 260px;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--radius-m);
+    background-color: rgba(90, 62, 46, 0.92);
+    color: var(--sand-50);
+    font-size: var(--fs-body);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    opacity: 0;
+    transition-property: opacity, translate;
+    transition-duration: 200ms;
+    translate: 0 -12px;
+}
+.toast--on { opacity: 1; translate: 0 0; }
+
+/* ---------- 씬 진입 페이드 ---------- */
+.scene-fade {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: #F9EADB;
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 450ms;
+    transition-timing-function: ease-out;
+}
+.scene-fade--out { opacity: 0; }

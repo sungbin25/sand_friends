@@ -16,6 +16,10 @@ namespace SandFriends
         public MoodTag mood;
         public Sprite sprite;
 
+        [Header("배치")]
+        [Tooltip("차지하는 바닥 칸 수 (가로 × 세로, 칸 = 0.5유닛)")]
+        public Vector2Int footprint = new Vector2Int(1, 1);
+
         [Header("사용")]
         [Tooltip("이 가구로 하는 행동 (캐릭터별)")]
         public BehaviorData[] advertisements;
@@ -25,5 +29,8 @@ namespace SandFriends
         public int[] useFacing = { 0 };
         [Tooltip("캐릭터를 가구 앞(true) 또는 뒤(false)에 그림")]
         public bool userInFront = true;
+
+        [Tooltip("바닥에 까는 가구(방석·러그): 항상 친구들보다 아래에 그린다")]
+        public bool flatOnFloor;
     }
 }

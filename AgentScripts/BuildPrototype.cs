@@ -1,5 +1,5 @@
-// Phase 1 prototype builder: data assets (GameBalance, 3 characters, 15 behaviors, 5 furniture),
-// placeholder room/furniture art, and the Home scene. Safe to re-run: it updates assets in place.
+// Prototype builder: data assets (GameBalance, 3 characters, 15 behaviors, 5 furniture) and the Home scene.
+// Furniture/room/UI art comes from AgentScripts/SliceAtlases.cs (run it first). Safe to re-run: it updates assets in place.
 // Run: unity command script run --file AgentScripts/BuildPrototype.cs --entry BuildPrototype.All
 using System.Collections.Generic;
 using System.IO;
@@ -9,12 +9,15 @@ using SandFriends.DebugTools;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public static class BuildPrototype
 {
     const string Root = "Assets/_Project";
     const string ArtChars = Root + "/Art/Characters";
-    const string ArtPh = Root + "/Art/Placeholder";
+    const string ArtFurn = Root + "/Art/Furniture";
+    const string ArtEnv = Root + "/Art/Environment";
+    const string Icons = Root + "/UI/Icons";
     const string DataDir = Root + "/Data";
     const string ScenePath = Root + "/Scenes/Home.unity";
 
@@ -23,10 +26,9 @@ public static class BuildPrototype
         var active = EditorSceneManager.GetActiveScene();
         if (active.isDirty) return "ABORT: the open scene has unsaved changes: " + active.path;
 
-        foreach (var d in new[] { ArtPh, DataDir + "/Characters", DataDir + "/Behaviors", DataDir + "/Furniture", Root + "/Scenes" })
+        foreach (var d in new[] { DataDir + "/Characters", DataDir + "/Behaviors", DataDir + "/Furniture", Root + "/Scenes" })
             Directory.CreateDirectory(d);
 
-        MakePlaceholderArt();
         var balance = LoadOrCreate<GameBalance>($"{DataDir}/GameBalance.asset");
 
         // ---- behaviors ----
@@ -61,26 +63,31 @@ public static class BuildPrototype
         Beh("D010", "식물 관리",   "Dam", BehaviorCategory.HobbyQuiet, NeedType.Play,     20, 10, 16, "water", MotionType.Tilt);
 
         // ---- furniture ----
-        FurnitureData Fur(string id, string name, int price, MoodTag mood, string sprite, Vector2[] pts, int[] facing, bool front, params string[] beh)
+        // 사용 지점은 칸 가운데에 오도록 잡는다 (칸 = 0.5유닛, 피벗 = 점유 칸의 아래 가운데)
+        FurnitureData Fur(string id, string name, int price, MoodTag mood, string sprite, Vector2Int footprint,
+                          Vector2[] pts, int[] facing, bool front, params string[] beh)
         {
             var f = LoadOrCreate<FurnitureData>($"{DataDir}/Furniture/{id}.asset");
             f.id = id; f.displayName = name; f.tier = FurnitureTier.Common; f.price = price; f.mood = mood;
-            f.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPh}/{sprite}.png");
+            f.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtFurn}/{sprite}.png");
+            if (!f.sprite) Debug.LogWarning($"[BuildPrototype] missing furniture sprite {sprite}");
+            f.footprint = footprint;
             f.usePoints = pts; f.useFacing = facing; f.userInFront = front;
             f.advertisements = beh.Select(k => B[k]).ToArray();
             EditorUtility.SetDirty(f);
             return f;
         }
-        var cushion = Fur("cushion", "쿠션", 120, MoodTag.Cozy, "ph_cushion",
-            new[] { new Vector2(0f, -0.02f) }, new[] { 0 }, true, "U005", "M006", "D003");
-        var plate = Fur("snack_plate", "간식 접시", 180, MoodTag.Cozy, "ph_snack_plate",
-            new[] { new Vector2(-0.6f, 0.06f), new Vector2(0.6f, 0.06f) }, new[] { 1, -1 }, false, "U008", "M007", "D007");
-        var ball = Fur("ball", "공", 240, MoodTag.Lively, "ph_ball",
-            new[] { new Vector2(-0.5f, 0.02f) }, new[] { 1 }, true, "M004");
-        var shelf = Fur("bookshelf", "책장", 420, MoodTag.Cozy, "ph_bookshelf",
-            new[] { new Vector2(0f, -0.3f) }, new[] { 0 }, true, "U003", "D009");
-        var plant = Fur("plant", "화분", 160, MoodTag.Garden, "ph_plant",
-            new[] { new Vector2(-0.65f, -0.05f) }, new[] { 1 }, true, "U010", "M010", "D010");
+        var cushion = Fur("cushion", "쿠션", 120, MoodTag.Cozy, "cushion_round", new Vector2Int(2, 1),
+            new[] { new Vector2(0f, 0.2f) }, new[] { 0 }, true, "U005", "M006", "D003");           // 쿠션 위에 앉는다
+        cushion.flatOnFloor = true;   // 방석은 바닥에 깔림: 친구가 앞뒤 어디에 있든 친구 아래
+        var plate = Fur("snack_plate", "간식 접시", 180, MoodTag.Cozy, "snack_table", new Vector2Int(2, 1),
+            new[] { new Vector2(-0.75f, 0.25f), new Vector2(0.75f, 0.25f) }, new[] { 1, -1 }, false, "U008", "M007", "D007");
+        var ball = Fur("ball", "공", 240, MoodTag.Lively, "ball", new Vector2Int(1, 1),
+            new[] { new Vector2(-0.5f, 0.25f) }, new[] { 1 }, true, "M004");
+        var shelf = Fur("bookshelf", "책장", 420, MoodTag.Cozy, "bookshelf", new Vector2Int(3, 1),
+            new[] { new Vector2(0f, -0.25f) }, new[] { 0 }, true, "U003", "D009");                 // 책장 앞 칸
+        var plant = Fur("plant", "화분", 160, MoodTag.Garden, "flower_pot", new Vector2Int(1, 1),
+            new[] { new Vector2(-0.5f, 0.25f) }, new[] { 1 }, true, "U010", "M010", "D010");
 
         // ---- characters ----
         CharacterConfig Chr(string id, string name, string hex, float walk, float tempo,
@@ -135,7 +142,14 @@ public static class BuildPrototype
                     ("sulk","dam_sad"), ("angry","dam_worry") },
             new[] { "같이 먹을래~", "괜찮아~", "반가워~" }, "D005");
 
+        // 선호 시간대·소개 (선호 시간대는 보완서에 없는 제안값)
+        umong.preferredPeriod = TimeOfDay.Evening;  umong.personality = "차분하고 포근해요. 책과 쿠션, 식물을 좋아해요.";
+        mongzi.preferredPeriod = TimeOfDay.Day;     mongzi.personality = "활발하고 장난기 많아요. 공놀이와 간식이 최고!";
+        dam.preferredPeriod = TimeOfDay.Night;      dam.personality = "느긋하고 다정한 중재자. 음악과 함께 쉬는 걸 좋아해요.";
+        foreach (var c in new[] { umong, mongzi, dam }) EditorUtility.SetDirty(c);
+
         AssetDatabase.SaveAssets();
+        var panelSettings = MakePanelSettings();
 
         // ---- scene ----
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -144,7 +158,8 @@ public static class BuildPrototype
         var cam = camGo.AddComponent<Camera>();
         cam.orthographic = true; cam.orthographicSize = 6.4f;
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.96f, 0.91f, 0.84f);
+        cam.backgroundColor = new Color32(0xF9, 0xEA, 0xDB, 0xFF);   // 방 배경 벽색: 길쭉한 화면에서 위쪽 여백이 벽처럼 이어진다
+        camGo.AddComponent<CameraRig>();
         camGo.transform.position = new Vector3(0, 0, -10);
         var urpCamType = System.Type.GetType("UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime");
         if (urpCamType != null) camGo.AddComponent(urpCamType);
@@ -162,31 +177,83 @@ public static class BuildPrototype
 
         var bg = new GameObject("Room_Background");
         var bgr = bg.AddComponent<SpriteRenderer>();
-        bgr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtPh}/ph_room.png");
+        bgr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtEnv}/room_cream.png");   // 바닥선 월드 y ≈ 0.6
         bgr.sortingOrder = -10000;
+
+        // 벽 장식 (상호작용 없음). 피벗 = 아래 가운데
+        var wall = new GameObject("Wall_Decor").transform;
+        void Decor(string name, float x, float y, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(wall);
+            go.transform.position = new Vector3(x, y, 0f);
+            var r = go.AddComponent<SpriteRenderer>();
+            r.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtFurn}/Wall/{name}.png");
+            r.sortingOrder = -9000 + order;
+            if (!r.sprite) Debug.LogWarning($"[BuildPrototype] missing wall sprite {name}");
+        }
+        Decor("window_arch", 1.5f, 1.55f, 0);
+        Decor("curtain", 1.5f, 1.35f, 1);
+        Decor("frame_landscape", -2.0f, 2.0f, 0);
+        Decor("wall_clock", -0.3f, 2.5f, 0);
+        Decor("garland", 0.0f, 4.3f, 0);
 
         var sys = new GameObject("GameSystems");
         sys.AddComponent<GameClock>().balance = balance;
         sys.AddComponent<FurnitureManager>();
         sys.AddComponent<BehaviorScheduler>().balance = balance;
-        var room = sys.AddComponent<RoomArea>();
-        room.walkable = new Rect(-3.0f, -4.6f, 6.0f, 4.6f);
+        var grid = sys.AddComponent<RoomGrid>();
+        grid.origin = new Vector2(-3.25f, -4.5f); grid.cellSize = 0.5f; grid.cols = 13; grid.rows = 10;
+        var inv = sys.AddComponent<Inventory>();
+        inv.startingItems = new List<Inventory.Entry>   // 꾸미기·보장 규칙 테스트용: 둘은 보관함에서 시작
+        {
+            new Inventory.Entry { data = plate, count = 1 },
+            new Inventory.Entry { data = ball, count = 1 },
+        };
         sys.AddComponent<DebugOverlay>();
 
         var furnRoot = new GameObject("Furniture").transform;
-        void Place(FurnitureData d, Vector2 p)
+
+        var deco = new GameObject("DecorateMode");
+        var dm = deco.AddComponent<DecorateMode>();
+        dm.furnitureRoot = furnRoot;
+        var ovGo = new GameObject("GridOverlay");
+        ovGo.transform.SetParent(deco.transform);
+        dm.overlay = ovGo.AddComponent<GridOverlay>();
+
+        // 칸 좌표 (ox, oy) = 점유 칸 묶음의 왼쪽 아래 칸
+        Vector2 Cell(int ox, int oy, int w) => grid.origin + new Vector2(ox * grid.cellSize + w * grid.cellSize * 0.5f, oy * grid.cellSize);
+        void Place(FurnitureData d, int ox, int oy)
         {
             var go = new GameObject(d.displayName);
             go.transform.SetParent(furnRoot);
-            go.transform.position = p;
-            go.AddComponent<SpriteRenderer>().sprite = d.sprite;
+            go.transform.position = Cell(ox, oy, d.footprint.x);
+            var fr = go.AddComponent<SpriteRenderer>();
+            fr.sprite = d.sprite;
+            fr.sortingOrder = SortOrder.ForFurniture(d, go.transform.position.y);   // 에디터(플레이 전)에서도 앞뒤가 맞게
             go.AddComponent<Furniture>().data = d;
         }
-        Place(shelf, new Vector2(-2.2f, 0.4f));
-        Place(plant, new Vector2(2.5f, 0.35f));
-        Place(cushion, new Vector2(-1.4f, -2.3f));
-        Place(plate, new Vector2(1.3f, -1.3f));
-        Place(ball, new Vector2(0.4f, -3.5f));
+        Place(shelf, 1, 9);     // 벽 앞 맨 뒷줄
+        Place(plant, 11, 9);
+        Place(cushion, 3, 4);
+
+        // ---- UI (UI Toolkit) ----
+        var uiGo = new GameObject("HomeUI");
+        var pr = uiGo.AddComponent<PanelRenderer>();
+        var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Root + "/UI/Home/Home.uxml");
+        pr.panelSettings = panelSettings;
+        pr.visualTreeAsset = uxml;
+        var prSo = new SerializedObject(pr);
+        prSo.FindProperty("m_PanelSettings").objectReferenceValue = panelSettings;
+        prSo.FindProperty("sourceAsset").objectReferenceValue = uxml;
+        prSo.ApplyModifiedPropertiesWithoutUndo();
+        var ui = uiGo.AddComponent<SandFriends.UI.HomeUIController>();
+        ui.catalog = new[] { cushion, plate, ball, shelf, plant };
+        Sprite Icon(string n) => AssetDatabase.LoadAssetAtPath<Sprite>($"{Icons}/{n}.png");
+        ui.shopIcon = Icon("ic_shop");
+        ui.decorateIcon = Icon("ic_decorate");
+        ui.albumIcon = Icon("ic_album");
+        ui.friendsIcon = Icon("ic_friends");
 
         var charRoot = new GameObject("Friends").transform;
         void Spawn(CharacterConfig cfg, Vector2 p)
@@ -198,21 +265,30 @@ public static class BuildPrototype
             vis.transform.SetParent(go.transform, false);
             var sr = vis.AddComponent<SpriteRenderer>();
             sr.sprite = cfg.GetPose("stand");
+            sr.sortingOrder = SortOrder.FromY(p.y);
             var mc = go.AddComponent<SpriteMotionController>();
             mc.visual = vis.transform; mc.spriteRenderer = sr; mc.baseScale = 0.85f;
             vis.transform.localScale = new Vector3(0.85f, 0.85f, 1f);
             var cc = go.AddComponent<CharacterController2D>();
             cc.config = cfg; cc.motion = mc;
         }
-        Spawn(umong, new Vector2(-0.6f, -0.9f));
-        Spawn(mongzi, new Vector2(1.6f, -2.9f));
-        Spawn(dam, new Vector2(-1.9f, -3.9f));
+        Spawn(umong, new Vector2(-0.5f, -1.0f));
+        Spawn(mongzi, new Vector2(1.5f, -3.0f));
+        Spawn(dam, new Vector2(-1.75f, -3.75f));
+
+        // PanelRenderer가 만들어진 직후 넣은 Panel Settings 참조가 비는 경우가 있어 저장 직전에 다시 넣는다
+        var prSo2 = new SerializedObject(pr);
+        prSo2.FindProperty("m_PanelSettings").objectReferenceValue = panelSettings;
+        prSo2.ApplyModifiedProperties();
+        EditorUtility.SetDirty(pr);
+        EditorSceneManager.MarkSceneDirty(scene);
 
         EditorSceneManager.SaveScene(scene, ScenePath);
 
         // Home 씬을 빌드 첫 씬으로
         var list = EditorBuildSettings.scenes.Where(s => s.path != ScenePath).ToList();
-        list.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+        int titleAt = list.FindIndex(s => s.path.EndsWith("/Title.unity"));   // 타이틀이 있으면 그 다음
+        list.Insert(titleAt + 1, new EditorBuildSettingsScene(ScenePath, true));
         EditorBuildSettings.scenes = list.ToArray();
 
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
@@ -222,6 +298,25 @@ public static class BuildPrototype
         return $"OK: {B.Count} behaviors, 5 furniture, 3 characters, scene {ScenePath}";
     }
 
+    static PanelSettings MakePanelSettings()
+    {
+        string tssPath = Root + "/UI/Theme.tss";
+        if (!File.Exists(tssPath))
+        {
+            File.WriteAllText(tssPath, "@import url(\"unity-theme://default\");\n");
+            AssetDatabase.ImportAsset(tssPath, ImportAssetOptions.ForceSynchronousImport);
+        }
+        var ps = LoadOrCreate<PanelSettings>(Root + "/UI/PanelSettings.asset");
+        ps.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(tssPath);
+        ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+        ps.referenceResolution = new Vector2Int(1080, 1920);
+        ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+        ps.match = 0f;   // 세로형: 폭 기준. 길쭉한 기기는 세로 공간이 늘어난다
+        EditorUtility.SetDirty(ps);
+        AssetDatabase.SaveAssets();
+        return ps;
+    }
+
     static T LoadOrCreate<T>(string path) where T : ScriptableObject
     {
         var a = AssetDatabase.LoadAssetAtPath<T>(path);
@@ -229,144 +324,5 @@ public static class BuildPrototype
         a = ScriptableObject.CreateInstance<T>();
         AssetDatabase.CreateAsset(a, path);
         return a;
-    }
-
-    // ================= placeholder art =================
-    // 정식 아트가 오기 전까지 쓰는 단색 도형. 파일명 ph_* 로 구분한다.
-
-    static readonly Color32 Line = new Color32(0x5a, 0x3e, 0x2e, 255);
-
-    class Canvas
-    {
-        public int w, h; public Color32[] px;
-        public Canvas(int w, int h) { this.w = w; this.h = h; px = new Color32[w * h]; }
-        public void Set(int x, int y, Color32 c) { if (x >= 0 && y >= 0 && x < w && y < h) px[y * w + x] = c; }
-        public void Rect(float x0, float y0, float x1, float y1, Color32 c)
-        {
-            for (int y = Mathf.Max(0, (int)y0); y < Mathf.Min(h, (int)y1); y++)
-                for (int x = Mathf.Max(0, (int)x0); x < Mathf.Min(w, (int)x1); x++) px[y * w + x] = c;
-        }
-        public void Ellipse(float cx, float cy, float rx, float ry, Color32 c)
-        {
-            for (int y = Mathf.Max(0, (int)(cy - ry - 1)); y < Mathf.Min(h, (int)(cy + ry + 2)); y++)
-                for (int x = Mathf.Max(0, (int)(cx - rx - 1)); x < Mathf.Min(w, (int)(cx + rx + 2)); x++)
-                {
-                    float dx = (x + 0.5f - cx) / rx, dy = (y + 0.5f - cy) / ry;
-                    if (dx * dx + dy * dy <= 1f) px[y * w + x] = c;
-                }
-        }
-        public void OutlinedEllipse(float cx, float cy, float rx, float ry, Color32 fill, int t = 4)
-        { Ellipse(cx, cy, rx, ry, Line); Ellipse(cx, cy, rx - t, ry - t, fill); }
-        public void OutlinedRect(float x0, float y0, float x1, float y1, Color32 fill, int t = 4)
-        { Rect(x0, y0, x1, y1, Line); Rect(x0 + t, y0 + t, x1 - t, y1 - t, fill); }
-    }
-
-    static Color32 Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
-
-    static void MakePlaceholderArt()
-    {
-        // 방 배경 1080x1920, PPU 150 → 7.2 x 12.8 유닛 (카메라 Ortho 6.4와 일치). 바닥선은 월드 y = 0.6
-        var room = new Canvas(1080, 1920);
-        int floorLine = Mathf.RoundToInt((0.6f + 6.4f) * 150f);
-        for (int y = 0; y < 1920; y++)
-            for (int x = 0; x < 1080; x++)
-            {
-                Color32 c;
-                if (y >= floorLine)
-                {
-                    bool stripe = (x / 60) % 2 == 0;
-                    c = stripe ? Hex("#F6E7DA") : Hex("#F1DDCD");
-                }
-                else
-                {
-                    int plank = (floorLine - y) / 70;
-                    c = plank % 2 == 0 ? Hex("#E2BE95") : Hex("#D9B288");
-                    if ((floorLine - y) % 70 < 3) c = Hex("#C49C74");
-                }
-                room.px[y * 1080 + x] = c;
-            }
-        room.Rect(0, floorLine - 4, 1080, floorLine + 26, Hex("#C9A27E"));      // 걸레받이
-        room.OutlinedRect(620, floorLine + 330, 900, floorLine + 640, Hex("#CFE6F2"), 8); // 창문
-        room.Rect(756, floorLine + 334, 764, floorLine + 636, Line);
-        room.Rect(624, floorLine + 481, 896, floorLine + 489, Line);
-        Save(room, "ph_room", 150f, new Vector2(0.5f, 0.5f));
-
-        // 쿠션 1.1 x 0.55 유닛
-        var cu = new Canvas(220, 110);
-        cu.OutlinedEllipse(110, 50, 106, 46, Hex("#F4A9B8"));
-        cu.Ellipse(110, 60, 70, 22, Hex("#F8C3CE"));
-        Save(cu, "ph_cushion", 200f, new Vector2(0.5f, 0.05f));
-
-        // 간식 접시 0.8 x 0.4
-        var pl = new Canvas(160, 80);
-        pl.OutlinedEllipse(80, 26, 76, 22, Hex("#FFFFFF"));
-        pl.OutlinedEllipse(56, 42, 20, 16, Hex("#C68B59"), 3);
-        pl.OutlinedEllipse(96, 44, 20, 16, Hex("#D9A066"), 3);
-        pl.OutlinedEllipse(78, 56, 18, 14, Hex("#B97A48"), 3);
-        Save(pl, "ph_snack_plate", 200f, new Vector2(0.5f, 0.05f));
-
-        // 공 0.5
-        var ba = new Canvas(100, 100);
-        ba.OutlinedEllipse(50, 50, 48, 48, Hex("#F26B6B"));
-        ba.Rect(6, 44, 94, 56, Hex("#FFF4E0"));
-        ba.OutlinedEllipse(50, 50, 12, 12, Hex("#FFF4E0"), 3);
-        Save(ba, "ph_ball", 200f, new Vector2(0.5f, 0.02f));
-
-        // 책장 1.3 x 2.0
-        var sh = new Canvas(260, 400);
-        sh.OutlinedRect(0, 0, 260, 400, Hex("#B98A62"), 6);
-        Color32[] books = { Hex("#E57373"), Hex("#64B5F6"), Hex("#81C784"), Hex("#FFD54F"), Hex("#BA68C8"), Hex("#4DB6AC") };
-        int bi = 0;
-        for (int s = 0; s < 3; s++)
-        {
-            int y0 = 14 + s * 128;
-            sh.Rect(6, y0 - 8, 254, y0, Line);
-            int x = 18;
-            while (x < 230)
-            {
-                int bw = 18 + (bi * 7) % 14, bh = 80 + (bi * 13) % 30;
-                sh.OutlinedRect(x, y0, x + bw, y0 + bh, books[bi % books.Length], 3);
-                x += bw + 3; bi++;
-            }
-        }
-        Save(sh, "ph_bookshelf", 200f, new Vector2(0.5f, 0.0f));
-
-        // 화분 0.7 x 1.2
-        var pt = new Canvas(140, 240);
-        for (int y = 0; y < 90; y++)
-        {
-            float half = 34 + y * 0.18f;
-            pt.Rect(70 - half - 4, y, 70 + half + 4, y + 1, Line);
-            if (y > 3) pt.Rect(70 - half, y, 70 + half, y + 1, Hex("#D9825B"));
-        }
-        pt.OutlinedRect(22, 82, 118, 100, Hex("#E39672"), 4);
-        pt.OutlinedEllipse(70, 160, 46, 52, Hex("#7CB86F"));
-        pt.OutlinedEllipse(42, 140, 26, 30, Hex("#8CC97E"));
-        pt.OutlinedEllipse(100, 146, 26, 30, Hex("#6EAA62"));
-        pt.OutlinedEllipse(70, 205, 24, 26, Hex("#93D085"));
-        Save(pt, "ph_plant", 200f, new Vector2(0.5f, 0.0f));
-    }
-
-    static void Save(Canvas c, string name, float ppu, Vector2 pivot)
-    {
-        string path = $"{ArtPh}/{name}.png";
-        var t = new Texture2D(c.w, c.h, TextureFormat.RGBA32, false);
-        t.SetPixels32(c.px); t.Apply();
-        File.WriteAllBytes(path, t.EncodeToPNG());
-        Object.DestroyImmediate(t);
-        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-        var imp = (TextureImporter)AssetImporter.GetAtPath(path);
-        imp.textureType = TextureImporterType.Sprite;
-        imp.spriteImportMode = SpriteImportMode.Single;
-        imp.spritePixelsPerUnit = ppu;
-        imp.mipmapEnabled = false;
-        imp.alphaIsTransparency = true;
-        imp.maxTextureSize = 2048;
-        var s = new TextureImporterSettings();
-        imp.ReadTextureSettings(s);
-        s.spriteAlignment = (int)SpriteAlignment.Custom;
-        s.spritePivot = pivot;
-        imp.SetTextureSettings(s);
-        imp.SaveAndReimport();
     }
 }

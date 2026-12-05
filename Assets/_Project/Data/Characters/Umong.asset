@@ -30,6 +30,8 @@ MonoBehaviour:
     weight: 1.2
   - category: 7
     weight: 0.9
+  preferredPeriod: 2
+  personality: "\uCC28\uBD84\uD558\uACE0 \uD3EC\uADFC\uD574\uC694. \uCC45\uACFC \uCFE0\uC158, \uC2DD\uBB3C\uC744 \uC88B\uC544\uD574\uC694."
   needDecayMultipliers:
   - need: 0
     value: 1
