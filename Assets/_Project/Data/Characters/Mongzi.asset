@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6174386eb6770345ad830eda937a082, type: 3}
+  m_Name: Mongzi
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.CharacterConfig
+  id: Mongzi
+  displayName: "\uBABD\uC9C0"
+  themeColor: {r: 0.8784314, g: 0.3764706, b: 0.49411765, a: 1}
+  weights:
+  - category: 1
+    weight: 0.6
+  - category: 2
+    weight: 0.5
+  - category: 3
+    weight: 1.8
+  - category: 4
+    weight: 1.2
+  - category: 5
+    weight: 1.4
+  - category: 6
+    weight: 0.7
+  - category: 7
+    weight: 1.2
+  needDecayMultipliers:
+  - need: 0
+    value: 1.3
+  - need: 1
+    value: 1.4
+  - need: 2
+    value: 1.5
+  - need: 3
+    value: 1.2
+  startingNeed: 70
+  walkSpeed: 1.4
+  motionTempo: 1.3
+  poses:
+  - key: stand
+    sprite: {fileID: 21300000, guid: 436c27ca524b4d646b5813a88b85ff88, type: 3}
+  - key: walk
+    sprite: {fileID: 21300000, guid: 122bff8995dff3741aa3d6c0a60be9cd, type: 3}
+  - key: sit
+    sprite: {fileID: 21300000, guid: 890dbc89aed50e54fa7a7fb174b883a5, type: 3}
+  - key: sleep
+    sprite: {fileID: 21300000, guid: 89131966cec1c2c478e01e3cc8aea4d8, type: 3}
+  - key: happy
+    sprite: {fileID: 21300000, guid: 2fdaf964fc7f9904ca1a1a7ee631ed10, type: 3}
+  - key: angry
+    sprite: {fileID: 21300000, guid: 5cec35a4d8f55e3478a7c4c6497ccaa4, type: 3}
+  - key: worry
+    sprite: {fileID: 21300000, guid: e9df5628c2bb7c64abb0046cebb20abb, type: 3}
+  - key: jump
+    sprite: {fileID: 21300000, guid: 27ad6a8a288f02b4e82e0d6ca48d0216, type: 3}
+  - key: snack
+    sprite: {fileID: 21300000, guid: 87d9a16f11e55144eaaa0c16b4162749, type: 3}
+  - key: tea
+    sprite: {fileID: 21300000, guid: 81b51fda6f1ef1747adf498d837acc1d, type: 3}
+  - key: sweep
+    sprite: {fileID: 21300000, guid: a907c448452723e468d271608ba59eec, type: 3}
+  - key: water
+    sprite: {fileID: 21300000, guid: 8033a1522b874b54f9c034c78977e9f1, type: 3}
+  - key: gift
+    sprite: {fileID: 21300000, guid: fd0a7904d3b6f65469845e3525c70725, type: 3}
+  - key: ball
+    sprite: {fileID: 21300000, guid: df51136bd7c466f4bbaaa8dafbcb1823, type: 3}
+  - key: greet
+    sprite: {fileID: 21300000, guid: af864ce46fafbc445853cb83bb07ca0e, type: 3}
+  - key: doll
+    sprite: {fileID: 21300000, guid: ede4315b0150de641abfe12ce9f0bf03, type: 3}
+  - key: shy
+    sprite: {fileID: 21300000, guid: e9eae5d43db67fe4e824f5558666c35b, type: 3}
+  - key: sulk
+    sprite: {fileID: 21300000, guid: 667f4115ee98d674a903f35576d58d1e, type: 3}
+  - key: stomp
+    sprite: {fileID: 21300000, guid: ac6fe840f23dbaf4f8712567fe45e5a4, type: 3}
+  - key: flower
+    sprite: {fileID: 21300000, guid: e77f78ba0b3d6394ca1ba942aaf580bc, type: 3}
+  freeBehaviors:
+  - {fileID: 11400000, guid: 4e3cb0ee42a7f77409e09a63b4e6ba9d, type: 2}
+  greetings:
+  - "\uC774\uAC70 \uB0B4 \uAC70!"
+  - "\uB180\uC790 \uB180\uC790!"
+  - "\uBC30\uACE0\uD30C!"

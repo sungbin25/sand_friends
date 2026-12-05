@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 792e4e31b807df540a3ec2d3bfb23082, type: 3}
+  m_Name: GameBalance
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.GameBalance
+  fullnessDecay: 0.8
+  restDecay: 0.6
+  playDecay: 0.7
+  socialDecay: 0.5
+  offlineDecayFactor: 0.5
+  offlineNeedFloor: 30
+  offlineProductionFactor: 0.5
+  offlineCapHours: 8
+  nextDecisionDelay: {x: 2, y: 6}
+  repeatPenaltyLast: 0.4
+  repeatPenaltyRecent: 0.7
+  undiscoveredBonus: 0.8
+  topCandidates: 3
+  walkScore: 0.6
+  idleScore: 0.5
+  placementGuaranteeSeconds: 30
+  nightRestMultiplier: 1.5
+  nightActiveMultiplier: 0.3
+  nightWalkSpeed: 0.8
+  emotionDurationMinutes: {x: 3, y: 10}
+  angrySocialMultiplier: 0.5
+  joyPlayMultiplier: 1.3
+  happinessNeedWeight: 0.7
+  preferredCompletionBonus: 3
+  preferredCompletionCap: 30
+  preferredWeightThreshold: 1.5
+  gloomyBelow: 30
+  excitedFrom: 70
+  testMode: 0
+  testTimeScale: 10

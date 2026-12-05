@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6174386eb6770345ad830eda937a082, type: 3}
+  m_Name: Dam
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.CharacterConfig
+  id: Dam
+  displayName: "\uB2F4"
+  themeColor: {r: 0.35686275, g: 0.60784316, b: 0.8784314, a: 1}
+  weights:
+  - category: 1
+    weight: 1.4
+  - category: 2
+    weight: 1
+  - category: 3
+    weight: 0.8
+  - category: 4
+    weight: 1.8
+  - category: 5
+    weight: 1.2
+  - category: 6
+    weight: 1.1
+  - category: 7
+    weight: 1.6
+  needDecayMultipliers:
+  - need: 0
+    value: 1
+  - need: 1
+    value: 0.9
+  - need: 2
+    value: 1
+  - need: 3
+    value: 1.3
+  startingNeed: 70
+  walkSpeed: 1.05
+  motionTempo: 1
+  poses:
+  - key: stand
+    sprite: {fileID: 21300000, guid: 36839a58d3a8615488e406f31ce2a6d4, type: 3}
+  - key: walk
+    sprite: {fileID: 21300000, guid: 1f30653219db4ae43bd29cfdabebf651, type: 3}
+  - key: sit
+    sprite: {fileID: 21300000, guid: 06623bed733a71749a6d3d74dce072b1, type: 3}
+  - key: sleep
+    sprite: {fileID: 21300000, guid: 90a03760048554e498f1793f00337e84, type: 3}
+  - key: happy
+    sprite: {fileID: 21300000, guid: 87d76a606454cc3428964d559eaec052, type: 3}
+  - key: sad
+    sprite: {fileID: 21300000, guid: 96031998554dc434fa69330eeffa10c8, type: 3}
+  - key: worry
+    sprite: {fileID: 21300000, guid: 3778b292e553a9e4f876f077a867a730, type: 3}
+  - key: snack
+    sprite: {fileID: 21300000, guid: 700d4ef7a4ae84a488b1d2c649a4ae5d, type: 3}
+  - key: tea
+    sprite: {fileID: 21300000, guid: 34f8a33d7061ddc45b8aefbfa6ecdcca, type: 3}
+  - key: dust
+    sprite: {fileID: 21300000, guid: fca201b0ebc2f734f9ada8562616c212, type: 3}
+  - key: water
+    sprite: {fileID: 21300000, guid: 01acf8ddf7b0c3243a7a7199737e38f2, type: 3}
+  - key: gift
+    sprite: {fileID: 21300000, guid: 3298ed54bb0ff224aac812c4117dbe6e, type: 3}
+  - key: listen
+    sprite: {fileID: 21300000, guid: a520a2f147df40d4394095fe85979838, type: 3}
+  - key: greet
+    sprite: {fileID: 21300000, guid: 0c28043c0e916cc40a3c8e9262a2216e, type: 3}
+  - key: sing
+    sprite: {fileID: 21300000, guid: 4793480548d535143bb034bd2a47ed32, type: 3}
+  - key: surprise
+    sprite: {fileID: 21300000, guid: 3b9d758bb12b0914eb73979c0a477f32, type: 3}
+  - key: sulk
+    sprite: {fileID: 21300000, guid: 96031998554dc434fa69330eeffa10c8, type: 3}
+  - key: angry
+    sprite: {fileID: 21300000, guid: 3778b292e553a9e4f876f077a867a730, type: 3}
+  freeBehaviors:
+  - {fileID: 11400000, guid: 87e3ae82b4362644b922133d5b0c2009, type: 2}
+  greetings:
+  - "\uAC19\uC774 \uBA39\uC744\uB798~"
+  - "\uAD1C\uCC2E\uC544~"
+  - "\uBC18\uAC00\uC6CC~"

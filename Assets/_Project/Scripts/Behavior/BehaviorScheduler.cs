@@ -141,15 +141,22 @@ namespace SandFriends
             return 1f;
         }
 
-        /// <summary>산책 목적지: 다른 친구와 그 목적지에서 떨어진 바닥 지점.</summary>
-        public Vector2 PickFreeSpot(CharacterController2D c)
+        /// <summary>
+        /// 산책 목적지: 다른 친구·그 목적지·가구 사용 지점에서 떨어진 바닥 지점.
+        /// maxRange를 주면 현재 위치 근처에서만 찾는다 (가구에서 내려올 때).
+        /// </summary>
+        public Vector2 PickFreeSpot(CharacterController2D c, float maxRange = 0f)
         {
             var room = RoomArea.I;
-            Vector2 best = c.transform.position;
+            Vector2 here = c.transform.position;
+            Vector2 best = here;
             float bestScore = float.MinValue;
-            for (int i = 0; i < 12; i++)
+            float idealTravel = maxRange > 0f ? maxRange * 0.7f : 2f;
+            for (int i = 0; i < 16; i++)
             {
-                Vector2 p = room ? room.RandomPoint() : (Vector2)c.transform.position + Random.insideUnitCircle * 2f;
+                Vector2 p = maxRange > 0f ? here + Random.insideUnitCircle * maxRange
+                          : room ? room.RandomPoint() : here + Random.insideUnitCircle * 2f;
+                if (room) p = room.Clamp(p);
                 float minD = float.MaxValue;
                 foreach (var o in CharacterController2D.All)
                 {
@@ -158,9 +165,13 @@ namespace SandFriends
                     if (o.CurrentPhase == CharacterController2D.Phase.Moving)
                         minD = Mathf.Min(minD, Vector2.Distance(p, o.CurrentPlan.target));
                 }
-                float travel = Vector2.Distance(p, c.transform.position);
-                // 가까운 친구는 피하고, 너무 멀거나 너무 가까운 산책은 덜 선호
-                float s = Mathf.Min(minD, 2.5f) - Mathf.Abs(travel - 2f) * 0.3f;
+                if (FurnitureManager.I)
+                    foreach (var f in FurnitureManager.I.Placed)
+                        for (int k = 0; k < f.SlotCount; k++)
+                            minD = Mathf.Min(minD, Vector2.Distance(p, f.GetUsePoint(k)) + 0.3f);
+                float travel = Vector2.Distance(p, here);
+                // 가까운 친구·사용 지점은 피하고, 너무 멀거나 너무 가까운 산책은 덜 선호
+                float s = Mathf.Min(minD, 2.5f) - Mathf.Abs(travel - idealTravel) * 0.3f;
                 if (s > bestScore) { bestScore = s; best = p; }
             }
             return best;

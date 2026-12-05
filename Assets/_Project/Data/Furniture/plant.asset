@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bad4e47c09609e45b66d511d2d71c58, type: 3}
+  m_Name: plant
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.FurnitureData
+  id: plant
+  displayName: "\uD654\uBD84"
+  tier: 0
+  price: 160
+  mood: 4
+  sprite: {fileID: 21300000, guid: aa1876c54dff49a4eb6549d46100e4a3, type: 3}
+  advertisements:
+  - {fileID: 11400000, guid: 3e68915979eabb84d8c3f5e96aeff932, type: 2}
+  - {fileID: 11400000, guid: 05d698b80e09dca44a7f31a1195ad96f, type: 2}
+  - {fileID: 11400000, guid: 7c52e52de768a4d4ca0040bc2a76d2c9, type: 2}
+  usePoints:
+  - {x: -0.65, y: -0.05}
+  useFacing: 01000000i
+  userInFront: 1

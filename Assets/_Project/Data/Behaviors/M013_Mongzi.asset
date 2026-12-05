@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbcd725da1de08049af44547741ef4fe, type: 3}
+  m_Name: M013_Mongzi
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.BehaviorData
+  id: M013
+  displayName: "\uC2E0\uB098\uAC8C \uC810\uD504"
+  characterId: Mongzi
+  category: 3
+  need: 2
+  needRestore: 15
+  durationRange: {x: 5, y: 9}
+  cooldownSeconds: 180
+  poseKey: jump
+  motion: 5
+  completeEmotion: 1
+  completeEmotionChance: 0.3

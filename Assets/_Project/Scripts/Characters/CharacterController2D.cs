@@ -124,7 +124,8 @@ namespace SandFriends
                     break;
                 case PlanKind.Behavior:
                     if (plan.furniture) plan.target = plan.furniture.GetUsePoint(plan.slot);
-                    else plan.target = transform.position; // 가구 없는 행동은 제자리
+                    // 가구 없는 행동은 제자리에서, 다만 친구와 붙어 있으면 빈 곳으로 옮겨서
+                    else plan.target = TooCloseToOthers(transform.position) ? BehaviorScheduler.I.PickFreeSpot(this) : (Vector2)transform.position;
                     BeginMove();
                     break;
             }
@@ -170,9 +171,7 @@ namespace SandFriends
 
             Vector2 delta = (step + sep) * Time.deltaTime;
             if (delta.magnitude > dist) delta = to;
-            Vector2 next = pos + delta;
-            if (RoomArea.I && CurrentPlan.kind == PlanKind.Walk) next = RoomArea.I.Clamp(next);
-            transform.position = next;
+            transform.position = pos + delta;
 
             // 걷기: 서기/걷기 포즈 교대 + 바운스
             motion.SetFacing(Mathf.Abs(to.x) > 0.05f ? (int)Mathf.Sign(to.x) : 0);
@@ -218,11 +217,25 @@ namespace SandFriends
                 State.SetEmotion(bd.completeEmotion, now,
                     UnityEngine.Random.Range(b.emotionDurationMinutes.x, b.emotionDurationMinutes.y));
 
-            if (plan.furniture) plan.furniture.Release(this);
             if (first) BehaviorDiscovered?.Invoke(this, bd);
-
             motion.Pop();
+
+            if (plan.furniture)
+            {
+                // 가구에서 내려와 자리를 비워 준다 (다음 친구와 겹치지 않게)
+                plan.furniture.Release(this);
+                CurrentPlan = new ActionPlan { kind = PlanKind.Walk, target = BehaviorScheduler.I.PickFreeSpot(this, 1.6f) };
+                BeginMove();
+                return;
+            }
             Wait(UnityEngine.Random.Range(b.nextDecisionDelay.x, b.nextDecisionDelay.y));
+        }
+
+        bool TooCloseToOthers(Vector2 p)
+        {
+            foreach (var o in All)
+                if (o != this && Vector2.Distance(p, o.transform.position) < SeparationRadius) return true;
+            return false;
         }
 
         void Wait(float gameSeconds)

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbcd725da1de08049af44547741ef4fe, type: 3}
+  m_Name: U005_Umong
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.BehaviorData
+  id: U005
+  displayName: "\uCFE0\uC158 \uC548\uAE30"
+  characterId: Umong
+  category: 1
+  need: 1
+  needRestore: 40
+  durationRange: {x: 15, y: 30}
+  cooldownSeconds: 180
+  poseKey: cushion
+  motion: 3
+  completeEmotion: 1
+  completeEmotionChance: 0.2
