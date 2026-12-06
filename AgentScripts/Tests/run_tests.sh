@@ -7,7 +7,7 @@
 # 끝나면 저장을 다시 켜고 테스트용 저장 파일을 지운다.
 cd "$(dirname "$0")/../.."
 T=AgentScripts/Tests
-PLAY_SUITES="Interaction WallBond Time Sort Sets Settings Daily Prologue Album Room Touch Phase2 Affection Feature Dust Gift Grab"
+PLAY_SUITES="Sound Music Interaction WallBond Time Sort Sets Settings Daily Prologue Album Room Touch Phase2 Affection Feature Dust Gift Grab"
 
 util() { mkdir -p Temp; sed "s/\"MODE\"/\"$1\"/" $T/Tools/SaveUtil.cs > Temp/SaveUtil_run.cs; unity command script eval --file Temp/SaveUtil_run.cs --project-path . 2>&1 | tail -1; }
 ev() { unity command script eval --file "$1" --project-path . --timeout 180 2>&1; }

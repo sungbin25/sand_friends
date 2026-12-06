@@ -93,6 +93,8 @@ namespace SandFriends
         public static event Action<DayPhase, DayPhase> PhaseChanged;
         /// <summary>방이 어두워져 스탠드가 켜져야 할 때(true) / 밝아져 꺼져야 할 때(false). 친구가 직접 켜러 갈 수 있다 (HoldLampSwitch).</summary>
         public static event Action<bool> LampsWanted;
+        /// <summary>스탠드 하나가 실제로 딸깍 켜지거나(true) 꺼진(false) 순간 (스위치 소리). 처음 켤 때·시간 건너뛰기에는 안 온다.</summary>
+        public static event Action<bool> LampSwitched;
 
         /// <summary>지금 시간대가 시작하고 지난 시간 (게임 시간).</summary>
         public float HoursIntoPhase => phaseStart != null && (int)Phase < phaseStart.Length ? Mathf.Repeat(CurrentHour() - phaseStart[(int)Phase], 24f) : 0f;
@@ -108,7 +110,7 @@ namespace SandFriends
         Color _camBase;
         bool _started;
 
-        class Lamp { public Light2D light; public bool on; public float delay, level; }
+        class Lamp { public Light2D light; public bool on, clicked; public float delay, level; }
         readonly Dictionary<Furniture, Lamp> _lamps = new Dictionary<Furniture, Lamp>();
         readonly List<Furniture> _gone = new List<Furniture>();
 
@@ -246,9 +248,10 @@ namespace SandFriends
                 if (!kv.Key || !lamp.light) { _gone.Add(kv.Key); continue; }
                 bool want = LampLevel > 0.01f && kv.Key.gameObject.activeInHierarchy;
                 if (held) want = lamp.on;   // 친구가 스위치에 닿을 때까지 그대로
-                if (want && !lamp.on) { lamp.on = true; lamp.delay = instant ? 0f : UnityEngine.Random.Range(0f, lampStagger); }   // 하나씩 딸깍
-                else if (!want && lamp.on) { lamp.on = false; lamp.delay = 0f; }
+                if (want && !lamp.on) { lamp.on = true; lamp.clicked = instant; lamp.delay = instant ? 0f : UnityEngine.Random.Range(0f, lampStagger); }   // 하나씩 딸깍
+                else if (!want && lamp.on) { lamp.on = false; lamp.delay = 0f; if (!instant) LampSwitched?.Invoke(false); }
                 if (lamp.delay > 0f) lamp.delay -= dt;
+                if (lamp.on && !lamp.clicked && lamp.delay <= 0f) { lamp.clicked = true; LampSwitched?.Invoke(true); }
                 float goal = lamp.on && lamp.delay <= 0f ? LampLevel : 0f;
                 if (instant) lamp.level = goal;
                 else

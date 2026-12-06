@@ -1286,7 +1286,7 @@ namespace SandFriends.UI
             if (OfflineReward.I) OfflineReward.I.Claim();
             _offlineCard.RemoveFromClassList("offline-card--on");
             _offline.AddToClassList("hidden");
-            UISound?.Invoke("close");
+            UISound?.Invoke("offline_reward");
             if (_deferredDustToast.HasValue)
             {
                 var d = _deferredDustToast.Value;

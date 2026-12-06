@@ -46,6 +46,8 @@ namespace SandFriends
         public static event Action<CharacterController2D, FurnitureData> FurnitureFirstUsed;
         /// <summary>행동을 하러 걷기 시작한 순간 (머리 위 생각 풍선).</summary>
         public static event Action<CharacterController2D, BehaviorData> BehaviorHeadingTo;
+        /// <summary>가구 앞에 도착해 행동을 시작한 순간 (행동 효과음).</summary>
+        public static event Action<CharacterController2D, BehaviorData> BehaviorStarted;
 
         public CharacterConfig config;
         public SpriteMotionController motion;
@@ -319,6 +321,7 @@ namespace SandFriends
             _behaviorPose = config.GetPoseVariant(bd.poseKey);
             motion.SetPose(_behaviorPose);
             motion.SetMotion(bd.motion);
+            BehaviorStarted?.Invoke(this, bd);
         }
 
         void Complete(GameBalance b)

@@ -44,6 +44,8 @@ namespace SandFriends.UI
 
         /// <summary>효과음 연결 지점: "sand_pop", "sand_arrive", "greet", "pet", "spam", "sleep".</summary>
         public event System.Action<string> FxSound;
+        /// <summary>친구 머리 위에 말풍선이 떴다 (친구 옹알이 소리).</summary>
+        public event System.Action<CharacterController2D> Spoke;
 
         public VisualElement Root { get; private set; }
         /// <summary>표시 중인 모래알 수 (날아오는 중인 양은 아직 빠져 있다).</summary>
@@ -361,6 +363,7 @@ namespace SandFriends.UI
             b.el.RemoveFromClassList("bubble--on");
             PlaceBubble(b);
             b.el.schedule.Execute(() => b.el.AddToClassList("bubble--on")).StartingIn(16);
+            if (!string.IsNullOrEmpty(line)) Spoke?.Invoke(c);
         }
 
         void UpdateBubbles()

@@ -262,7 +262,7 @@ namespace SandFriends.UI
             int index = ds.StampsShown;
             var rw = ds.RewardAt(index);
             if (!ds.Stamp()) return false;
-            UISound?.Invoke("place");
+            UISound?.Invoke(index == 6 ? "chest_open" : "stamp");
             GameSettings.Vibrate();
             RefreshDaily();
             var mark = Root.Q("stamp-mark-" + index);
