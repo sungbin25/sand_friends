@@ -149,6 +149,7 @@ namespace SandFriends
             {
                 if (theme.WallIndex > 0) r.themeBonus += balance.themeScoreBonus;
                 if (theme.FloorIndex > 0) r.themeBonus += balance.themeScoreBonus;
+                if (theme.WindowIndex > 0) r.themeBonus += balance.themeScoreBonus;
             }
             r.cleanliness = balance.Cleanliness(dust);
             r.score = Mathf.Round((r.furniture + r.setBonus + r.furnitureSetBonus + r.themeBonus) * r.cleanliness);

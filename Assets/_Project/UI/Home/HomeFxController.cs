@@ -98,11 +98,13 @@ namespace SandFriends.UI
             AffectionSystem.StageUp += OnStageUp;
             DustManager.Cleared += OnDustCleared;
             DustManager.Remark += OnDustRemark;
+            FriendInteractions.Said += OnSceneLine;
             DustManager.AllCleared += OnDustAllCleared;
             RoomScore.GradeChanged += OnGradeChanged;
             OfflineReward.Claimed += OnOfflineClaimed;
             GiftSystem.Sent += OnGiftSent;
             GiftSystem.Received += OnGiftReceived;
+            FriendBonds.Gained += OnBondGained;
         }
 
         void OnDisable()
@@ -115,11 +117,13 @@ namespace SandFriends.UI
             AffectionSystem.StageUp -= OnStageUp;
             DustManager.Cleared -= OnDustCleared;
             DustManager.Remark -= OnDustRemark;
+            FriendInteractions.Said -= OnSceneLine;
             DustManager.AllCleared -= OnDustAllCleared;
             RoomScore.GradeChanged -= OnGradeChanged;
             OfflineReward.Claimed -= OnOfflineClaimed;
             GiftSystem.Sent -= OnGiftSent;
             GiftSystem.Received -= OnGiftReceived;
+            FriendBonds.Gained -= OnBondGained;
         }
 
         void OnUIReload(PanelRenderer r, VisualElement root, int version)
@@ -371,6 +375,22 @@ namespace SandFriends.UI
                     b.el.RemoveFromClassList("bubble--on");
                 }
             }
+        }
+
+        /// <summary>친구 사이 친밀도가 올랐다: 두 친구 머리 사이에서 하트가 떠오른다.</summary>
+        void OnBondGained(string a, string b, int gain)
+        {
+            if (_fx == null || gain <= 0) return;
+            CharacterController2D ca = null, cb = null;
+            foreach (var c in CharacterController2D.All) { if (c.config.id == a) ca = c; else if (c.config.id == b) cb = c; }
+            if (!ca || !cb) return;
+            Vector2 mid = (WorldToPanel(ca.HeadWorld) + WorldToPanel(cb.HeadWorld)) * 0.5f;
+            var el = new VisualElement { pickingMode = PickingMode.Ignore };
+            el.AddToClassList("heart-fx"); el.AddToClassList("heart-fx--bond");
+            if (heartIcon) el.style.backgroundImage = new StyleBackground(heartIcon);
+            el.style.opacity = 0f;
+            _fx.Add(el);
+            _floaters.Add(new Floater { el = el, c = null, offset = mid + new Vector2(0f, -30f), drift = new Vector2(0f, -150f), t = -0.2f, dur = 1.6f, startScale = 0.4f, endScale = 1.15f });
         }
 
         void SpawnHeart(CharacterController2D c, float delay)
@@ -664,6 +684,7 @@ namespace SandFriends.UI
         }
 
         void OnDustRemark(CharacterController2D c, string line) => ShowBubble(c, line, 3f);
+        void OnSceneLine(CharacterController2D c, string line, float seconds) => ShowBubble(c, line, seconds);   // 친구끼리 장면
 
         /// <summary>다 치웠다: 방 가운데에서 반짝이가 크게 흩어진다.</summary>
         void OnDustAllCleared(int peak)

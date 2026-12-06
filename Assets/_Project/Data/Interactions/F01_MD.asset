@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: F01_MD
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: F01_MD
+  displayName: "\uCC3B\uC0C1 \uC218\uB2E4 (\uBABD\uC9C0\xB7\uB2F4)"
+  initiatorId: Mongzi
+  partnerId: Dam
+  thirdId: 
+  kind: 1
+  trigger: 0
+  windowMinutes: 30
+  furnitureMood: 0
+  dustAtLeast: 5
+  furnitureIds:
+  - tea_table
+  - cottage_table
+  - tea_low_table
+  - tea_service
+  - dining_table
+  - jam_table
+  initiatorBehaviors:
+  - M008
+  partnerKeepsActivity: 0
+  allowSleeping: 0
+  autoChance: 0.6
+  scheduleWeight: 0
+  partnerBehaviors:
+  - D008
+  requirePartnerEmotion: 0
+  requiredEmotion: 0
+  phases: 
+  minStage: 1
+  initiatorNeed: 2
+  needBelow: 0
+  gather: 0
+  holdPose: 
+  approach: 0
+  distance: 1.25
+  variants:
+  - minStage: 1
+    beats:
+    - who: 0
+      pose: grumpy
+      motion: 6
+      line: "\uC774\uAC70 \uC4F4\uB370? \uC124\uD0D5 \uC5C6\uC5B4?"
+      seconds: 0
+    - who: 1
+      pose: calm
+      motion: 1
+      line: "\uD55C \uBAA8\uAE08\uC529 \uCC9C\uCC9C\uD788~"
+      seconds: 0
+  - minStage: 2
+    beats:
+    - who: 0
+      pose: 
+      motion: 0
+      line: "\uB2F4! \uCC28\uC5D0 \uCFE0\uD0A4 \uCC0D\uC5B4 \uBA39\uC73C\uBA74 \uB9DB\uC788\uB2E4?"
+      seconds: 0
+    - who: 1
+      pose: excited
+      motion: 4
+      line: "\uC624~ \uBABD\uC9C0 \uCC9C\uC7AC\uC57C~"
+      seconds: 0
+    - who: 0
+      pose: big_laugh
+      motion: 4
+      line: "\uD5E4\uD5E4!"
+      seconds: 0
+  - minStage: 3
+    beats:
+    - who: 0
+      pose: 
+      motion: 0
+      line: "\uB2F4\uC740 \uC65C \uB9E8\uB0A0 \uC6C3\uC5B4?"
+      seconds: 0
+    - who: 1
+      pose: happy
+      motion: 4
+      line: "\uBABD\uC9C0\uAC00 \uC6C3\uAC8C \uD574 \uC8FC\uB2C8\uAE4C~"
+      seconds: 0
+    - who: 0
+      pose: shy
+      motion: 3
+      line: "\u2026\uC5D0\uD5E4\uD5E4."
+      seconds: 0
+  refuseEmotions: 
+  acceptChance: 1
+  acceptPerStage: 0
+  refuseBeats: []
+  initiatorRestoreNeed: 2
+  initiatorRestore: 0
+  partnerRestoreNeed: 3
+  partnerRestore: 0
+  socialRestore: 25
+  initiatorEmotion: 0
+  partnerEmotion: 0
+  emotionMinutes: 3
+  clearsPartnerEmotion: 0
+  bondGain: 4
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 1800

@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: G01
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: G01
+  displayName: "\uC791\uC740 \uC74C\uC545\uD68C"
+  initiatorId: Dam
+  partnerId: Mongzi
+  thirdId: Umong
+  kind: 1
+  trigger: 0
+  windowMinutes: 30
+  furnitureMood: 0
+  dustAtLeast: 5
+  furnitureIds:
+  - record_player
+  - star_record_player
+  - star_tambourine
+  initiatorBehaviors:
+  - D005
+  - D006
+  partnerKeepsActivity: 0
+  allowSleeping: 0
+  autoChance: 0.7
+  scheduleWeight: 0
+  partnerBehaviors:
+  - M005
+  requirePartnerEmotion: 0
+  requiredEmotion: 0
+  phases: 
+  minStage: 2
+  initiatorNeed: 2
+  needBelow: 0
+  gather: 0
+  holdPose: 
+  approach: 0
+  distance: 1
+  variants:
+  - minStage: 2
+    beats:
+    - who: 0
+      pose: sing
+      motion: 8
+      line: "\uC624\uB298\uC758 \uC74C\uC545\uD68C\uB97C \uC2DC\uC791\uD569\uB2C8\uB2E4~"
+      seconds: 0
+    - who: 1
+      pose: dance
+      motion: 8
+      line: "\uCDA4\uC740 \uB0B4\uAC00 \uB9E1\uC744\uAC8C!"
+      seconds: 0
+    - who: 2
+      pose: clap
+      motion: 4
+      line: "\u2026(\uC9DD\uC9DD\uC9DD)"
+      seconds: 0
+    - who: 0
+      pose: proud
+      motion: 4
+      line: "\uB4E4\uC5B4 \uC918\uC11C \uACE0\uB9C8\uC6CC~ \uC559\uCF54\uB974\uB3C4 \uC788\uC5B4~"
+      seconds: 0
+  refuseEmotions: 
+  acceptChance: 1
+  acceptPerStage: 0
+  refuseBeats: []
+  initiatorRestoreNeed: 2
+  initiatorRestore: 0
+  partnerRestoreNeed: 3
+  partnerRestore: 0
+  socialRestore: 10
+  initiatorEmotion: 1
+  partnerEmotion: 1
+  emotionMinutes: 3
+  clearsPartnerEmotion: 0
+  bondGain: 3
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 3600

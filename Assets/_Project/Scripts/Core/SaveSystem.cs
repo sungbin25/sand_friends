@@ -76,7 +76,12 @@ namespace SandFriends
             if (DailySystem.I) DailySystem.I.Begin(HasLoaded ? _loadedDaily : null);
             Subscribe(true);
             _nextAutosave = Time.unscaledTime + autosaveSeconds;
+            _ready = true;
         }
+
+        /// <summary>불러오기(Start)를 마쳤는지. 그 전에 저장하면 빈 새 게임 상태로 저장 파일을 덮어쓴다
+        /// (앱이 포커스 없이 켜지면 Start보다 먼저 OnApplicationFocus(false)·OnApplicationPause가 온다).</summary>
+        bool _ready;
 
         /// <summary>첫날 프롤로그를 보거나 건너뛰었는지 (저장 없음 = 새 게임 = false).</summary>
         public bool PrologueDone { get; set; }
@@ -111,6 +116,7 @@ namespace SandFriends
                 AffectionSystem.Gained += OnAffection;
                 DustManager.CountChanged += OnDust;
                 GiftSystem.Received += OnGift;
+                FriendBonds.Changed += OnBond;
                 if (AlbumSystem.I) AlbumSystem.I.Changed += MarkDirty;
                 if (DailySystem.I) DailySystem.I.Changed += MarkDirty;
                 if (Wallet.I) Wallet.I.StarsChanged += OnStars;
@@ -125,6 +131,7 @@ namespace SandFriends
                 AffectionSystem.Gained -= OnAffection;
                 DustManager.CountChanged -= OnDust;
                 GiftSystem.Received -= OnGift;
+                FriendBonds.Changed -= OnBond;
                 if (AlbumSystem.I) AlbumSystem.I.Changed -= MarkDirty;
                 if (DailySystem.I) DailySystem.I.Changed -= MarkDirty;
                 if (Wallet.I) Wallet.I.StarsChanged -= OnStars;
@@ -133,6 +140,7 @@ namespace SandFriends
 
         // 모래알은 몇 초마다 조금씩 들어오므로 쓸 때만 바로 저장하고, 버는 것은 주기 저장에 맡긴다
         void OnWallet(int delta, string reason) { if (delta < 0) MarkDirty(); }
+        void OnBond(string a, string b, int value) => MarkDirty();
         void OnAffection(CharacterController2D c, int amount, string reason) => MarkDirty();
         void OnStars(int delta, string reason) { if (reason != "load") MarkDirty(); }
         void OnDust(int count) => MarkDirty();
@@ -168,6 +176,7 @@ namespace SandFriends
                 pendingOffline = OfflineReward.I ? OfflineReward.I.PendingAmount : 0,
                 album = AlbumSystem.I ? AlbumSystem.I.Capture() : new AlbumSave(),
                 prologueDone = PrologueDone,
+                bonds = FriendBonds.I ? FriendBonds.I.Capture() : new List<BondSave>(),
             };
 
             bool decorating = DecorateMode.I && DecorateMode.I.Active;
@@ -178,6 +187,7 @@ namespace SandFriends
                 d.furniture = _lastSaved.furniture;
                 d.wall = _lastSaved.wall;
                 d.floor = _lastSaved.floor;
+                d.window = _lastSaved.window;
             }
             else
             {
@@ -197,6 +207,7 @@ namespace SandFriends
                 {
                     d.wall = OptionId(theme.walls, theme.WallIndex);
                     d.floor = OptionId(theme.floors, theme.FloorIndex);
+                    d.window = OptionId(theme.windows, theme.WindowIndex);
                 }
             }
 
@@ -226,7 +237,7 @@ namespace SandFriends
         /// <summary>파일에 쓴다. 꺼져 있으면 아무것도 하지 않는다.</summary>
         public bool Save()
         {
-            if (Disabled || _blocked) return false;
+            if (Disabled || _blocked || !_ready) return false;
             if (PrologueController.Active) return false;   // 프롤로그 중에는 남기지 않는다 (도중에 끄면 다음에 처음부터)
             var data = Capture();
             try
@@ -317,7 +328,7 @@ namespace SandFriends
             RestoreFurniture(d.furniture);
 
             var theme = RoomTheme.I;
-            if (theme) theme.Restore(new Vector2Int(OptionIndex(theme.walls, d.wall), OptionIndex(theme.floors, d.floor)));
+            if (theme) theme.Restore(new Vector3Int(OptionIndex(theme.walls, d.wall), OptionIndex(theme.floors, d.floor), OptionIndex(theme.windows, d.window)));
 
             _loadedDust = d.dust;
             _loadedSparkle = d.sparkleUntil;
@@ -325,6 +336,7 @@ namespace SandFriends
             _loadedAlbum = d.album;
             _loadedDaily = d.daily;
             PrologueDone = d.prologueDone || d.version < 2;
+            if (FriendBonds.I) FriendBonds.I.Restore(d.bonds);
 
             foreach (var cs in d.characters)
             {

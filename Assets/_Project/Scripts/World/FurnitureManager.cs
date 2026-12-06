@@ -11,6 +11,8 @@ namespace SandFriends
 
         [Tooltip("방에 놓을 수 있는 가구 수 (기본 방 배치 칸 8)")]
         public int maxPlaced = 8;
+        [Tooltip("벽에 걸 수 있는 장식 수 (바닥 가구 수와 따로 센다)")]
+        public int maxWall = 6;
 
         readonly List<Furniture> _placed = new List<Furniture>();
         public IReadOnlyList<Furniture> Placed => _placed;

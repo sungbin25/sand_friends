@@ -59,6 +59,25 @@ namespace SandFriends.DebugTools
                 if (GUI.Button(new Rect(w - 86, y + 2, 78, 20), "저장 초기화")) sv.DeleteAndRestart();
                 y += 28;
             }
+            var fi = FriendInteractions.I;
+            if (fi)
+            {
+                // 친구끼리 장면을 바로 시작 (조건·거절 건너뜀)
+                GUI.Box(new Rect(4, y, w - 8, 24), GUIContent.none, _box);
+                var cur = fi.Current;
+                GUI.Label(new Rect(10, y + 3, 120, 18), cur != null ? $"장면 {cur.data.id} {cur.step}" : "장면", _label);
+                float x = 130;
+                foreach (var d in fi.interactions)
+                {
+                    // 가구 장면은 자리 조건(같은 가구·앉아 있음)이 맞을 때만 버튼을 보인다
+                    if (!d || (d.kind == InteractionKind.Pair || d.partnerKeepsActivity) && !fi.CanStart(d, out _, true)) continue;
+                    float bw = d.id.Length > 3 ? 54 : 40;
+                    if (x + bw > w - 8) break;
+                    if (GUI.Button(new Rect(x, y + 2, bw, 20), d.id)) fi.TryStart(d.id, true);
+                    x += bw + 4;
+                }
+                y += 28;
+            }
 
             foreach (var c in CharacterController2D.All)
             {

@@ -31,7 +31,7 @@ namespace SandFriends
         public event Action<string> Message; // 짧은 안내 ("놓을 자리가 없어요")
 
         struct Snap { public Furniture f; public Vector2 pos; public bool flipped; }
-        Vector2Int _themeSnapshot;
+        Vector3Int _themeSnapshot;
         readonly List<Snap> _snapshot = new List<Snap>();
         List<Inventory.Entry> _inventorySnapshot;
         readonly HashSet<Furniture> _spawnedThisSession = new HashSet<Furniture>();
@@ -55,7 +55,18 @@ namespace SandFriends
             get
             {
                 int n = 0;
-                foreach (var f in FurnitureManager.I.Placed) if (f && f.gameObject.activeInHierarchy) n++;
+                foreach (var f in FurnitureManager.I.Placed) if (f && f.gameObject.activeInHierarchy && !f.data.onWall) n++;
+                return n;
+            }
+        }
+
+        /// <summary>벽에 걸린 장식 수 (바닥 가구 수와 따로 센다).</summary>
+        public int WallCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var f in FurnitureManager.I.Placed) if (f && f.gameObject.activeInHierarchy && f.data.onWall) n++;
                 return n;
             }
         }
@@ -129,14 +140,19 @@ namespace SandFriends
         public bool PlaceFromInventory(FurnitureData d)
         {
             if (!Active || Inventory.I.Count(d) <= 0) return false;
-            if (PlacedCount >= FurnitureManager.I.maxPlaced)
+            if (d.onWall && WallCount >= FurnitureManager.I.maxWall)
+            {
+                Message?.Invoke($"벽 장식은 {FurnitureManager.I.maxWall}개까지 걸 수 있어요");
+                return false;
+            }
+            if (!d.onWall && PlacedCount >= FurnitureManager.I.maxPlaced)
             {
                 Message?.Invoke($"가구는 {FurnitureManager.I.maxPlaced}개까지 놓을 수 있어요");
                 return false;
             }
             if (!FindFreeSpot(d, out var pos))
             {
-                Message?.Invoke("놓을 자리가 없어요");
+                Message?.Invoke(d.onWall ? "벽에 걸 자리가 없어요" : "놓을 자리가 없어요");
                 return false;
             }
             Inventory.I.Take(d);
@@ -186,6 +202,17 @@ namespace SandFriends
             var g = RoomGrid.I;
             Vector2 center = g.WorldRect.center;
             float best = float.MaxValue; pos = center; bool found = false;
+            if (d.onWall)   // 벽 한 줄을 가운데부터 훑는다
+            {
+                for (float x = g.WorldRect.xMin; x <= g.WorldRect.xMax; x += g.cellSize * 0.5f)
+                {
+                    var p = g.Snap(d, new Vector2(x, g.WallY));
+                    if (!g.CanPlace(d, p, null, out _)) continue;
+                    float score = Mathf.Abs(p.x - center.x);
+                    if (score < best) { best = score; pos = p; found = true; }
+                }
+                return found;
+            }
             for (int y = 0; y < g.rows; y++)
                 for (int x = 0; x < g.cols; x++)
                 {

@@ -477,6 +477,45 @@
 .heart--half { background-image: url("project://database/Assets/_Project/UI/Icons/heart_half.png"); }
 .heart--empty { background-image: url("project://database/Assets/_Project/UI/Icons/heart_empty.png"); }
 
+/* 친구 사이: 친구 카드 안 줄 + 우리 사이 관계도 */
+.bond-hearts { flex-grow: 0; flex-shrink: 0; }
+.bond-hearts .heart { width: 38px; height: 34px; margin-right: 4px; }
+.bond-row .bond-hearts { margin-right: var(--sp-2); }
+.bond-stage { flex-grow: 1; font-size: var(--fs-caption); color: var(--ink-soft); margin: 0; padding: 0; }
+.bond-stage--2 { color: var(--mongzi-soft); }
+.bond-stage--3 { color: var(--mongzi); -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Pretendard-Bold.otf"); }
+
+.bond-map-card {
+    padding: var(--sp-3);
+    margin-bottom: var(--sp-3);
+    border-radius: var(--radius-m);
+    border-width: var(--line);
+    border-color: var(--ink);
+    background-color: var(--sand-50);
+}
+.bond-map-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+.bond-map-title { font-size: var(--fs-label); color: var(--ink); margin: 0; padding: 0; }
+.bond-map-hint { font-size: var(--fs-caption); color: var(--ink-soft); margin: 0; padding: 0; }
+.bond-map { height: 540px; margin-top: var(--sp-1); }
+.bond-node { position: absolute; align-items: center; translate: -50% -50%; }
+.bond-portrait { width: 150px; height: 150px; -unity-background-scale-mode: scale-to-fit; }
+.bond-portrait--umong { background-image: url("project://database/Assets/_Project/UI/Icons/badge_umong.png"); }
+.bond-portrait--mongzi { background-image: url("project://database/Assets/_Project/UI/Icons/badge_mongzi.png"); }
+.bond-portrait--dam { background-image: url("project://database/Assets/_Project/UI/Icons/badge_dam.png"); }
+.bond-node-name { font-size: var(--fs-body); margin: 2px 0 0 0; padding: 0; }
+.bond-chip {
+    position: absolute; translate: -50% -50%;
+    align-items: center;
+    padding: 10px 16px 6px 20px;
+    border-radius: 26px; border-width: 4px; border-color: var(--sand-300);
+    background-color: #FFFFFF;
+}
+.bond-chip--s2 { border-color: var(--mongzi-soft); background-color: #FFF3F6; }
+.bond-chip--s3 { border-color: var(--mongzi); background-color: #FFE4EC; }
+.bond-chip-name { font-size: var(--fs-caption); color: var(--ink-soft); margin: 2px 0 0 0; padding: 0; }
+.bond-chip--s2 .bond-chip-name { color: var(--mongzi-soft); }
+.bond-chip--s3 .bond-chip-name { color: var(--mongzi); }
+
 /* ---------- 상단 재화 ---------- */
 .hud {
     position: absolute;
@@ -561,6 +600,7 @@
 .fly--bonus .fly-icon { width: 96px; height: 96px; }
 
 .heart-fx { position: absolute; width: 70px; height: 70px; translate: -50% -50%; -unity-background-scale-mode: scale-to-fit; }
+.heart-fx--bond { width: 92px; height: 92px; }
 
 /* 머리 위 상태 아이콘 (감정 / 생각 풍선) */
 .status {
@@ -736,7 +776,7 @@
     align-items: center;
     justify-content: center;
 }
-.album-card--locked .album-photo { -unity-background-image-tint-color: rgba(90, 70, 56, 0.4); background-color: #3E3027; }
+.album-card--locked .album-photo { background-image: none; background-color: #3E3027; }
 .album-lock { width: 96px; height: 104px; -unity-background-scale-mode: scale-to-fit; background-image: url("project://database/Assets/_Project/UI/Icons/ic_lock.png"); }
 .album-card-title { font-size: var(--fs-caption); color: var(--ink); margin: 10px 0 0 0; padding: 0; -unity-text-align: middle-center; white-space: normal; }
 .album-card-hint { font-size: 26px; color: var(--ink-soft); margin: 2px 0 0 0; padding: 0; -unity-text-align: middle-center; white-space: normal; }
@@ -1270,3 +1310,15 @@
 /* 벽지·바닥 이름이 길면 두 줄로 */
 .theme-item .theme-swatch { height: 136px; }
 .theme-item .inv-name { width: 100%; font-size: 25px; white-space: normal; -unity-text-align: middle-center; }
+
+/* ---------- 시간대 (왼쪽 위 시간 표시 · 꾸미기 창문 탭) ---------- */
+.hud-time { padding-left: 8px; }
+.hud-time-icon {
+    width: 56px; height: 56px;
+    border-radius: 28px;
+    border-width: 3px;
+    border-color: var(--ink);
+    -unity-background-scale-mode: scale-and-crop;
+}
+.theme-swatch--window { -unity-background-scale-mode: scale-to-fit; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.theme-window-frame { position: absolute; left: -10%; top: -10%; right: -10%; bottom: -10%; -unity-background-scale-mode: scale-to-fit; }

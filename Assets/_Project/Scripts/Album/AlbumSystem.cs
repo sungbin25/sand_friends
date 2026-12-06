@@ -28,6 +28,7 @@ namespace SandFriends
 
         readonly Dictionary<string, Record> _unlocked = new Dictionary<string, Record>();
         readonly HashSet<string> _bought = new HashSet<string>();
+        readonly Dictionary<string, int> _counts = new Dictionary<string, int>();
         readonly Queue<AlbumEntry> _announce = new Queue<AlbumEntry>();
         float _startAt, _nextPoll, _nextAnnounce;
         bool _begun;
@@ -52,6 +53,7 @@ namespace SandFriends
         void OnEnable()
         {
             CharacterController2D.BehaviorDiscovered += OnDiscovered;
+            CharacterController2D.BehaviorCompleted += OnCompleted;
             AffectionSystem.StageUp += OnStageUp;
             CharacterTouch.Reacted += OnReacted;
         }
@@ -59,6 +61,7 @@ namespace SandFriends
         void OnDisable()
         {
             CharacterController2D.BehaviorDiscovered -= OnDiscovered;
+            CharacterController2D.BehaviorCompleted -= OnCompleted;
             AffectionSystem.StageUp -= OnStageUp;
             CharacterTouch.Reacted -= OnReacted;
             if (Wallet.I) { Wallet.I.Changed -= OnWallet; Wallet.I.StarsChanged -= OnWallet; }
@@ -87,6 +90,7 @@ namespace SandFriends
             _begun = true;
             _unlocked.Clear();
             _bought.Clear();
+            _counts.Clear();
             _announce.Clear();
             if (saved != null)
             {
@@ -94,6 +98,8 @@ namespace SandFriends
                     if (r != null && !string.IsNullOrEmpty(r.id) && data && data.Find(r.id) != null)
                         _unlocked[r.id] = new Record { id = r.id, utcTicks = r.utcTicks, seen = r.seen, grainFound = r.grain };
                 foreach (var id in saved.bought) if (!string.IsNullOrEmpty(id)) _bought.Add(id);
+                if (saved.counts != null)
+                    foreach (var c in saved.counts) if (c != null && !string.IsNullOrEmpty(c.key)) _counts[c.key] = c.n;
             }
             _startAt = Time.unscaledTime + startDelay;
             _nextPoll = _startAt;
@@ -106,12 +112,17 @@ namespace SandFriends
             foreach (var r in _unlocked.Values)
                 s.unlocked.Add(new AlbumRecordSave { id = r.id, utcTicks = r.utcTicks, seen = r.seen, grain = r.grainFound });
             s.bought.AddRange(_bought);
+            foreach (var kv in _counts) s.counts.Add(new AlbumCountSave { key = kv.Key, n = kv.Value });
             return s;
         }
 
         // ---------- 조회 ----------
 
         public bool IsUnlocked(string id) => _unlocked.ContainsKey(id);
+
+        /// <summary>횟수 조건용: 친구가 그 행동을 마친 횟수.</summary>
+        public int CountOf(string characterId, string behaviorId) =>
+            _counts.TryGetValue(characterId + ":" + behaviorId, out var n) ? n : 0;
         public Record Get(string id) => _unlocked.TryGetValue(id, out var r) ? r : null;
 
         public int UnlockedIn(AlbumChapter ch)
@@ -236,6 +247,14 @@ namespace SandFriends
                     return SharedNow(e.param, Mathf.Max(2, e.value));
                 case AlbumCondition.BoughtAndPlaced:
                     return BoughtPlaced();
+                case AlbumCondition.NightBehavior:
+                    return NightNow(e.value > 0) && Doing(Find(e.characterId), e.param);
+                case AlbumCondition.BehaviorCount:
+                    return CountOf(e.characterId, e.param) >= Mathf.Max(1, e.value);
+                case AlbumCondition.TogetherBehaviors:
+                    return TogetherNow(e.param);
+                case AlbumCondition.FullRoom:
+                    return FullRoomNow(Mathf.Max(1, e.value));
                 default:
                     return false;   // 이벤트로만 판정
             }
@@ -263,6 +282,54 @@ namespace SandFriends
             return false;
         }
 
+        /// <summary>친구 c가 지금 행동 behaviorId를 하는 중인지.</summary>
+        public static bool Doing(CharacterController2D c, string behaviorId) =>
+            c && c.CurrentPhase == CharacterController2D.Phase.Interacting && c.CurrentPlan.behavior && c.CurrentPlan.behavior.id == behaviorId;
+
+        /// <summary>저녁·밤인지. needLamp면 스탠드 불빛(조명 가구)도 켜져 있어야 한다.</summary>
+        public static bool NightNow(bool needLamp)
+        {
+            var day = DayCycle.I;
+            if (!day || (day.Phase != DayPhase.Evening && day.Phase != DayPhase.Night)) return false;
+            if (!needLamp) return true;
+            if (day.LampLevel <= 0.01f || !FurnitureManager.I) return false;
+            foreach (var f in FurnitureManager.I.Placed)
+                if (f && f.data && f.data.nightLight && f.gameObject.activeInHierarchy) return true;
+            return false;
+        }
+
+        /// <summary>"D005,M005": 적힌 행동을 친구들이 동시에 하는 중인지.</summary>
+        public static bool TogetherNow(string behaviorIds)
+        {
+            if (string.IsNullOrEmpty(behaviorIds)) return false;
+            foreach (var raw in behaviorIds.Split(','))
+            {
+                string id = raw.Trim();
+                bool any = false;
+                foreach (var c in CharacterController2D.All) if (Doing(c, id)) { any = true; break; }
+                if (!any) return false;
+            }
+            return true;
+        }
+
+        /// <summary>확정된 방에 가구가 need개 이상이고, 친구 모두가 무언가를 하는 중인지.</summary>
+        public static bool FullRoomNow(int need)
+        {
+            var fm = FurnitureManager.I;
+            if (!fm || (DecorateMode.I && DecorateMode.I.Active)) return false;
+            int n = 0;
+            foreach (var f in fm.Placed) if (f && f.data && f.gameObject.activeInHierarchy) n++;
+            if (n < need) return false;
+            int friends = 0;
+            foreach (var c in CharacterController2D.All)
+            {
+                if (!c) continue;
+                friends++;
+                if (c.CurrentPhase != CharacterController2D.Phase.Interacting) return false;
+            }
+            return friends > 0;
+        }
+
         bool BoughtPlaced()
         {
             var fm = FurnitureManager.I;
@@ -283,6 +350,25 @@ namespace SandFriends
             foreach (var e in data.entries)
                 if (e.condition == AlbumCondition.BehaviorDiscovered && e.param == b.id && (string.IsNullOrEmpty(e.characterId) || c.config.id == e.characterId))
                     Unlock(e.id);
+        }
+
+        void OnCompleted(CharacterController2D c, BehaviorData b)
+        {
+            if (!_begun || !data || !c || !b || !c.config) return;
+            bool counted = false;
+            foreach (var e in data.entries)
+            {
+                if (e.condition != AlbumCondition.BehaviorCount || e.param != b.id || c.config.id != e.characterId) continue;
+                if (!counted)
+                {
+                    string key = c.config.id + ":" + b.id;
+                    _counts.TryGetValue(key, out var n);
+                    _counts[key] = n + 1;
+                    counted = true;
+                    Changed?.Invoke();
+                }
+                if (!IsUnlocked(e.id) && CountOf(e.characterId, e.param) >= Mathf.Max(1, e.value)) Unlock(e.id);
+            }
         }
 
         void OnStageUp(CharacterController2D c, int from, int to)

@@ -17,6 +17,8 @@ namespace SandFriends
         public float cellSize = 0.5f;
         public int cols = 13;
         public int rows = 10;
+        [Tooltip("벽 장식 아랫변 높이: 바닥 그리드 윗변(벽과 바닥 경계)에서 위로")]
+        public float wallHeight = 1.35f;
 
         /// <summary>가구 배치·이동·제거로 막힌 칸이 바뀌었다.</summary>
         public event Action Changed;
@@ -24,6 +26,9 @@ namespace SandFriends
         Furniture[] _occ;
 
         public Rect WorldRect => new Rect(origin, new Vector2(cols * cellSize, rows * cellSize));
+
+        /// <summary>벽 장식의 피벗(아랫변) 높이.</summary>
+        public float WallY => origin.y + rows * cellSize + wallHeight;
 
         void Awake()
         {
@@ -57,6 +62,7 @@ namespace SandFriends
         /// <summary>가구를 pos(아래 가운데)에 놓았을 때 차지하는 칸.</summary>
         public RectInt FootprintAt(FurnitureData d, Vector2 pos)
         {
+            if (d.onWall) return new RectInt(WorldToCell(pos), Vector2Int.zero);   // 벽 장식은 바닥 칸이 없다
             var size = FootprintSize(d);
             var bl = WorldToCell(pos + new Vector2(-size.x * cellSize * 0.5f + cellSize * 0.5f, cellSize * 0.5f));
             return new RectInt(bl, size);
@@ -68,6 +74,12 @@ namespace SandFriends
         /// <summary>원하는 위치에 가장 가까운, 칸에 맞춘 가구 위치.</summary>
         public Vector2 Snap(FurnitureData d, Vector2 desired)
         {
+            if (d.onWall)   // 벽 한 줄: 좌우로만, 칸 반쪽 단위
+            {
+                float half = WallHalfWidth(d), step = cellSize * 0.5f, r = WorldRect.xMax - half, l = WorldRect.xMin + half;
+                float x = Mathf.Round(desired.x / step) * step;
+                return new Vector2(l <= r ? Mathf.Clamp(x, l, r) : WorldRect.center.x, WallY);
+            }
             var size = FootprintSize(d);
             int ox = Mathf.RoundToInt((desired.x - size.x * cellSize * 0.5f - origin.x) / cellSize);
             int oy = Mathf.RoundToInt((desired.y - origin.y) / cellSize);
@@ -84,6 +96,7 @@ namespace SandFriends
         /// </summary>
         public bool CanPlace(FurnitureData d, Vector2 pos, Furniture self, out string reason)
         {
+            if (d.onWall) return CanPlaceWall(d, pos, self, out reason);
             var fp = FootprintAt(d, pos);
             for (int y = fp.yMin; y < fp.yMax; y++)
                 for (int x = fp.xMin; x < fp.xMax; x++)
@@ -117,8 +130,41 @@ namespace SandFriends
             return true;
         }
 
+        static float WallHalfWidth(FurnitureData d) => d.sprite ? d.sprite.bounds.extents.x : 0.4f;
+
+        /// <summary>벽 장식이 pos에 걸렸을 때 그림이 차지하는 사각형.</summary>
+        public static Rect WallRect(FurnitureData d, Vector2 pos)
+        {
+            if (!d.sprite) return new Rect(pos.x - 0.4f, pos.y, 0.8f, 0.8f);
+            var b = d.sprite.bounds;
+            return new Rect(pos.x - b.extents.x, pos.y + b.min.y, b.size.x, b.size.y);
+        }
+
+        /// <summary>벽 장식: 방 폭 안, 창문과 다른 벽 장식에 겹치지 않게.</summary>
+        public bool CanPlaceWall(FurnitureData d, Vector2 pos, Furniture self, out string reason)
+        {
+            var r = WallRect(d, pos);
+            var room = WorldRect;
+            if (r.xMin < room.xMin - 0.01f || r.xMax > room.xMax + 0.01f) { reason = "방 밖이에요"; return false; }
+            var day = DayCycle.I;
+            if (day && day.frameRenderer && day.frameRenderer.enabled)
+            {
+                var wb = day.frameRenderer.bounds;
+                if (r.Overlaps(new Rect(wb.min.x - 0.02f, wb.min.y - 0.02f, wb.size.x + 0.04f, wb.size.y + 0.04f))) { reason = "창문과 겹쳐요"; return false; }
+            }
+            if (FurnitureManager.I)
+                foreach (var other in FurnitureManager.I.Placed)
+                {
+                    if (!other || other == self || !other.data || !other.data.onWall || !other.gameObject.activeInHierarchy || !other.Interactable) continue;
+                    if (r.Overlaps(WallRect(other.data, other.transform.position))) { reason = "다른 벽 장식과 겹쳐요"; return false; }
+                }
+            reason = null;
+            return true;
+        }
+
         public void Occupy(Furniture f)
         {
+            if (f.data && f.data.onWall) return;   // 바닥 칸을 막지 않는다
             var fp = FootprintAt(f.data, f.transform.position);
             for (int y = fp.yMin; y < fp.yMax; y++)
                 for (int x = fp.xMin; x < fp.xMax; x++)

@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: O01_On_Dam
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: O01_On_Dam
+  displayName: "\uC2A4\uD0E0\uB4DC \uCF1C\uAE30 (\uB2F4)"
+  initiatorId: Dam
+  partnerId: 
+  thirdId: 
+  kind: 0
+  trigger: 4
+  windowMinutes: 30
+  furnitureMood: 0
+  dustAtLeast: 5
+  furnitureIds: []
+  initiatorBehaviors: []
+  partnerKeepsActivity: 0
+  allowSleeping: 0
+  autoChance: 0
+  scheduleWeight: 0
+  partnerBehaviors: []
+  requirePartnerEmotion: 0
+  requiredEmotion: 0
+  phases: 
+  minStage: 1
+  initiatorNeed: 2
+  needBelow: 0
+  gather: 2
+  holdPose: 
+  approach: 0
+  distance: 1.25
+  variants:
+  - minStage: 1
+    beats:
+    - who: 0
+      pose: switch
+      motion: 1
+      line: "\uC5B4\uB450\uC6CC\uC84C\uB124~ \uBD88 \uCF1C \uC904\uAC8C~"
+      seconds: 0
+  refuseEmotions: 
+  acceptChance: 1
+  acceptPerStage: 0
+  refuseBeats: []
+  initiatorRestoreNeed: 2
+  initiatorRestore: 0
+  partnerRestoreNeed: 3
+  partnerRestore: 0
+  socialRestore: 0
+  initiatorEmotion: 0
+  partnerEmotion: 0
+  emotionMinutes: 3
+  clearsPartnerEmotion: 0
+  bondGain: 0
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 600

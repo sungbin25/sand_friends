@@ -152,7 +152,7 @@ namespace SandFriends.UI
 
             var photo = new VisualElement { pickingMode = PickingMode.Ignore };
             photo.AddToClassList("album-photo");
-            if (e.image) photo.style.backgroundImage = new StyleBackground(e.image);
+            if (open && e.image) photo.style.backgroundImage = new StyleBackground(e.image);   // 잠긴 추억은 그림을 전혀 보이지 않는다
             KeepSquare(photo);
             if (!open)
             {

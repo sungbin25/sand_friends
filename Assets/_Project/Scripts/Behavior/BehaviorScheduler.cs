@@ -31,6 +31,21 @@ namespace SandFriends
         readonly Dictionary<CharacterController2D, Forced> _forced = new Dictionary<CharacterController2D, Forced>();
         readonly Dictionary<CharacterController2D, string> _lastDecision = new Dictionary<CharacterController2D, string>();
         readonly List<Candidate> _cands = new List<Candidate>();
+        readonly Dictionary<CharacterController2D, (BehaviorCategory cat, float mult, double until)> _boost =
+            new Dictionary<CharacterController2D, (BehaviorCategory, float, double)>();
+
+        /// <summary>한동안 이 행동 종류를 더 잘 고른다 (잘 자 인사 뒤 휴식, 다 같이 청소 뒤 청소). 게임 분.</summary>
+        public void Boost(CharacterController2D c, BehaviorCategory cat, float multiplier, float minutes)
+        {
+            if (!c || multiplier == 1f || minutes <= 0f) return;
+            _boost[c] = (cat, multiplier, Now + minutes * 60.0);
+        }
+
+        /// <summary>새 가구를 써 보기로 한 친구가 아직 고르지 않았는지 (구매 직후 보장). 새 가구 구경은 그 뒤에.</summary>
+        public bool TrialPending => _forced.Count > 0;
+
+        public float BoostFor(CharacterController2D c, BehaviorCategory cat) =>
+            c && _boost.TryGetValue(c, out var b) && b.cat == cat && Now < b.until ? b.mult : 1f;
 
         double Now => GameClock.I ? GameClock.I.GameSeconds : Time.timeAsDouble;
 
@@ -86,6 +101,16 @@ namespace SandFriends
                     }
                 }
 
+            // 친구에게 걸어가 하는 장면 (조건·빈도 상한·같은 쌍 연속·상대를 끊어도 되는지는 FriendInteractions가 판정)
+            var fi = FriendInteractions.I;
+            if (fi && fi.interactions != null)
+                foreach (var d in fi.interactions)
+                {
+                    if (!d || d.scheduleWeight <= 0f || d.initiatorId != c.config.id) continue;
+                    if (!fi.CanSchedule(d, c, out var partner, out _)) continue;
+                    _cands.Add(new Candidate { plan = new ActionPlan { kind = PlanKind.Scene, scene = d }, score = SceneScore(c, d, partner) });
+                }
+
             _cands.Add(new Candidate { plan = new ActionPlan { kind = PlanKind.Walk }, score = balance.walkScore });
             _cands.Add(new Candidate { plan = new ActionPlan { kind = PlanKind.Idle }, score = balance.idleScore });
 
@@ -127,7 +152,7 @@ namespace SandFriends
             float w = c.config.GetWeight(b.category);
             float needTerm = 1f + (100f - st.GetNeed(b.need)) / 100f;
             float score = w * needTerm * TimeMultiplier(c, b.category) * EmotionMultiplier(st.emotion, b.category)
-                          * st.RepeatPenalty(b.id, balance) * distMul;
+                          * st.RepeatPenalty(b.id, balance) * distMul * BoostFor(c, b.category);
             if (furniture)
             {
                 if (c.config.LikesFurniture(furniture.data)) score *= balance.favoriteFurnitureScoreMultiplier;   // 좋아하는 가구
@@ -137,6 +162,20 @@ namespace SandFriends
             if (b.category == BehaviorCategory.Clean && DustManager.I && DustManager.I.WantsCleaning(c)) score *= balance.cleanerScoreMultiplier;
             if (usesFurniture && !st.discovered.Contains(b.id)) score += balance.undiscoveredBonus;
             return score;
+        }
+
+        /// <summary>
+        /// 장면 점수 = W성격(Social) × (1 + (100 − 사교 욕구)/100) × M시간대 × M감정 × 친밀도 보정 × 장면 가중치.
+        /// </summary>
+        public float SceneScore(CharacterController2D c, InteractionData d, CharacterController2D partner)
+        {
+            var st = c.State;
+            float w = c.config.GetWeight(BehaviorCategory.Social);
+            float needTerm = 1f + (100f - st.GetNeed(NeedType.Social)) / 100f;
+            var fi = FriendInteractions.I;
+            int stage = FriendInteractions.StageBetween(c, partner);
+            float bond = 1f + (fi ? fi.stageScoreBonus : 0.15f) * (stage - 1);
+            return w * needTerm * TimeMultiplier(c, BehaviorCategory.Social) * EmotionMultiplier(st.emotion, BehaviorCategory.Social) * bond * d.scheduleWeight;
         }
 
         float TimeMultiplier(CharacterController2D c, BehaviorCategory cat)

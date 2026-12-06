@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: F08_Evening
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: F08_Evening
+  displayName: "\uCC3D\uBC16 \uAD6C\uACBD (\uC800\uB141)"
+  initiatorId: Mongzi
+  partnerId: Dam
+  thirdId: 
+  kind: 0
+  trigger: 1
+  windowMinutes: 30
+  furnitureMood: 0
+  dustAtLeast: 5
+  furnitureIds: []
+  initiatorBehaviors: []
+  partnerKeepsActivity: 0
+  allowSleeping: 0
+  autoChance: 0
+  scheduleWeight: 0
+  partnerBehaviors: []
+  requirePartnerEmotion: 0
+  requiredEmotion: 0
+  phases: 03000000i
+  minStage: 1
+  initiatorNeed: 2
+  needBelow: 0
+  gather: 2
+  holdPose: look_out
+  approach: 0
+  distance: 1.3
+  variants:
+  - minStage: 1
+    beats:
+    - who: 0
+      pose: look_out
+      motion: 4
+      line: "\uC640, \uD558\uB298\uC774 \uC8FC\uD669\uC0C9!"
+      seconds: 0
+    - who: 1
+      pose: look_out
+      motion: 3
+      line: "\uB178\uC744\uC774\uC57C~ \uB0B4\uC77C\uB3C4 \uB9D1\uACA0\uB2E4~"
+      seconds: 0
+  refuseEmotions: 
+  acceptChance: 1
+  acceptPerStage: 0
+  refuseBeats: []
+  initiatorRestoreNeed: 2
+  initiatorRestore: 0
+  partnerRestoreNeed: 3
+  partnerRestore: 0
+  socialRestore: 10
+  initiatorEmotion: 0
+  partnerEmotion: 0
+  emotionMinutes: 3
+  clearsPartnerEmotion: 0
+  bondGain: 2
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 3600

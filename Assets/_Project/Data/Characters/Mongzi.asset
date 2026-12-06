@@ -111,6 +111,18 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 7db884cd33119fb49aee791e4c2cddc4, type: 3}
   - key: held
     sprite: {fileID: 21300000, guid: 4ddacd4b219308745aefe5a59047c04f, type: 3}
+  - key: talk
+    sprite: {fileID: 21300000, guid: 860c5cdf3428fd24a8020d2d0e757520, type: 3}
+  - key: dance
+    sprite: {fileID: 21300000, guid: c849acae4f250494b9d65599240c7e15, type: 3}
+  - key: lean_sleep
+    sprite: {fileID: 21300000, guid: 5aaa5202332172c42b7344a7c940fd67, type: 3}
+  - key: look_out
+    sprite: {fileID: 21300000, guid: 1fdb9c917afaa31409ba0cf09e2175bc, type: 3}
+  - key: yawn
+    sprite: {fileID: 21300000, guid: a02c7bfbddfc8e949b62aff4cb1f3d08, type: 3}
+  - key: switch
+    sprite: {fileID: 21300000, guid: 141a4ff677fea804298a65f1b550afcf, type: 3}
   freeBehaviors:
   - {fileID: 11400000, guid: 4e3cb0ee42a7f77409e09a63b4e6ba9d, type: 2}
   greetings:

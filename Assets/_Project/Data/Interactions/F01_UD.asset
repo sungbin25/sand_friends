@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: F01_UD
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: F01_UD
+  displayName: "\uCC3B\uC0C1 \uC218\uB2E4 (\uB2F4\xB7\uC6B0\uBABD)"
+  initiatorId: Dam
+  partnerId: Umong
+  thirdId: 
+  kind: 1
+  trigger: 0
+  windowMinutes: 30
+  furnitureMood: 0
+  dustAtLeast: 5
+  furnitureIds:
+  - tea_table
+  - cottage_table
+  - tea_low_table
+  - tea_service
+  - dining_table
+  - jam_table
+  initiatorBehaviors:
+  - D008
+  partnerKeepsActivity: 0
+  allowSleeping: 0
+  autoChance: 0.6
+  scheduleWeight: 0
+  partnerBehaviors:
+  - U007
+  requirePartnerEmotion: 0
+  requiredEmotion: 0
+  phases: 
+  minStage: 1
+  initiatorNeed: 2
+  needBelow: 0
+  gather: 0
+  holdPose: 
+  approach: 0
+  distance: 1.25
+  variants:
+  - minStage: 1
+    beats:
+    - who: 0
+      pose: 
+      motion: 0
+      line: "\uCC28 \uB9DB \uC5B4\uB54C~?"
+      seconds: 0
+    - who: 1
+      pose: 
+      motion: 0
+      line: "\u2026\uB530\uB73B\uD574."
+      seconds: 0
+    - who: 0
+      pose: happy
+      motion: 4
+      line: "\uB2E4\uD589\uC774\uB2E4~"
+      seconds: 0
+  - minStage: 2
+    beats:
+    - who: 0
+      pose: 
+      motion: 0
+      line: "\uC694\uC998 \uC77D\uB294 \uCC45\uC740 \uBB50\uC57C~?"
+      seconds: 0
+    - who: 1
+      pose: 
+      motion: 0
+      line: "\u2026\uBCC4 \uC774\uC57C\uAE30. \uB2F4\uD55C\uD14C\uB3C4 \uBE4C\uB824\uC904\uAC8C."
+      seconds: 0
+    - who: 0
+      pose: excited
+      motion: 4
+      line: "\uC640~ \uACE0\uB9C8\uC6CC~"
+      seconds: 0
+  - minStage: 3
+    beats:
+    - who: 1
+      pose: 
+      motion: 0
+      line: "\u2026\uB2F4\uC774\uB791 \uCC28 \uB9C8\uC2DC\uB294 \uC2DC\uAC04\uC774 \uC81C\uC77C \uC88B\uC544."
+      seconds: 0
+    - who: 0
+      pose: excited
+      motion: 4
+      line: "\uB098\uB3C4\uC57C~ \uC6B0\uB9AC \uB9E4\uC77C \uD558\uC790~"
+      seconds: 0
+    - who: 1
+      pose: happy
+      motion: 4
+      line: "(\uB044\uB355)"
+      seconds: 0
+  refuseEmotions: 
+  acceptChance: 1
+  acceptPerStage: 0
+  refuseBeats: []
+  initiatorRestoreNeed: 2
+  initiatorRestore: 0
+  partnerRestoreNeed: 3
+  partnerRestore: 0
+  socialRestore: 25
+  initiatorEmotion: 0
+  partnerEmotion: 0
+  emotionMinutes: 3
+  clearsPartnerEmotion: 0
+  bondGain: 4
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 1800

@@ -57,7 +57,7 @@ namespace SandFriends.UI
         float _roomRefresh;
         (int added, float away)? _deferredDustToast;
 
-        public enum DecoTab { Furniture, Wall, Floor }
+        public enum DecoTab { Furniture, Wall, Floor, Window }
         public DecoTab CurrentDecoTab { get; private set; }
 
         static readonly string[] PeriodNames = { "아침", "낮", "저녁", "밤" };
@@ -90,6 +90,8 @@ namespace SandFriends.UI
             if (CharacterTouch.I) CharacterTouch.I.IsPointerOverUI = IsPointerOverUI;
             AffectionSystem.StageUp -= OnAffectionStageUp;
             AffectionSystem.StageUp += OnAffectionStageUp;
+            FriendBonds.StageUp -= OnBondStageUp;
+            FriendBonds.StageUp += OnBondStageUp;
             DustManager.Accumulated -= OnDustAccumulated;
             DustManager.Accumulated += OnDustAccumulated;
             DustManager.AllCleared -= OnDustAllClearedToast;
@@ -111,6 +113,7 @@ namespace SandFriends.UI
         void Unhook()
         {
             AffectionSystem.StageUp -= OnAffectionStageUp;
+            FriendBonds.StageUp -= OnBondStageUp;
             DustManager.Accumulated -= OnDustAccumulated;
             DustManager.AllCleared -= OnDustAllClearedToast;
             RoomScore.GradeChanged -= OnRoomGradeChanged;
@@ -158,6 +161,8 @@ namespace SandFriends.UI
             root.Q<Button>("tab-furniture").clicked += () => SetDecoTab(DecoTab.Furniture);
             root.Q<Button>("tab-wall").clicked += () => SetDecoTab(DecoTab.Wall);
             root.Q<Button>("tab-floor").clicked += () => SetDecoTab(DecoTab.Floor);
+            root.Q<Button>("tab-window").clicked += () => SetDecoTab(DecoTab.Window);
+            BindTime(root);
             root.Q<Button>("sel-flip").clicked += FlipSelected;
             _shop = root.Q("shop");
             _shopSheet = root.Q("shop-sheet");
@@ -254,6 +259,7 @@ namespace SandFriends.UI
             UpdateAlbum();
             UpdateDaily();
             UpdateBack();
+            UpdateTime();
             if (_toast != null && _toastUntil > 0f && Time.unscaledTime > _toastUntil)
             {
                 _toastUntil = 0f;
@@ -330,7 +336,9 @@ namespace SandFriends.UI
         public void ChooseTheme(DecoTab tab, int index)
         {
             if (!RoomTheme.I) return;
-            if (tab == DecoTab.Wall) RoomTheme.I.SetWall(index); else RoomTheme.I.SetFloor(index);
+            if (tab == DecoTab.Wall) RoomTheme.I.SetWall(index);
+            else if (tab == DecoTab.Window) RoomTheme.I.SetWindow(index);
+            else RoomTheme.I.SetFloor(index);
             UISound?.Invoke("place");
             RefreshDecorate();
         }
@@ -341,23 +349,38 @@ namespace SandFriends.UI
             _themeScroll.Clear();
             var theme = RoomTheme.I;
             if (!theme) return;
-            bool wall = CurrentDecoTab == DecoTab.Wall;
-            var options = wall ? theme.walls : theme.floors;
-            int current = wall ? theme.WallIndex : theme.FloorIndex;
+            bool wall = CurrentDecoTab == DecoTab.Wall, window = CurrentDecoTab == DecoTab.Window;
+            RoomTheme.Option[] options = window ? theme.windows : wall ? theme.walls : theme.floors;
+            int current = window ? theme.WindowIndex : wall ? theme.WallIndex : theme.FloorIndex;
+            string kind = window ? "window" : wall ? "wall" : "floor";
             if (options == null) return;
             for (int i = 0; i < options.Length; i++)
             {
                 int index = i;
                 var o = options[i];
                 var tab = CurrentDecoTab;
-                var card = new Button(() => ChooseTheme(tab, index)) { name = $"theme-{(wall ? "wall" : "floor")}-{i}" };
+                var card = new Button(() => ChooseTheme(tab, index)) { name = $"theme-{kind}-{i}" };
                 card.AddToClassList("inv-item");
                 card.AddToClassList("theme-item");
                 card.EnableInClassList("theme-item--on", i == current);
                 var sw = new VisualElement { pickingMode = PickingMode.Ignore };
                 sw.AddToClassList("theme-swatch");
-                var pic = o.preview ? o.preview : o.tile;
-                if (pic) sw.style.backgroundImage = new StyleBackground(pic);
+                if (o is RoomTheme.WindowOption wo)
+                {
+                    // 창문: 지금 시간대의 바깥 풍경 위에 창틀
+                    sw.AddToClassList("theme-swatch--window");
+                    var glass = DayCycle.GlassFor(wo, DayCycle.I ? DayCycle.I.Phase : DayPhase.Midday);
+                    if (glass) sw.style.backgroundImage = new StyleBackground(glass);
+                    var fr = new VisualElement { pickingMode = PickingMode.Ignore };
+                    fr.AddToClassList("theme-window-frame");
+                    if (wo.tile) fr.style.backgroundImage = new StyleBackground(wo.tile);
+                    sw.Add(fr);
+                }
+                else
+                {
+                    var pic = o.preview ? o.preview : o.tile;
+                    if (pic) sw.style.backgroundImage = new StyleBackground(pic);
+                }
                 var name = new Label(TwoLines(o.displayName)) { pickingMode = PickingMode.Ignore };
                 name.AddToClassList("inv-name");
                 card.Add(sw); card.Add(name);
@@ -392,8 +415,8 @@ namespace SandFriends.UI
             _hudDaily?.EnableInClassList("hidden", on);
             if (!on) return;
 
-            int placed = dm.PlacedCount, max = FurnitureManager.I.maxPlaced;
-            _decoCount.text = $"가구 {placed}/{max}";
+            int placed = dm.PlacedCount, max = FurnitureManager.I.maxPlaced, wall = dm.WallCount;
+            _decoCount.text = wall > 0 ? $"가구 {placed}/{max} · 벽 {wall}/{FurnitureManager.I.maxWall}" : $"가구 {placed}/{max}";
             _decoCount.EnableInClassList("deco-count--full", placed >= max);
             RefreshRoomScore();
 
@@ -410,6 +433,7 @@ namespace SandFriends.UI
             Root.Q("tab-furniture").EnableInClassList("deco-tab--on", CurrentDecoTab == DecoTab.Furniture);
             Root.Q("tab-wall").EnableInClassList("deco-tab--on", CurrentDecoTab == DecoTab.Wall);
             Root.Q("tab-floor").EnableInClassList("deco-tab--on", CurrentDecoTab == DecoTab.Floor);
+            Root.Q("tab-window").EnableInClassList("deco-tab--on", CurrentDecoTab == DecoTab.Window);
             bool furnitureTab = CurrentDecoTab == DecoTab.Furniture;
             _themeScroll.EnableInClassList("hidden", furnitureTab);
             if (!furnitureTab)
@@ -806,7 +830,138 @@ namespace SandFriends.UI
         void RefreshFriends()
         {
             _friendList.Clear();
+            var map = BuildBondMap();
+            if (map != null) _friendList.Add(map);
             foreach (var c in CharacterController2D.All) _friendList.Add(BuildFriendCard(c));
+        }
+
+        // ---------- 친구 사이 (친구끼리 친밀도) ----------
+
+        static bool HasBatchim(string w)
+        {
+            if (string.IsNullOrEmpty(w)) return false;
+            char ch = w[w.Length - 1];
+            return ch >= 0xAC00 && ch <= 0xD7A3 && (ch - 0xAC00) % 28 != 0;
+        }
+
+        /// <summary>받침에 맞는 조사: Josa("우몽", "과", "와") → "우몽과".</summary>
+        public static string Josa(string w, string withBatchim, string without) => w + (HasBatchim(w) ? withBatchim : without);
+
+        // 관계도 꼭짓점 (지도 크기 대비): 위 왼쪽, 위 오른쪽, 아래 가운데
+        static readonly Vector2[] MapSpots = { new Vector2(0.2f, 0.2f), new Vector2(0.8f, 0.2f), new Vector2(0.5f, 0.78f) };
+        static readonly Color[] BondLine = { new Color(0.72f, 0.66f, 0.58f), new Color(0.89f, 0.54f, 0.65f), new Color(0.85f, 0.35f, 0.48f) };
+        static readonly float[] BondWidth = { 7f, 10f, 16f };
+
+        /// <summary>
+        /// 우리 사이 카드: 세 친구 초상화를 삼각형으로 놓고, 쌍마다 선(단계에 따라 점선·실선·굵은 선)과
+        /// 가운데 칩(하트 5개 = 친밀도, 단계 이름)을 그린다.
+        /// </summary>
+        VisualElement BuildBondMap()
+        {
+            var bonds = FriendBonds.I;
+            var all = CharacterController2D.All;
+            if (!bonds || all.Count < 2) return null;
+            int n = Mathf.Min(all.Count, MapSpots.Length);
+
+            var card = new VisualElement { name = "bond-map" };
+            card.AddToClassList("bond-map-card");
+            var head = new VisualElement(); head.AddToClassList("bond-map-head");
+            var title = new Label("우리 사이"); title.AddToClassList("bond-map-title"); title.AddToClassList("bold");
+            var hint = new Label("같이 놀면 하트가 차올라요"); hint.AddToClassList("bond-map-hint");
+            head.Add(title); head.Add(hint);
+            card.Add(head);
+
+            var map = new VisualElement(); map.AddToClassList("bond-map");
+            card.Add(map);
+
+            var pairs = new List<(int i, int j, int stage)>();
+            for (int i = 0; i < n; i++)
+                for (int j = i + 1; j < n; j++)
+                    pairs.Add((i, j, bonds.Stage(all[i].config.id, all[j].config.id)));
+
+            map.generateVisualContent += ctx =>
+            {
+                var r = map.contentRect;
+                var p = ctx.painter2D;
+                p.lineCap = LineCap.Round;
+                foreach (var (i, j, stage) in pairs)
+                {
+                    Vector2 a = Vector2.Scale(MapSpots[i], r.size), b = Vector2.Scale(MapSpots[j], r.size);
+                    int s = Mathf.Clamp(stage - 1, 0, 2);
+                    p.strokeColor = BondLine[s];
+                    p.lineWidth = BondWidth[s];
+                    if (s == 0)   // 어색한 사이: 점선
+                    {
+                        float len = Vector2.Distance(a, b), dash = 18f, gap = 18f;
+                        Vector2 dir = (b - a) / Mathf.Max(1f, len);
+                        for (float t = 0f; t < len; t += dash + gap)
+                        {
+                            p.BeginPath(); p.MoveTo(a + dir * t); p.LineTo(a + dir * Mathf.Min(len, t + dash)); p.Stroke();
+                        }
+                    }
+                    else { p.BeginPath(); p.MoveTo(a); p.LineTo(b); p.Stroke(); }
+                }
+            };
+
+            foreach (var (i, j, stage) in pairs)
+            {
+                string a = all[i].config.id, b = all[j].config.id;
+                var chip = new VisualElement { name = $"bond-{a}-{b}".ToLowerInvariant() };
+                chip.AddToClassList("bond-chip");
+                chip.AddToClassList("bond-chip--s" + stage);
+                var mid = (MapSpots[i] + MapSpots[j]) * 0.5f;
+                chip.style.left = Length.Percent(mid.x * 100f);
+                chip.style.top = Length.Percent(mid.y * 100f);
+                chip.Add(Hearts(bonds.Get(a, b) / (float)FriendBonds.Max, "bond-hearts"));
+                var sn = new Label(bonds.StageName(stage)); sn.AddToClassList("bond-chip-name"); sn.AddToClassList("bold");
+                chip.Add(sn);
+                map.Add(chip);
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                var cfg = all[i].config;
+                string key = cfg.id.ToLowerInvariant();
+                var node = new VisualElement { pickingMode = PickingMode.Ignore };
+                node.AddToClassList("bond-node");
+                node.style.left = Length.Percent(MapSpots[i].x * 100f);
+                node.style.top = Length.Percent(MapSpots[i].y * 100f);
+                var portrait = new VisualElement(); portrait.AddToClassList("bond-portrait"); portrait.AddToClassList("bond-portrait--" + key);
+                var nm = new Label(cfg.displayName); nm.AddToClassList("bond-node-name"); nm.AddToClassList("bold"); nm.AddToClassList($"friend-name--{key}");
+                node.Add(portrait); node.Add(nm);
+                map.Add(node);
+            }
+            return card;
+        }
+
+        /// <summary>친구 카드 안: 다른 친구마다 "○○와  ♥♥♥♡♡  친한 사이".</summary>
+        void AddBondRows(VisualElement body, CharacterController2D c)
+        {
+            var bonds = FriendBonds.I;
+            if (!bonds) return;
+            foreach (var o in CharacterController2D.All)
+            {
+                if (!o || o == c) continue;
+                int v = bonds.Get(c.config.id, o.config.id);
+                int stage = bonds.StageOf(v);
+                var row = new VisualElement(); row.AddToClassList("friend-row"); row.AddToClassList("bond-row");
+                var kl = new Label(Josa(o.config.displayName, "과", "와")); kl.AddToClassList("friend-key");
+                var st = new Label(bonds.StageName(stage)); st.AddToClassList("bond-stage"); st.AddToClassList("bond-stage--" + stage);
+                row.Add(kl); row.Add(Hearts(v / (float)FriendBonds.Max, "bond-hearts")); row.Add(st);
+                body.Add(row);
+            }
+        }
+
+        void OnBondStageUp(string a, string b, int stage)
+        {
+            string na = NameOf(a), nb = NameOf(b), sn = FriendBonds.I ? FriendBonds.I.StageName(stage) : "";
+            ShowToast($"{Josa(na, "과", "와")} {Josa(nb, "이", "가")} {Josa(sn, "이", "가")} 되었어요!", 3f);
+        }
+
+        static string NameOf(string id)
+        {
+            foreach (var c in CharacterController2D.All) if (c && c.config.id == id) return c.config.displayName;
+            return id;
         }
 
         VisualElement BuildFriendCard(CharacterController2D c)
@@ -853,6 +1008,7 @@ namespace SandFriends.UI
             var aff = AffectionRow(c);
             if (aff != null) body.Add(aff);
             body.Add(HeartsRow("행복도", c.Happiness / 100f));
+            AddBondRows(body, c);
             body.Add(Row("방 만족도", SatisfactionText(c), false));
 
             var fav = FavoriteFurniture(cfg);
@@ -924,7 +1080,15 @@ namespace SandFriends.UI
             var row = new VisualElement();
             row.AddToClassList("friend-row");
             var kl = new Label(k); kl.AddToClassList("friend-key");
+            row.Add(kl); row.Add(Hearts(t, null));
+            return row;
+        }
+
+        /// <summary>하트 5개 (반 칸 단위). extraClass로 크기를 바꾼다.</summary>
+        static VisualElement Hearts(float t, string extraClass)
+        {
             var hearts = new VisualElement(); hearts.AddToClassList("hearts");
+            if (!string.IsNullOrEmpty(extraClass)) hearts.AddToClassList(extraClass);
             int halves = Mathf.RoundToInt(Mathf.Clamp01(t) * 10f);
             for (int i = 0; i < 5; i++)
             {
@@ -933,8 +1097,7 @@ namespace SandFriends.UI
                 h.AddToClassList(left >= 2 ? "heart--full" : left == 1 ? "heart--half" : "heart--empty");
                 hearts.Add(h);
             }
-            row.Add(kl); row.Add(hearts);
-            return row;
+            return hearts;
         }
 
         /// <summary>이 친구가 가장 좋아하는 가구: 광고하는 행동의 성격 가중치가 가장 높은 가구.</summary>

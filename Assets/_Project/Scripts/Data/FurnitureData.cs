@@ -37,7 +37,13 @@ namespace SandFriends
         [Tooltip("바닥에 까는 가구(방석·러그): 항상 친구들보다 아래에 그린다")]
         public bool flatOnFloor;
 
-        [Tooltip("앉거나 눕는 가구(의자·소파·침대): 친구가 앞에 있든 위에 앉았든 친구 아래에 그린다. 다른 가구와는 앞뒤를 맞춘다")]
+        [Tooltip("앉거나 눕는 가구(의자·소파·침대) 표시. 앞뒤는 다른 가구처럼 아랫변 기준이고, 앉은 친구는 userInFront에 따라 가구 바로 앞에 그린다")]
         public bool belowCharacters;
+
+        [Tooltip("조명 가구: 저녁·밤에 따뜻한 불빛을 낸다 (DayCycle)")]
+        public bool nightLight;
+
+        [Tooltip("벽에 거는 가구(벽등·액자): 바닥 칸을 차지하지 않고 뒷벽 한 줄에 좌우로만 놓인다")]
+        public bool onWall;
     }
 }

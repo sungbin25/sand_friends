@@ -47,6 +47,8 @@ namespace SandFriends
         }
 
         /// <summary>-1 왼쪽, 1 오른쪽. 원본 스프라이트는 정면이라 좌우 반전만 한다.</summary>
+        public int Facing => _facing;
+
         public void SetFacing(int dir)
         {
             if (dir != 0) _facing = dir > 0 ? 1 : -1;

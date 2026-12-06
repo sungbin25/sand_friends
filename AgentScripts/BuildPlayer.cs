@@ -1,6 +1,7 @@
 // 플레이 빌드. 아이콘·앱 id·장면 목록을 맞춘 뒤 빌드한다.
 // Run: unity command script run --file AgentScripts/BuildPlayer.cs --entry BuildPlayer.Android --timeout 3600
 //      (설정만: --entry BuildPlayer.Configure)
+//      웹: --entry BuildPlayer.Web  → Builds/Web/ (index.html, 정적 호스팅에 그대로 올리면 된다)
 // 결과: Builds/Android/SandFriends.apk (Builds/는 .gitignore에 있음)
 using System.IO;
 using System.Linq;
@@ -84,6 +85,39 @@ public static class BuildPlayer
             ti.SaveAndReimport();
         }
         return (AssetDatabase.LoadAssetAtPath<Texture2D>(IconBg), AssetDatabase.LoadAssetAtPath<Texture2D>(IconFg));
+    }
+
+    /// <summary>
+    /// 웹 빌드: 세로 화면(540x960 캔버스), Gzip + 압축 풀기 대비(서버에 Content-Encoding 설정이 없어도 열림).
+    /// 텍스처는 기본(DXT) 하나: 데스크톱·모바일 브라우저 모두에서 열린다.
+    /// </summary>
+    public static string Web()
+    {
+        string cfg = Configure();
+        PlayerSettings.defaultWebScreenWidth = 540;
+        PlayerSettings.defaultWebScreenHeight = 960;
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+        PlayerSettings.WebGL.decompressionFallback = true;
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.WebGL, ScriptingImplementation.IL2CPP);
+        AssetDatabase.SaveAssets();
+        Directory.CreateDirectory("Builds/Web");
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = Scenes,
+            locationPathName = "Builds/Web",
+            target = BuildTarget.WebGL,
+            targetGroup = BuildTargetGroup.WebGL,
+            options = BuildOptions.None,
+        });
+        return cfg + "\n" + Summary(report);
+    }
+
+    static string Summary(BuildReport report)
+    {
+        var s = report.summary;
+        var errors = report.steps.SelectMany(st => st.messages).Where(m => m.type == LogType.Error || m.type == LogType.Exception)
+            .Select(m => m.content).Take(10);
+        return $"result={s.result} size={s.totalSize / (1024f * 1024f):0.0}MB time={s.totalTime} errors={s.totalErrors} warnings={s.totalWarnings}\n{string.Join("\n", errors)}";
     }
 
     public static string Android()

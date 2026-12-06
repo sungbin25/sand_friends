@@ -6,6 +6,7 @@ namespace SandFriends
     /// <summary>
     /// 벽지·바닥 바꾸기. 방 배경 그림(크림 벽 + 밝은 나무 바닥) 위에 벽과 바닥 구역을 타일로 덮는다.
     /// 0번 선택지는 배경 그림 그대로 (타일 없음). 걸레받이 띠는 배경 그림의 것을 그대로 보여 준다.
+    /// 창문도 여기서 고른다 (그리기와 시간대별 바깥 풍경은 DayCycle).
     /// </summary>
     public class RoomTheme : MonoBehaviour
     {
@@ -22,8 +23,17 @@ namespace SandFriends
             public Sprite preview;
         }
 
+        /// <summary>창문: tile = 창틀, glass = 시간대(DayPhase 순서)별 유리 너머 풍경.</summary>
+        [Serializable]
+        public class WindowOption : Option
+        {
+            [Tooltip("새벽·아침·한낮·저녁·밤 순서")]
+            public Sprite[] glass;
+        }
+
         public Option[] walls;
         public Option[] floors;
+        public WindowOption[] windows;
         public SpriteRenderer wallRenderer;
         public SpriteRenderer floorRenderer;
         [Tooltip("벽 구역 (월드): 걸레받이 위부터 방 위끝까지")]
@@ -33,6 +43,8 @@ namespace SandFriends
 
         public int WallIndex { get; private set; }
         public int FloorIndex { get; private set; }
+        public int WindowIndex { get; private set; }
+        public WindowOption CurrentWindow => windows != null && WindowIndex >= 0 && WindowIndex < windows.Length ? windows[WindowIndex] : null;
         public event Action Changed;
 
         void Awake()
@@ -62,12 +74,21 @@ namespace SandFriends
             Changed?.Invoke();
         }
 
-        public Vector2Int Snapshot() => new Vector2Int(WallIndex, FloorIndex);
+        public void SetWindow(int index)
+        {
+            if (windows == null || windows.Length == 0) return;
+            WindowIndex = Mathf.Clamp(index, 0, windows.Length - 1);
+            Changed?.Invoke();
+        }
 
-        public void Restore(Vector2Int s)
+        /// <summary>(벽지, 바닥, 창문).</summary>
+        public Vector3Int Snapshot() => new Vector3Int(WallIndex, FloorIndex, WindowIndex);
+
+        public void Restore(Vector3Int s)
         {
             if (s == Snapshot()) return;
             WallIndex = s.x; FloorIndex = s.y;
+            WindowIndex = windows != null && windows.Length > 0 ? Mathf.Clamp(s.z, 0, windows.Length - 1) : 0;
             Apply();
             Changed?.Invoke();
         }

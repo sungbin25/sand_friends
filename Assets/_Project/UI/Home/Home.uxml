@@ -23,6 +23,10 @@
                 <ui:Label name="hud-room-grade" text="1" class="hud-room-grade bold" picking-mode="Ignore" />
                 <ui:Label name="hud-room-value" text="텅 빈 방" class="hud-small-value bold" picking-mode="Ignore" />
             </ui:VisualElement>
+            <ui:VisualElement name="hud-time" class="hud-pill hud-small hud-time" picking-mode="Ignore">
+                <ui:VisualElement name="hud-time-icon" class="hud-time-icon" picking-mode="Ignore" />
+                <ui:Label name="hud-time-value" text="한낮 12:00" class="hud-small-value bold" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:VisualElement name="hud-sparkle" class="hud-pill hud-small hud-sparkle hidden" picking-mode="Ignore">
                 <ui:VisualElement name="hud-sparkle-icon" class="hud-icon hud-small-icon" picking-mode="Ignore" />
                 <ui:Label name="hud-sparkle-value" text="반짝반짝 30분" class="hud-small-value bold" picking-mode="Ignore" />
@@ -107,6 +111,7 @@
                     <ui:Button name="tab-furniture" text="가구" class="deco-tab deco-tab--on bold" />
                     <ui:Button name="tab-wall" text="벽지" class="deco-tab bold" />
                     <ui:Button name="tab-floor" text="바닥" class="deco-tab bold" />
+                    <ui:Button name="tab-window" text="창문" class="deco-tab bold" />
                 </ui:VisualElement>
                 <ui:ScrollView name="theme-scroll" mode="Horizontal" class="inv-scroll hidden" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
                 <ui:ScrollView name="inv-scroll" mode="Horizontal" class="inv-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />

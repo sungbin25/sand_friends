@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: S01
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: S01
+  displayName: "\uAE5C\uC9DD \uB180\uB798\uAE30"
+  initiatorId: Mongzi
+  partnerId: Umong
+  thirdId: 
+  kind: 0
+  trigger: 0
+  windowMinutes: 30
+  furnitureMood: 0
+  dustAtLeast: 5
+  furnitureIds: []
+  initiatorBehaviors: []
+  partnerKeepsActivity: 0
+  allowSleeping: 0
+  autoChance: 0
+  scheduleWeight: 1
+  partnerBehaviors:
+  - U003
+  - U016
+  requirePartnerEmotion: 0
+  requiredEmotion: 0
+  phases: 
+  minStage: 1
+  initiatorNeed: 2
+  needBelow: 60
+  gather: 0
+  holdPose: 
+  approach: 1
+  distance: 1
+  variants:
+  - minStage: 1
+    beats:
+    - who: 0
+      pose: jump
+      motion: 5
+      line: "\uC641!!"
+      seconds: 0
+    - who: 1
+      pose: surprise
+      motion: 6
+      line: "\u2026!! \uAE5C, \uAE5C\uC9DD\uC774\uC57C\u2026"
+      seconds: 0
+    - who: 0
+      pose: big_laugh
+      motion: 4
+      line: "\uD5E4\uD5E4, \uB180\uB790\uC9C0? \uB180\uB790\uC9C0?"
+      seconds: 0
+    - who: 1
+      pose: sulk
+      motion: 2
+      line: "\u2026\uB2E4\uC74C\uC5D4 \uC548 \uB180\uB784 \uAC70\uC57C."
+      seconds: 0
+  - minStage: 3
+    beats:
+    - who: 0
+      pose: jump
+      motion: 5
+      line: "\uC641!!"
+      seconds: 0
+    - who: 1
+      pose: talk
+      motion: 1
+      line: "\u2026\uBC1C\uC18C\uB9AC \uB2E4 \uB4E4\uB838\uC5B4."
+      seconds: 0
+    - who: 0
+      pose: shy
+      motion: 6
+      line: "\uC5D0\uC5D1? \uC5B4\uB5BB\uAC8C \uC54C\uC558\uC5B4!"
+      seconds: 0
+    - who: 1
+      pose: happy
+      motion: 4
+      line: "\u2026\uBABD\uC9C0\uB294 \uB298 \uC2E0\uB098\uC11C \uB6F0\uC5B4\uC624\uB2C8\uAE4C."
+      seconds: 0
+  refuseEmotions: 060000000500000008000000i
+  acceptChance: 0.7
+  acceptPerStage: 0.1
+  refuseBeats:
+  - who: 1
+    pose: worry
+    motion: 1
+    line: "\u2026\uC9C0\uAE08\uC740 \uCC45 \uC77D\uC744\uB798."
+    seconds: 0
+  - who: 0
+    pose: sulk
+    motion: 2
+    line: "\uCE6B, \uC7AC\uBBF8\uC5C6\uC5B4."
+    seconds: 0
+  initiatorRestoreNeed: 2
+  initiatorRestore: 20
+  partnerRestoreNeed: 3
+  partnerRestore: 0
+  socialRestore: 10
+  initiatorEmotion: 1
+  partnerEmotion: 3
+  emotionMinutes: 2
+  clearsPartnerEmotion: 0
+  bondGain: 3
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 2400

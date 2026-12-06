@@ -24,6 +24,7 @@ namespace SandFriends
         public List<PlacedFurniture> furniture = new List<PlacedFurniture>();
         public string wall;
         public string floor;
+        public string window;
 
         public int dust;
         public double sparkleUntil;     // 반짝반짝 버프 끝 (게임 초)
@@ -32,6 +33,16 @@ namespace SandFriends
         public AlbumSave album = new AlbumSave();
         public bool prologueDone;       // 첫날 프롤로그를 끝까지 보거나 건너뜀
         public DailySave daily = new DailySave();
+        public List<BondSave> bonds = new List<BondSave>();   // 친구 사이 친밀도
+    }
+
+    [Serializable]
+    public class BondSave
+    {
+        public string pair;             // FriendBonds.Key ("Dam|Mongzi")
+        public int value;
+        public string day;              // 하루 상한을 센 날짜
+        public int today;
     }
 
     [Serializable]
@@ -62,6 +73,14 @@ namespace SandFriends
     {
         public List<AlbumRecordSave> unlocked = new List<AlbumRecordSave>();
         public List<string> bought = new List<string>();   // 상점에서 산 적 있는 가구 id
+        public List<AlbumCountSave> counts = new List<AlbumCountSave>();   // 횟수 조건: "친구:행동" → 마친 횟수
+    }
+
+    [Serializable]
+    public class AlbumCountSave
+    {
+        public string key;
+        public int n;
     }
 
     [Serializable]

@@ -15,6 +15,10 @@ namespace SandFriends
         SpamReaction,        // characterId를 연속으로 눌러 삐침·숨기 반응이 처음 나옴
         SharedFurniture,     // 가구 param의 자리 value개를 친구들이 동시에 사용
         BoughtAndPlaced,     // 상점에서 산 가구를 방에 놓음
+        NightBehavior,       // characterId가 행동 param을 저녁·밤에 하는 중 (value 1이면 스탠드 불빛도 켜져 있어야)
+        BehaviorCount,       // characterId가 행동 param을 value번 마침
+        TogetherBehaviors,   // param의 행동들(쉼표로 구분)을 친구들이 동시에 하는 중
+        FullRoom,            // 가구 value개 이상 놓인 방에서 친구 모두가 무언가를 하는 중
     }
 
     [Serializable]

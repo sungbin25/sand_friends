@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: F03
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: F03
+  displayName: "\uB178\uB798\uC640 \uCDA4"
+  initiatorId: Dam
+  partnerId: Mongzi
+  thirdId: 
+  kind: 1
+  trigger: 0
+  windowMinutes: 30
+  furnitureMood: 0
+  dustAtLeast: 5
+  furnitureIds:
+  - record_player
+  - star_record_player
+  - star_tambourine
+  initiatorBehaviors:
+  - D005
+  - D006
+  partnerKeepsActivity: 0
+  allowSleeping: 0
+  autoChance: 0.6
+  scheduleWeight: 0
+  partnerBehaviors:
+  - M005
+  requirePartnerEmotion: 0
+  requiredEmotion: 0
+  phases: 
+  minStage: 1
+  initiatorNeed: 2
+  needBelow: 0
+  gather: 0
+  holdPose: 
+  approach: 0
+  distance: 1.25
+  variants:
+  - minStage: 1
+    beats:
+    - who: 0
+      pose: sing
+      motion: 8
+      line: "\uB784\uB77C~ \uBABD\uC9C0\uB3C4 \uAC19\uC774 \uD560\uB798~?"
+      seconds: 0
+    - who: 1
+      pose: jump
+      motion: 5
+      line: "\uC88B\uC544! \uB098 \uCDA4 \uCD9C\uAC8C!"
+      seconds: 0
+    - who: 1
+      pose: dance
+      motion: 8
+      line: "\uBE59\uAE00\uBE59\uAE00~ \uBD24\uC5B4? \uBD24\uC5B4?"
+      seconds: 0
+    - who: 0
+      pose: excited
+      motion: 4
+      line: "\uBABD\uC9C0 \uCDA4 \uCD5C\uACE0\uC57C~"
+      seconds: 0
+  refuseEmotions: 
+  acceptChance: 1
+  acceptPerStage: 0
+  refuseBeats: []
+  initiatorRestoreNeed: 2
+  initiatorRestore: 20
+  partnerRestoreNeed: 2
+  partnerRestore: 20
+  socialRestore: 10
+  initiatorEmotion: 1
+  partnerEmotion: 1
+  emotionMinutes: 2
+  clearsPartnerEmotion: 0
+  bondGain: 3
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 1800

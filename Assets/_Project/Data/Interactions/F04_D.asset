@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: F04_D
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: F04_D
+  displayName: "\uAC04\uC2DD \uB098\uB220 \uBA39\uAE30 (\uBABD\uC9C0\xB7\uB2F4)"
+  initiatorId: Mongzi
+  partnerId: Dam
+  thirdId: 
+  kind: 1
+  trigger: 0
+  windowMinutes: 30
+  furnitureMood: 0
+  dustAtLeast: 5
+  furnitureIds:
+  - snack_plate
+  - low_table
+  - dining_table
+  - jam_table
+  - nook_side_table
+  - sea_shell_table
+  initiatorBehaviors:
+  - M007
+  partnerKeepsActivity: 0
+  allowSleeping: 0
+  autoChance: 0.6
+  scheduleWeight: 0
+  partnerBehaviors:
+  - D007
+  requirePartnerEmotion: 0
+  requiredEmotion: 0
+  phases: 
+  minStage: 1
+  initiatorNeed: 2
+  needBelow: 0
+  gather: 0
+  holdPose: 
+  approach: 0
+  distance: 1.25
+  variants:
+  - minStage: 1
+    beats:
+    - who: 0
+      pose: snack
+      motion: 5
+      line: "\uADF8\uAC70 \uD558\uB098\uB9CC!"
+      seconds: 0
+    - who: 1
+      pose: happy
+      motion: 4
+      line: "\uAD1C\uCC2E\uC544~ \uBA39\uC5B4~"
+      seconds: 0
+  - minStage: 2
+    beats:
+    - who: 0
+      pose: happy
+      motion: 4
+      line: "\uBC18\uC529 \uB098\uB220 \uBA39\uC790!"
+      seconds: 0
+    - who: 1
+      pose: excited
+      motion: 4
+      line: "\uBABD\uC9C0 \uCC29\uD558\uB2E4~"
+      seconds: 0
+  - minStage: 3
+    beats:
+    - who: 0
+      pose: excited
+      motion: 4
+      line: "\uC81C\uC77C \uD070 \uAC70 \uB108 \uC904\uAC8C!"
+      seconds: 0
+    - who: 1
+      pose: happy
+      motion: 4
+      line: "\uC5D0\uD5E4\uD5E4~ \uACE0\uB9C8\uC6CC~"
+      seconds: 0
+  refuseEmotions: 
+  acceptChance: 1
+  acceptPerStage: 0
+  refuseBeats: []
+  initiatorRestoreNeed: 0
+  initiatorRestore: 10
+  partnerRestoreNeed: 0
+  partnerRestore: 5
+  socialRestore: 10
+  initiatorEmotion: 0
+  partnerEmotion: 0
+  emotionMinutes: 3
+  clearsPartnerEmotion: 0
+  bondGain: 3
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 1800

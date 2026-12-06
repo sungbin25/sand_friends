@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: F05_D
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: F05_D
+  displayName: "\uD754\uB4E4\uC758\uC790 \uC591\uBCF4 (\uC6B0\uBABD \u2192 \uB2F4)"
+  initiatorId: Umong
+  partnerId: Dam
+  thirdId: 
+  kind: 0
+  trigger: 0
+  windowMinutes: 30
+  furnitureMood: 0
+  dustAtLeast: 5
+  furnitureIds:
+  - rocking_chair
+  - cottage_rocking_chair
+  initiatorBehaviors: []
+  partnerKeepsActivity: 1
+  allowSleeping: 0
+  autoChance: 0.5
+  scheduleWeight: 0
+  partnerBehaviors:
+  - D003
+  requirePartnerEmotion: 0
+  requiredEmotion: 0
+  phases: 
+  minStage: 1
+  initiatorNeed: 2
+  needBelow: 0
+  gather: 0
+  holdPose: 
+  approach: 0
+  distance: 1.1
+  variants:
+  - minStage: 1
+    beats:
+    - who: 0
+      pose: stand
+      motion: 1
+      line: "\u2026"
+      seconds: 0
+    - who: 1
+      pose: 
+      motion: 0
+      line: "\uC6B0\uBABD\uB3C4 \uC549\uACE0 \uC2F6\uC5B4~?"
+      seconds: 0
+    - who: 0
+      pose: shy
+      motion: 3
+      line: "\u2026\uC544, \uC544\uB2C8\uC57C."
+      seconds: 0
+  - minStage: 3
+    beats:
+    - who: 0
+      pose: stand
+      motion: 1
+      line: "\u2026"
+      seconds: 0
+    - who: 1
+      pose: happy
+      motion: 4
+      line: "\uC6B0\uBABD~ \uB0B4\uAC00 \uD754\uB4E4\uC5B4 \uC904\uAC8C~ \uC774\uB9AC \uC640~"
+      seconds: 0
+    - who: 0
+      pose: shy
+      motion: 3
+      line: "\u2026\uCC9C\uCC9C\uD788 \uD574."
+      seconds: 0
+  refuseEmotions: 
+  acceptChance: 1
+  acceptPerStage: 0
+  refuseBeats: []
+  initiatorRestoreNeed: 2
+  initiatorRestore: 0
+  partnerRestoreNeed: 3
+  partnerRestore: 0
+  socialRestore: 8
+  initiatorEmotion: 0
+  partnerEmotion: 0
+  emotionMinutes: 3
+  clearsPartnerEmotion: 0
+  bondGain: 2
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 2400

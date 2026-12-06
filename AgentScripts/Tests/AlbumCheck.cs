@@ -25,12 +25,13 @@ int albumSand = 0; Action<int, string> onW = (d, r) => { if (r == "album") album
 try
 {
     // ---------- 1. 데이터 ----------
-    Check("10 entries", data.entries.Length == 10, $"{data.entries.Length}");
+    Check("15 entries", data.entries.Length == 15, $"{data.entries.Length}");
+    Check("new entries U3 M3 D3 T3 R3", new[] { "U3", "M3", "D3", "T3", "R3" }.All(id => data.Find(id)?.image != null));
     Check("all images", data.entries.All(e => e.image != null), string.Join(",", data.entries.Where(e => !e.image).Select(e => e.id)));
     Check("image 1024", data.entries.All(e => e.image && e.image.texture.width == 1024), data.entries[0].image ? $"{data.entries[0].image.texture.width}" : "");
     Check("grains inside", data.entries.All(e => e.grain.x > 0 && e.grain.x < 1 && e.grain.y > 0 && e.grain.y < 1));
     Check("notes and titles", data.entries.All(e => e.title.Length > 0 && e.note.Length > 0));
-    Check("2 per chapter", Enum.GetValues(typeof(AlbumChapter)).Cast<AlbumChapter>().All(c => al.TotalIn(c) == 2));
+    Check("3 per chapter", Enum.GetValues(typeof(AlbumChapter)).Cast<AlbumChapter>().All(c => al.TotalIn(c) == 3));
     Check("nav album enabled", ui.Root.Q<Button>("nav-album").enabledSelf && ui.Root.Q("nav-album").Q(className: "nav-lock") == null);
 
     // ---------- 2. 첫 실행 → R1 찰칵 ----------
@@ -121,6 +122,83 @@ try
         Check("R2 after placing bought ball", al.IsUnlocked("R2"));
     }
 
+    // ---------- 7b. 밤 행동 · 횟수 · 함께 · 꽉 찬 방 ----------
+    bool PollLocked(string id) { al.Poll(); return !al.IsUnlocked(id); }
+    var keep3 = CharacterController2D.All.Select(c => (c, c.CurrentPhase, c.CurrentPlan)).ToList();
+    void Do(CharacterController2D c, string bid)
+    {
+        planProp.SetValue(c, new ActionPlan { kind = PlanKind.Behavior, behavior = B(bid) });
+        phaseProp.SetValue(c, CharacterController2D.Phase.Interacting);
+    }
+    void Idle(CharacterController2D c) { planProp.SetValue(c, new ActionPlan()); phaseProp.SetValue(c, CharacterController2D.Phase.Waiting); }
+    var clock = GameClock.I; float off0 = clock.hourOffset;
+    void SetHour(float h) { var n = clock.Now; clock.hourOffset += h - (n.Hour + n.Minute / 60f + n.Second / 3600f); DayCycle.I.Tick(); }
+    var spawned = new List<Furniture>();
+    foreach (var f in FurnitureManager.I.Placed.Where(f => f.data.nightLight).ToList()) { FurnitureManager.I.Unregister(f); UnityEngine.Object.Destroy(f.gameObject); }
+    await Frames(2);
+
+    // D3: 담이 음악 감상(레코드)을 저녁·밤에
+    SetHour(13f); Do(dam, "D006"); al.Poll();
+    Check("D3 not at midday", !al.IsUnlocked("D3"));
+    SetHour(21f); Idle(dam); Do(mongzi, "D006"); al.Poll();
+    Check("D3 not by other friend", !al.IsUnlocked("D3"));
+    Do(dam, "D006"); al.Poll();
+    Check("D3 at night", al.IsUnlocked("D3"));
+
+    // U3: 우몽이 밤에 낮잠, 스탠드가 켜져 있어야
+    SetHour(22f); Do(umong, "U004"); al.Poll();
+    Check("U3 needs a lamp", !al.IsUnlocked("U3") && !AlbumSystem.NightNow(true) && AlbumSystem.NightNow(false));
+    spawned.Add(FurnitureManager.I.Spawn(F("floor_lamp"), RoomGrid.I.NearestFreePoint(new Vector2(-2f, -1f))));
+    await Frames(2);
+    SetHour(22f); Do(umong, "U004"); al.Poll();
+    Check("U3 with lamp at night", al.IsUnlocked("U3") && AlbumSystem.NightNow(true));
+    SetHour(9f);
+    Check("lamp night check false in morning", !AlbumSystem.NightNow(true) && !AlbumSystem.NightNow(false));
+
+    // M3: 몽지가 점프를 열 번 마침
+    int jumps0 = al.CountOf("Mongzi", "M013");
+    for (int k = jumps0; k < 9; k++) FireStatic(typeof(CharacterController2D), "BehaviorCompleted", mongzi, B("M013"));
+    FireStatic(typeof(CharacterController2D), "BehaviorCompleted", mongzi, B("M004"));
+    FireStatic(typeof(CharacterController2D), "BehaviorCompleted", umong, B("U003"));
+    Check("M3 locked at 9 jumps", al.CountOf("Mongzi", "M013") == Math.Max(9, jumps0) && !al.IsUnlocked("M3"), $"{al.CountOf("Mongzi", "M013")}");
+    Check("only listed behaviors counted", al.Capture().counts.All(c => c.key == "Mongzi:M013"), string.Join(",", al.Capture().counts.Select(c => c.key)));
+    FireStatic(typeof(CharacterController2D), "BehaviorCompleted", mongzi, B("M013"));
+    Check("M3 at 10 jumps", al.IsUnlocked("M3"), $"{al.CountOf("Mongzi", "M013")}");
+    var cntJson = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(new SaveData { album = al.Capture() })).album;
+    Check("jump count saved", cntJson.counts.Any(c => c.key == "Mongzi:M013" && c.n >= 10));
+
+    // T3: 담 노래 + 몽지 춤을 동시에
+    Idle(umong); Idle(mongzi); Do(dam, "D005"); al.Poll();
+    Check("T3 not with singing alone", !al.IsUnlocked("T3"));
+    Do(mongzi, "M005"); al.Poll();
+    Check("T3 when sing + dance together", al.IsUnlocked("T3") && AlbumSystem.TogetherNow("D005, M005"));
+    Check("together needs every listed behavior", !AlbumSystem.TogetherNow("D005,M005,U003"));
+
+    // R3: 가구 8개 + 세 친구 모두 무언가를 하는 중
+    Do(umong, "U003"); Do(mongzi, "M005"); Do(dam, "D005");
+    int placedN = FurnitureManager.I.Placed.Count(f => f.gameObject.activeInHierarchy);
+    Check("R3 not under 8 furniture", placedN >= 8 || (!AlbumSystem.FullRoomNow(8) && PollLocked("R3")), $"{placedN}");
+    foreach (var id in new[] { "plant", "cushion", "bookshelf", "rug_oval", "chest", "plant_stand", "piano", "record_player", "desk" })
+    {
+        if (FurnitureManager.I.Placed.Count(f => f.gameObject.activeInHierarchy) >= 8) break;
+        spawned.Add(FurnitureManager.I.Spawn(F(id), RoomGrid.I.NearestFreePoint(new Vector2(UnityEngine.Random.Range(-2.5f, 2.5f), UnityEngine.Random.Range(-4f, 0f)))));
+    }
+    await Frames(2);
+    placedN = FurnitureManager.I.Placed.Count(f => f.gameObject.activeInHierarchy);
+    Do(umong, "U003"); Do(mongzi, "M005"); Idle(dam);
+    Check("R3 needs every friend busy", placedN >= 8 && !AlbumSystem.FullRoomNow(8), $"{placedN}");
+    DecorateMode.I.Enter(); Do(dam, "D005");
+    Check("R3 not while decorating", !AlbumSystem.FullRoomNow(8));
+    DecorateMode.I.Cancel(); await Frames(2);
+    Do(umong, "U003"); Do(mongzi, "M005"); Do(dam, "D005"); al.Poll();
+    Check("R3 full room", al.IsUnlocked("R3"), $"{FurnitureManager.I.Placed.Count(f => f.gameObject.activeInHierarchy)}");
+    Check("precious reward", data.Reward(data.Find("R3").grade) == data.rewardPrecious && data.Find("T3").grade == AlbumGrade.Precious);
+
+    foreach (var (kc, kph, kpl) in keep3) { phaseProp.SetValue(kc, kph); planProp.SetValue(kc, kpl); }
+    foreach (var f in spawned) if (f) { FurnitureManager.I.Unregister(f); UnityEngine.Object.Destroy(f.gameObject); }
+    clock.hourOffset = off0; DayCycle.I.Tick();
+    await Frames(2);
+
     // ---------- 8. 찰칵 대기열: 한 번에 하나, 바쁘면 미룸 ----------
     captured.Clear();
     al.ResetAll();
@@ -144,14 +222,17 @@ try
     ui.CloseAlbum(); await Secs(0.3f); ui.OpenAlbum(); await Secs(0.4f);
     var root = ui.Root;
     Check("album open", ui.AlbumOpen && !root.Q("album").ClassListContains("hidden"));
-    Check("count label", root.Q<Label>("album-count").text == $"{al.UnlockedCount}/10", root.Q<Label>("album-count").text);
+    Check("count label", root.Q<Label>("album-count").text == $"{al.UnlockedCount}/15", root.Q<Label>("album-count").text);
     var chapters = root.Query<Label>(className: "album-chapter-name").ToList().Select(l => l.text).ToList();
     Check("5 chapters", chapters.Count == 5 && chapters[0] == "우몽" && chapters[4] == "방과 시간", string.Join(",", chapters));
     var cards = root.Query<Button>(className: "album-card").ToList();
-    Check("10 cards", cards.Count == 10);
+    Check("15 cards", cards.Count == 15);
     var locked = cards.Where(c => c.ClassListContains("album-card--locked")).ToList();
-    Check("locked count", locked.Count == 10 - al.UnlockedCount, $"{locked.Count}");
+    Check("locked count", locked.Count == 15 - al.UnlockedCount, $"{locked.Count}");
     Check("locked shows lock+hint", locked.All(c => c.Q(className: "album-lock") != null && c.Q<Label>(className: "album-card-title").text.Contains("???")));
+    Check("locked shows no picture at all", locked.All(c => c.Q(className: "album-photo").resolvedStyle.backgroundImage.sprite == null
+        && c.Q(className: "album-photo").resolvedStyle.backgroundImage.texture == null), string.Join(",", locked.Where(c => c.Q(className: "album-photo").resolvedStyle.backgroundImage.sprite != null).Select(c => c.name)));
+    Check("unlocked shows picture", cards.Where(c => !c.ClassListContains("album-card--locked")).All(c => c.Q(className: "album-photo").resolvedStyle.backgroundImage.sprite != null));
     var lockedE = data.entries.First(e => !al.IsUnlocked(e.id));
     var u2 = root.Q<Button>("album-card-" + lockedE.id);
     Check("locked hint", u2.Q<Label>(className: "album-card-hint")?.text == lockedE.hint, lockedE.id);

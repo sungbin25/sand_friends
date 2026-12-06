@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: G04_Music
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: G04_Music
+  displayName: "\uC0C8 \uAC00\uAD6C \uAD6C\uACBD (\uC74C\uC545)"
+  initiatorId: Umong
+  partnerId: Mongzi
+  thirdId: Dam
+  kind: 0
+  trigger: 2
+  windowMinutes: 30
+  furnitureMood: 3
+  dustAtLeast: 5
+  furnitureIds: []
+  initiatorBehaviors: []
+  partnerKeepsActivity: 0
+  allowSleeping: 0
+  autoChance: 0
+  scheduleWeight: 0
+  partnerBehaviors: []
+  requirePartnerEmotion: 0
+  requiredEmotion: 0
+  phases: 
+  minStage: 1
+  initiatorNeed: 2
+  needBelow: 0
+  gather: 2
+  holdPose: 
+  approach: 0
+  distance: 0.8
+  variants:
+  - minStage: 1
+    beats:
+    - who: 0
+      pose: talk
+      motion: 1
+      line: "\u2026\uBB34\uC2A8 \uC18C\uB9AC\uAC00 \uB0A0\uAE4C."
+      seconds: 0
+    - who: 1
+      pose: excited
+      motion: 4
+      line: "\uC774\uAC78\uB85C \uCDA4\uCD9C \uC218 \uC788\uC5B4?"
+      seconds: 0
+    - who: 2
+      pose: talk
+      motion: 4
+      line: "\uC624~ \uB178\uB798\uD558\uACE0 \uC2F6\uC5B4\uC9C4\uB2E4~"
+      seconds: 0
+  refuseEmotions: 
+  acceptChance: 1
+  acceptPerStage: 0
+  refuseBeats: []
+  initiatorRestoreNeed: 2
+  initiatorRestore: 0
+  partnerRestoreNeed: 3
+  partnerRestore: 0
+  socialRestore: 5
+  initiatorEmotion: 0
+  partnerEmotion: 0
+  emotionMinutes: 3
+  clearsPartnerEmotion: 0
+  bondGain: 1
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 60

@@ -14,6 +14,8 @@ Inventory.I.Add(buy, 2);
 // 꾸미기: 보관함에서 하나 꺼내 놓고, 기존 가구 하나 뒤집기
 var dm = DecorateMode.I;
 dm.Enter();
+// 새 게임은 빈방: 뒤집어 볼 가구를 하나 먼저 놓는다
+if (!FurnitureManager.I.Placed.Any()) { var b0 = cat.First(d => d != buy && d.starPrice == 0); Inventory.I.Add(b0, 1); dm.PlaceFromInventory(b0); dm.Select(null); }
 bool placed = dm.PlaceFromInventory(buy);
 dm.Select(null);
 var f0 = FurnitureManager.I.Placed.First(f => f.data != buy);

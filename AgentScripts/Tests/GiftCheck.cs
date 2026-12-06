@@ -1,4 +1,5 @@
 // 선물: 상점 구매 → 가방 → 친구 화면에서 건네기 → 받는 포즈·반응·대사·하트·호감도, 하루 한도, 자는 친구
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -37,7 +38,13 @@ foreach (var c in CharacterController2D.All)
 Check("tastes", Ch("Umong").config.GetGiftLevel(G("storybook")) == GiftLevel.Loved && Ch("Mongzi").config.GetGiftLevel(G("storybook")) == GiftLevel.Normal && Ch("Dam").config.GetGiftLevel(G("herb_tea")) == GiftLevel.Liked);
 
 // ---------- 상점 선물 탭 ----------
-Wallet.I.SetSand(1000);
+// 친구가 저절로 버는 모래·호감(발견·생산·앨범)은 빼고 센다: 테스트 도중 언제 튀어나올지 모른다
+int bgSand = 0, bgAff = 0;
+bool Bg(string r) => r == "discover" || r == "produce" || r.StartsWith("album");
+Action<int, string> onBgSand = (v, r) => { if (Bg(r)) bgSand += v; };
+Action<CharacterController2D, int, string> onBgAff = (c, a, r) => { if (Bg(r) && c.config.id == "Umong") bgAff += a; };
+Wallet.I.Changed += onBgSand; AffectionSystem.Gained += onBgAff;
+Wallet.I.SetSand(1000); bgSand = 0;
 ui.OpenShop(HomeUIController.ShopTab.Gift);
 await Secs(0.6f);
 Check("gift tab lists gifts", ui.Root.Query<Button>(className: "shop-buy").ToList().Count(b => b.name.StartsWith("buy-gift-")) == 7);
@@ -47,7 +54,7 @@ await Shot("shop_gift");
 bool b1 = ui.BuyGift(G("storybook"));
 bool b2 = ui.BuyGift(G("cookie"));
 bool b3 = ui.BuyGift(G("cookie"));
-Check("buy gifts", b1 && b2 && b3 && bag.Count(G("storybook")) == 1 && bag.Count(G("cookie")) == 2 && Wallet.I.Sand == 1000 - 80 - 40 - 40, $"sand={Wallet.I.Sand}");
+Check("buy gifts", b1 && b2 && b3 && bag.Count(G("storybook")) == 1 && bag.Count(G("cookie")) == 2 && Wallet.I.Sand - bgSand == 1000 - 80 - 40 - 40, $"sand={Wallet.I.Sand} (저절로 {bgSand})");
 Wallet.I.SetSand(10);
 Check("can't afford gift", !ui.BuyGift(G("star_candy")) && bag.Count(G("star_candy")) == 0);
 ui.SetShopTab(HomeUIController.ShopTab.Furniture); await Frames(2);
@@ -125,10 +132,10 @@ Check("taste revealed", umong.State.knownGiftTastes.Contains("storybook") && r1.
 await Secs(2f);
 
 // ---------- 하루 한도 ----------
-int aff1 = umong.State.affection;
+int aff1 = umong.State.affection; bgAff = 0;
 var r2 = gs.Give(umong, G("cookie"));
 await Secs(gs.travelSeconds + 0.1f);
-Check("second gift today not counted", r2.ok && !r2.counted && umong.State.affection == aff1 && r2.line == umong.config.giftLimitLine && r2.hearts == 1, r2.line);
+Check("second gift today not counted", r2.ok && !r2.counted && umong.State.affection - bgAff == aff1 && r2.line == umong.config.giftLimitLine && r2.hearts == 1, r2.line);
 await Secs(2.5f);
 
 // ---------- 보통 선물 (담에게 그림책? 없음 → 쿠키는 좋아함) ----------
@@ -174,5 +181,6 @@ ui.OpenShop(HomeUIController.ShopTab.Gift); await Secs(0.5f);
 Check("shop shows likers", ui.Root.Q<Button>("buy-gift-storybook").parent.Q<Label>(className: "shop-likes")?.text.Contains("우몽") == true);
 ui.CloseShop(); await Secs(0.3f);
 
+Wallet.I.Changed -= onBgSand; AffectionSystem.Gained -= onBgAff;
 return $"pass={pass} fail={fail}\n" + string.Join("\n", log);
 async Task Shot(string n) { await Frames(1); }

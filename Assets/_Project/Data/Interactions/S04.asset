@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: S04
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: S04
+  displayName: "\uC220\uB798\uC7A1\uAE30"
+  initiatorId: Mongzi
+  partnerId: Dam
+  thirdId: 
+  kind: 0
+  trigger: 0
+  windowMinutes: 30
+  furnitureMood: 0
+  dustAtLeast: 5
+  furnitureIds: []
+  initiatorBehaviors: []
+  partnerKeepsActivity: 0
+  allowSleeping: 0
+  autoChance: 0
+  scheduleWeight: 1
+  partnerBehaviors: []
+  requirePartnerEmotion: 0
+  requiredEmotion: 0
+  phases: 0100000002000000i
+  minStage: 1
+  initiatorNeed: 2
+  needBelow: 70
+  gather: 0
+  holdPose: 
+  approach: 0
+  distance: 1.25
+  variants:
+  - minStage: 1
+    beats:
+    - who: 0
+      pose: talk
+      motion: 4
+      line: "\uB2F4! \uC220\uB798\uC7A1\uAE30 \uD558\uC790! \uB0B4\uAC00 \uC220\uB798!"
+      seconds: 0
+    - who: 1
+      pose: surprise
+      motion: 6
+      line: "\uC5B4\uC5B4~ \uBC8C\uC368 \uC2DC\uC791\uC774\uC57C~?"
+      seconds: 0
+    - who: 0
+      pose: jump
+      motion: 5
+      line: "\uC7A1\uC558\uB2E4! \uB2F4 \uB108\uBB34 \uB290\uB824!"
+      seconds: 0
+    - who: 1
+      pose: happy
+      motion: 4
+      line: "\uCC9C\uCC9C\uD788 \uAC00\uB3C4 \uB3C4\uCC29\uC740 \uD558\uC796\uC544~"
+      seconds: 0
+  refuseEmotions: 0800000004000000i
+  acceptChance: 0.7
+  acceptPerStage: 0.1
+  refuseBeats:
+  - who: 0
+    pose: greet
+    motion: 4
+    line: "\uB2F4! \uC220\uB798\uC7A1\uAE30 \uD558\uC790!"
+    seconds: 0
+  - who: 1
+    pose: sit
+    motion: 1
+    line: "\uC624\uB298\uC740 \uB2E4\uB9AC\uAC00 \uC26C\uACE0 \uC2F6\uB300~ \uB0B4\uC77C \uD558\uC790~"
+    seconds: 0
+  - who: 0
+    pose: sulk
+    motion: 2
+    line: "\uCE6B\u2026"
+    seconds: 0
+  initiatorRestoreNeed: 2
+  initiatorRestore: 15
+  partnerRestoreNeed: 2
+  partnerRestore: 15
+  socialRestore: 15
+  initiatorEmotion: 1
+  partnerEmotion: 0
+  emotionMinutes: 3
+  clearsPartnerEmotion: 0
+  bondGain: 3
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 2400

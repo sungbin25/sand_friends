@@ -72,7 +72,9 @@ var mouse = InputSystem.AddDevice<Mouse>("DustTestMouse");
 void Send(Vector2 p, bool down) { mouse.MakeCurrent(); InputSystem.QueueStateEvent(mouse, new MouseState { position = p }.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left, down)); }
 try
 {
-    int sand0 = Wallet.I.Sand;
+    int sand0 = Wallet.I.Sand, bgSand = 0;   // 친구가 저절로 버는 모래(발견·생산·앨범)는 빼고 센다
+    System.Action<int, string> onBg = (v, r) => { if (r == "discover" || r == "produce" || r.StartsWith("album")) bgSand += v; };
+    Wallet.I.Changed += onBg;
     var reactions = 0; System.Action<CharacterController2D, TouchReaction> onR = (c, t) => reactions++;
     CharacterTouch.Reacted += onR;
     // 친구와 겹치지 않는 먼지를 고른다
@@ -84,7 +86,8 @@ try
     CharacterTouch.Reacted -= onR;
     Check("tap clears dust", dm.Count == 3 && target.Clearing, $"count={dm.Count}");
     Check("tap on dust is not a friend tap", reactions == 0);
-    Check("clear reward", Wallet.I.Sand == sand0 + bal.dustClearReward, $"{sand0}->{Wallet.I.Sand}");
+    Wallet.I.Changed -= onBg;
+    Check("clear reward", Wallet.I.Sand - bgSand == sand0 + bal.dustClearReward, $"{sand0}->{Wallet.I.Sand} (저절로 {bgSand})");
     await Frames(4);
     Check("clear fx", fx.Root.Query(className: "sparkle-fx--small").ToList().Count > 0 && fx.ActiveFlies > 0);
     await Secs(0.5f);

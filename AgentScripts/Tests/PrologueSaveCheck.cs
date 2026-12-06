@@ -28,7 +28,7 @@ Check("new game: no furniture", FurnitureManager.I.Placed.Count == 0 && UnityEng
 Check("new game: no dust", DustManager.I.Count == 0 && UnityEngine.Object.FindObjectsByType<DustBunny>(FindObjectsInactive.Exclude).Length == 0);
 var wallDecor = GameObject.Find("Wall_Decor");
 var decorNames = wallDecor ? string.Join(",", Enumerable.Range(0, wallDecor.transform.childCount).Select(i => wallDecor.transform.GetChild(i).name)) : "";
-Check("new game: no wall decor (window only)", decorNames == "window_arch", decorNames);
+Check("new game: no wall decor (window only)", decorNames == "" && GameObject.Find("Room_Window") && RoomTheme.I.WindowIndex == 0, decorNames);
 Check("new game: no furniture owned", Inventory.I.Items.Sum(e => e.count) == 0, $"{Inventory.I.Items.Sum(e => e.count)}");
 Check("no file at start", !File.Exists(path));
 SaveSystem.I.MarkDirty(); bool saved = SaveSystem.I.Save();

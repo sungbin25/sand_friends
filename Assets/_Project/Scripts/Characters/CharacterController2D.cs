@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SandFriends
 {
-    public enum PlanKind { Idle, Walk, Behavior }
+    public enum PlanKind { Idle, Walk, Behavior, Scene }
 
     public class ActionPlan
     {
@@ -14,10 +14,12 @@ namespace SandFriends
         public int slot = -1;
         public Vector2 target;
         public bool forced;
+        public InteractionData scene;   // PlanKind.Scene: 친구에게 걸어가 할 장면
 
         public string Label => kind switch
         {
             PlanKind.Behavior => behavior ? $"{behavior.id} {behavior.displayName}" : "?",
+            PlanKind.Scene => scene ? $"{scene.id} {scene.displayName}" : "장면?",
             PlanKind.Walk => "산책",
             _ => "대기",
         };
@@ -141,6 +143,7 @@ namespace SandFriends
                 case Phase.Waiting:
                     if (reacting) break;
                     ShowIdle(b);
+                    if (IsScripted) break;
                     _timer -= dtGame;
                     if (_timer <= 0f) Decide();
                     break;
@@ -148,6 +151,7 @@ namespace SandFriends
                     if (!reacting) Move(b);
                     break;
                 case Phase.Interacting:
+                    if (InteractionPaused) break;   // 친구와 짝 장면 중: 하던 일은 잠깐 멈춤
                     _timer -= dtGame;
                     if (_timer <= 0f) Complete(b);
                     break;
@@ -156,11 +160,11 @@ namespace SandFriends
 
         void LateUpdate()
         {
-            int bias = 0;
-            if (CurrentPhase == Phase.Interacting && CurrentPlan.furniture)
-                bias = CurrentPlan.furniture.data.userInFront ? 2 : -2;
             if (IsHeld || _dropping) { motion.spriteRenderer.sortingOrder = 30000; return; }   // 들려 있으면 맨 앞
-            motion.spriteRenderer.sortingOrder = SortOrder.FromY(transform.position.y) + bias;
+            // 화면 아래(발이 낮을수록) 앞. 가구를 쓰는 중이면 그 가구 바로 앞(앉기) 또는 뒤(식탁 너머)
+            int own = SortOrder.FromY(transform.position.y);
+            motion.spriteRenderer.sortingOrder = CurrentPhase == Phase.Interacting && CurrentPlan.furniture
+                ? SortOrder.ForUser(own, CurrentPlan.furniture, CurrentPlan.slot) : own;
         }
 
         // ---------- 흐름 ----------
@@ -192,6 +196,12 @@ namespace SandFriends
                     else plan.target = TooCloseToOthers(transform.position) || StandingOnFurniture()
                         ? BehaviorScheduler.I.PickFreeSpot(this, 1.6f) : (Vector2)transform.position;
                     BeginMove();
+                    break;
+                case PlanKind.Scene:
+                    // 친구에게 장면을 건다: 실행기가 연출로 넘긴다. 못 시작하면(거절 대사 없음 등) 잠깐 쉬었다 다시 고른다
+                    var fi = FriendInteractions.I;
+                    if (fi && plan.scene && fi.TryStart(plan.scene, this, FriendInteractions.Character(plan.scene.partnerId))) break;
+                    Wait(1f);
                     break;
             }
         }
@@ -229,7 +239,7 @@ namespace SandFriends
         void Move(GameBalance b)
         {
             _moveTime += Time.deltaTime;
-            if (_moveTime > MaxMoveSeconds) { AbortPlan(); return; } // 끼임 방지
+            if (_moveTime > MaxMoveSeconds) { AbortPlan(); return; } // 끼임 방지 (연출 걷기면 그 자리에 멈춤)
             if (_path.Count == 0) { Arrive(b); return; }
 
             Vector2 pos = transform.position;
@@ -293,6 +303,7 @@ namespace SandFriends
         {
             var plan = CurrentPlan;
             transform.position = plan.target;
+            if (IsScripted) { StopScriptedWalk(); return; }
             if (plan.kind == PlanKind.Walk || plan.kind == PlanKind.Idle)
             {
                 Wait(UnityEngine.Random.Range(b.nextDecisionDelay.x, b.nextDecisionDelay.y));
@@ -301,6 +312,7 @@ namespace SandFriends
             if (plan.furniture && (!plan.furniture.IsUsedBy(this) || !plan.furniture.Interactable)) { AbortPlan(); return; }
 
             CurrentPhase = Phase.Interacting;
+            InteractionPaused = false;
             var bd = plan.behavior;
             _timer = UnityEngine.Random.Range(bd.durationRange.x, bd.durationRange.y);
             if (plan.furniture) motion.SetFacing(plan.furniture.GetFacing(plan.slot));
@@ -356,6 +368,7 @@ namespace SandFriends
 
         void Wait(float gameSeconds)
         {
+            InteractionPaused = false;
             CurrentPhase = Phase.Waiting;
             CurrentPlan = new ActionPlan { kind = PlanKind.Idle };
             _path.Clear();
@@ -365,6 +378,7 @@ namespace SandFriends
         void AbortPlan()
         {
             if (CurrentPlan.furniture) CurrentPlan.furniture.Release(this);
+            if (IsScripted) { StopScriptedWalk(); return; }
             Wait(0.5f);
         }
 
@@ -425,7 +439,7 @@ namespace SandFriends
         /// <summary>곧 다음 행동을 고르게 한다 (구매 직후 보장 규칙). 대기·산책 중이면 즉시.</summary>
         public void RequestDecisionWithin(float gameSeconds)
         {
-            if (CurrentPhase == Phase.Event || IsHeld || _dropping) return;
+            if (CurrentPhase == Phase.Event || IsHeld || _dropping || IsScripted) return;
             if (CurrentPhase == Phase.Waiting || CurrentPlan.kind == PlanKind.Walk)
             {
                 if (CurrentPlan.furniture) CurrentPlan.furniture.Release(this);
@@ -457,6 +471,12 @@ namespace SandFriends
         float _swing, _swingVel, _dropT, _dropDur;
         bool _dropping;
 
+        /// <summary>
+        /// 가구를 쓰던 중 친구와 짝 장면을 하는 동안 사용 시간이 흐르지 않는다 (FriendInteractions가 켜고 끈다).
+        /// 대기·연출·잡기로 바뀌면 저절로 꺼진다.
+        /// </summary>
+        public bool InteractionPaused { get; set; }
+
         /// <summary>연출(프롤로그 등)이 직접 움직이는 중: 스스로 행동을 고르지 않는다.</summary>
         public bool IsScripted { get; private set; }
 
@@ -468,6 +488,7 @@ namespace SandFriends
             _reactLeft = 0f;
             _dropping = false;
             _path.Clear();
+            InteractionPaused = false;
             CurrentPlan = new ActionPlan { kind = PlanKind.Idle };
             CurrentPhase = Phase.Event;
             IsScripted = true;
@@ -478,7 +499,32 @@ namespace SandFriends
         {
             if (!IsScripted) return;
             IsScripted = false;
+            if (IsHeld || _dropping) return;   // 들려 있으면 손을 놓을 때 알아서 돌아간다
             Wait(waitGameSeconds);
+        }
+
+        /// <summary>연출 중 길을 찾아 걸어가는 중.</summary>
+        public bool IsScriptedWalking => IsScripted && CurrentPhase == Phase.Moving;
+
+        /// <summary>연출 중 target까지 길을 찾아 걷는다 (평소 걷기와 같음). 도착하면 연출 상태로 멈춘다. 길이 없으면 false.</summary>
+        public bool ScriptedWalkTo(Vector2 target)
+        {
+            if (!IsScripted || IsHeld || _dropping) return false;
+            CurrentPlan = new ActionPlan { kind = PlanKind.Walk, target = target };
+            _moveTime = 0f;
+            if (!BuildPath()) { StopScriptedWalk(); return false; }
+            CurrentPhase = Phase.Moving;
+            motion.SetMotion(MotionType.Bounce);
+            return true;
+        }
+
+        void StopScriptedWalk()
+        {
+            _path.Clear();
+            CurrentPlan = new ActionPlan { kind = PlanKind.Idle };
+            CurrentPhase = Phase.Event;
+            motion.SetPose(config.GetPose("stand"), false);
+            motion.SetMotion(MotionType.Breathe);
         }
 
         /// <summary>들어 올린다: 하던 행동은 끝내지 않고 그만두며(보상 없음), 매달린 포즈로 바꾼다.</summary>
@@ -486,6 +532,7 @@ namespace SandFriends
         {
             if (IsHeld) return;
             if (CurrentPlan.furniture) CurrentPlan.furniture.Release(this);
+            InteractionPaused = false;
             _reactLeft = 0f;
             _dropping = false;
             _path.Clear();

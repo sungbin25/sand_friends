@@ -20,7 +20,7 @@ MonoBehaviour:
   needRestore: 25
   durationRange: {x: 8, y: 14}
   cooldownSeconds: 180
-  poseKey: happy
+  poseKey: dance
   motion: 8
   completeEmotion: 1
   completeEmotionChance: 0.4

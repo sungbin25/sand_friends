@@ -73,7 +73,7 @@ public static class BuildPrototype
         Beh("U004", "낮잠",       "Umong",  BehaviorCategory.Rest,        NeedType.Rest,     45, 18, 30, "sleep", MotionType.SlowBreathe);
         Beh("U006", "인형 안기",  "Umong",  BehaviorCategory.Rest,        NeedType.Rest,     30, 12, 20, "doll",  MotionType.Squash, Emotion.Joy, 0.2f);
         Beh("U007", "차 마시기",  "Umong",  BehaviorCategory.Eat,         NeedType.Fullness, 20, 10, 16, "tea",   MotionType.Bounce, Emotion.Calm, 0f);
-        Beh("M005", "춤추기",     "Mongzi", BehaviorCategory.HobbyActive, NeedType.Play,     25,  8, 14, "happy", MotionType.Rhythm, Emotion.Joy, 0.4f);
+        Beh("M005", "춤추기",     "Mongzi", BehaviorCategory.HobbyActive, NeedType.Play,     25,  8, 14, "dance", MotionType.Rhythm, Emotion.Joy, 0.4f);
         Beh("M008", "차 마시기",  "Mongzi", BehaviorCategory.Eat,         NeedType.Fullness, 20,  6, 10, "tea",   MotionType.Tilt);
         Beh("M009", "청소",       "Mongzi", BehaviorCategory.Clean,       NeedType.Play,     10,  6, 10, "sweep", MotionType.Sway);
         Beh("M012", "꽃 관찰",    "Mongzi", BehaviorCategory.HobbyQuiet,  NeedType.Play,     15,  6, 10, "flower", MotionType.Tilt);
@@ -94,6 +94,7 @@ public static class BuildPrototype
             f.footprint = footprint;
             f.usePoints = pts; f.useFacing = facing; f.userInFront = front;
             f.advertisements = beh.Select(k => B[k]).ToArray();
+            f.onWall = false;
             EditorUtility.SetDirty(f);
             return f;
         }
@@ -218,6 +219,22 @@ public static class BuildPrototype
         }
         extra.AddRange(themed);
 
+        // ---- 벽등 6종: 뒷벽에 걸고 (바닥 칸 없음), 어두워지면 저절로 켜진다. 그림은 ImportArt.WallLights ----
+        var wallLights = new[] {
+            Fur("wall_light_flower", "꽃잎 벽등", 200, MoodTag.Garden, "Wall/wall_light_flower", F(1, 1), new Vector2[0], new int[0], true),
+            Fur("wall_light_leaf", "잎사귀 벽등", 200, MoodTag.Garden, "Wall/wall_light_leaf", F(1, 1), new Vector2[0], new int[0], true),
+            Fur("wall_light_jam", "딸기잼병 무드등", 220, MoodTag.Lively, "Wall/wall_light_jam", F(1, 1), new Vector2[0], new int[0], true),
+            Fur("wall_light_teacup", "찻잔 벽등", 220, MoodTag.Cozy, "Wall/wall_light_teacup", F(1, 1), new Vector2[0], new int[0], true),
+            Fur("wall_light_moon", "달과 별 조명", 260, MoodTag.Music, "Wall/wall_light_moon", F(1, 1), new Vector2[0], new int[0], true),
+            Fur("wall_light_shell", "조개 벽등", 240, MoodTag.Garden, "Wall/wall_light_shell", F(1, 1), new Vector2[0], new int[0], true) };
+        foreach (var f in wallLights) { f.onWall = true; f.flatOnFloor = false; f.belowCharacters = false; EditorUtility.SetDirty(f); }
+        extra.AddRange(wallLights);
+
+        // 조명 가구: 저녁·밤에 불빛 (DayCycle)
+        var lampIds = new HashSet<string> { "floor_lamp", "cottage_lamp", "nook_leaf_lamp", "star_moon_lamp", "sea_lighthouse",
+            "wall_light_flower", "wall_light_leaf", "wall_light_jam", "wall_light_teacup", "wall_light_moon", "wall_light_shell" };
+        foreach (var f in new[] { cushion, plate, ball, shelf, plant }.Concat(extra)) { f.nightLight = lampIds.Contains(f.id); EditorUtility.SetDirty(f); }
+
         // ---- characters ----
         CharacterConfig Chr(string id, string name, string hex, float walk, float tempo,
                             (BehaviorCategory, float)[] w, float[] decay, (string key, string file)[] poses, string[] greet, params string[] free)
@@ -253,7 +270,9 @@ public static class BuildPrototype
                     ("sit","umong_sit_b"), ("sleep","umong_sleep"), ("tea","umong_tea"), ("water","umong_water"), ("cry","umong_cry_b"),
                     ("doll","umong_teddy"), ("gift","umong_gift"), ("sweep","umong_sweep"), ("sweep","umong_sweep_b"),
                     // 호감도 반응
-                    ("excited","umong_excited"), ("cheer","umong_cheer"), ("nervous","umong_nervous"), ("held","umong_held") },
+                    ("excited","umong_excited"), ("cheer","umong_cheer"), ("nervous","umong_nervous"), ("held","umong_held"),
+                    // 친구끼리 장면 (이벤트 포즈)
+                    ("talk","umong_talk"), ("clap","umong_clap"), ("look_out","umong_look_out"), ("switch","umong_switch"), ("surprise","umong_surprise") },
             new[] { "음… 따뜻해", "…조용하다", "음… 폭신해" }, "U016", "U009");
 
         var mongzi = Chr("Mongzi", "몽지", "#E0607E", 1.4f, 1.3f,
@@ -266,7 +285,8 @@ public static class BuildPrototype
                     ("shy","mongzi_flustered"), ("sulk","mongzi_sulk"), ("stomp","mongzi_stomp"), ("flower","mongzi_flower"),
                     ("sit","mongzi_sit_b"), ("sit","mongzi_sit_c"), ("snack","mongzi_snack"), ("tea","mongzi_tea_b"), ("water","mongzi_water_b"),
                     ("sweep","mongzi_sweep_b"), ("angry","mongzi_angry_b"), ("gift","mongzi_gift_b"),
-                    ("excited","mongzi_excited"), ("big_laugh","mongzi_big_laugh"), ("giggle","mongzi_giggle"), ("grumpy","mongzi_grumpy"), ("held","mongzi_held") },
+                    ("excited","mongzi_excited"), ("big_laugh","mongzi_big_laugh"), ("giggle","mongzi_giggle"), ("grumpy","mongzi_grumpy"), ("held","mongzi_held"),
+                    ("talk","mongzi_talk"), ("dance","mongzi_dance"), ("lean_sleep","mongzi_lean_sleep"), ("look_out","mongzi_look_out"), ("yawn","mongzi_yawn"), ("switch","mongzi_switch") },
             new[] { "이거 내 거!", "놀자 놀자!", "배고파!" }, "M013");
 
         var dam = Chr("Dam", "담", "#5B9BE0", 1.05f, 1.0f,
@@ -278,7 +298,8 @@ public static class BuildPrototype
                     ("listen","dam_listen"), ("greet","dam_greet"), ("sing","dam_sing"), ("surprise","dam_surprise"),
                     ("sulk","dam_sad"), ("angry","dam_worry"),
                     ("walk2","dam_walk_b"), ("sit","dam_sit_b"), ("sleep","dam_sleep_b"), ("sing","dam_music_wave"), ("sing","dam_tambourine"),
-                    ("excited","dam_excited"), ("proud","dam_proud"), ("calm","dam_calm"), ("held","dam_held") },
+                    ("excited","dam_excited"), ("proud","dam_proud"), ("calm","dam_calm"), ("held","dam_held"),
+                    ("talk","dam_talk"), ("comfort","dam_comfort"), ("look_out","dam_look_out"), ("stretch","dam_stretch"), ("switch","dam_switch") },
             new[] { "같이 먹을래~", "괜찮아~", "반가워~" }, "D005");
 
         // 선호 시간대·소개 (선호 시간대는 보완서에 없는 제안값)
@@ -451,14 +472,16 @@ public static class BuildPrototype
         var urpCamType = System.Type.GetType("UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime");
         if (urpCamType != null) camGo.AddComponent(urpCamType);
 
-        var lightType = System.Type.GetType("UnityEngine.Rendering.Universal.Light2D, Unity.RenderPipelines.Universal.Runtime");
-        if (lightType != null)
+        // 방 전체 조명 (DayCycle이 시간대마다 색을 바꾼다)
         {
             var lgo = new GameObject("Global Light 2D");
-            var l = lgo.AddComponent(lightType);
+            var l = lgo.AddComponent<UnityEngine.Rendering.Universal.Light2D>();
             var so = new SerializedObject(l);
-            var lt = so.FindProperty("m_LightType"); if (lt != null) lt.intValue = 4; // Global
-            var li = so.FindProperty("m_Intensity"); if (li != null) li.floatValue = 1f;
+            so.FindProperty("m_LightType").intValue = (int)UnityEngine.Rendering.Universal.Light2D.LightType.Global;
+            so.FindProperty("m_Intensity").floatValue = 1f;
+            var layers = so.FindProperty("m_ApplyToSortingLayers");
+            layers.arraySize = SortingLayer.layers.Length;
+            for (int i = 0; i < SortingLayer.layers.Length; i++) layers.GetArrayElementAtIndex(i).intValue = SortingLayer.layers[i].id;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -522,6 +545,46 @@ public static class BuildPrototype
             if (!theme.walls.Any(o => o.id == st.wallId) || !theme.floors.Any(o => o.id == st.floorId))
                 throw new System.Exception("set room tiles missing for " + st.id);
 
+        // 창문: 틀 + 시간대별 유리 너머 풍경 (그림은 ImportWindows가 Art/Environment/Windows/에 자른다)
+        const string ArtWin = ArtEnv + "/Windows";
+        Sprite Win(string n) => AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtWin}/{n}.png");
+        RoomTheme.WindowOption WOpt(string id, string name)
+        {
+            var frame = Win(id + "_frame");
+            var glass = Enumerable.Range(0, 5).Select(i => Win($"{id}_glass_{i}")).ToArray();
+            if (!frame || glass.Any(g => !g)) throw new System.Exception("missing window art " + id);
+            return new RoomTheme.WindowOption { id = id, displayName = name, tile = frame, preview = frame, glass = glass };
+        }
+        theme.windows = new[]
+        {
+            WOpt("win_square", "네모 십자 창"),
+            WOpt("win_apricot_arch", "살구빛 아치 창"),
+            WOpt("win_sage_casement", "세이지 여닫이 창"),
+            WOpt("win_starlit_gable", "별빛 뾰족 창"),
+            WOpt("win_blue_porthole", "파란 둥근 창"),
+        };
+
+        // 시간대: 창밖 풍경 · 방 조명 · 밤의 스탠드 불빛
+        var winGo = new GameObject("Room_Window");
+        winGo.transform.position = new Vector3(1.5f, 2.6f, 0f);
+        var unlit = AssetDatabase.LoadAssetAtPath<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat");
+        SpriteRenderer WinLayer(string n, int order, bool glassLayer)
+        {
+            var go = new GameObject(n);
+            go.transform.SetParent(winGo.transform, false);
+            var r = go.AddComponent<SpriteRenderer>();
+            r.sortingOrder = order;
+            if (glassLayer && unlit) r.sharedMaterial = unlit;   // 바깥 풍경은 방 조명에 물들지 않는다
+            return r;
+        }
+        var day = winGo.AddComponent<DayCycle>();
+        day.glassFrom = WinLayer("Glass_From", -9003, true);
+        day.glassTo = WinLayer("Glass_To", -9002, true);
+        day.frameRenderer = WinLayer("Frame", -9001, false);
+        day.views = Enumerable.Range(0, 5).Select(i => Win($"view_{i}")).ToArray();
+        day.roomCamera = cam;
+        if (!unlit) Debug.LogWarning("[BuildPrototype] Sprite-Unlit-Default material not found");
+
         // 벽 장식 (상호작용 없음). 피벗 = 아래 가운데
         var wall = new GameObject("Wall_Decor").transform;
         void Decor(string name, float x, float y, int order)
@@ -534,8 +597,7 @@ public static class BuildPrototype
             r.sortingOrder = -9000 + order;
             if (!r.sprite) Debug.LogWarning($"[BuildPrototype] missing wall sprite {name}");
         }
-        Decor("window_arch", 1.5f, 1.7f, 0);
-        // 벽 장식(커튼·액자·시계·가랜드)은 두지 않는다: 첫날 방은 창문만 있는 빈방 (앨범 R1과 같은 모습)
+        // 창문은 Room_Window (DayCycle)가 그린다. 벽 장식(커튼·액자·시계·가랜드)은 두지 않는다: 첫날 방은 창문만 있는 빈방
 
         var sys = new GameObject("GameSystems");
         sys.AddComponent<GameClock>().balance = balance;
@@ -564,6 +626,10 @@ public static class BuildPrototype
         sys.AddComponent<OfflineReward>().balance = balance;
         sys.AddComponent<AlbumSystem>().data = BuildAlbum();
         sys.AddComponent<DailySystem>();   // 출석 도장·오늘의 부탁
+        sys.AddComponent<FriendBonds>();   // 친구 사이 친밀도
+        var fint = sys.AddComponent<FriendInteractions>();   // 친구끼리 장면
+        fint.interactions = BuildInteractions();
+        fint.greetings = BuildGreetings();
         var save = sys.AddComponent<SaveSystem>();
         save.giftCatalog = giftList;
 
@@ -755,6 +821,21 @@ public static class BuildPrototype
             E("R2", AlbumChapter.Room, "새 가구 왔다!", "Album_R2_New_Furniture",
               "상자에서 꺼낸 흔들의자를 둘러보는 세 친구", "우와, 흔들흔들한다! 내가 먼저 앉아 볼래! (몽지)", "상점에서 무언가를 사면",
               AlbumGrade.Special, AlbumCondition.BoughtAndPlaced, null, null, 0, 0.190f, 0.894f),
+            E("U3", AlbumChapter.Umong, "포근한 낮잠", "Album_U3_Cozy_Nap",
+              "토끼 인형을 안고 스탠드 불빛 아래 잠든 우몽", "…스탠드, 조금만 더 켜 둘래? 인형이랑 같이 잘게.", "밤에 스탠드를 켜 두면…",
+              AlbumGrade.Special, AlbumCondition.NightBehavior, "Umong", "U004", 1, 0.040f, 0.770f),
+            E("M3", AlbumChapter.Mongzi, "점프 열 번", "Album_M3_Ten_Jumps",
+              "아홉 개의 잔상을 남기고 마지막 점프를 뛰는 몽지", "열! 봤지? 다음엔 스무 번 뛸 거야!", "몽지는 점프를 정말 좋아해요",
+              AlbumGrade.Daily, AlbumCondition.BehaviorCount, "Mongzi", "M013", 10, 0.069f, 0.880f),
+            E("D3", AlbumChapter.Dam, "레코드가 도는 밤", "Album_D3_Record_Night",
+              "레코드 플레이어 옆에서 음악에 맞춰 몸을 흔드는 담", "밤에 듣는 레코드는~ 소리가 더 동글동글해~", "레코드는 밤에 들어야 제맛",
+              AlbumGrade.Special, AlbumCondition.NightBehavior, "Dam", "D006", 0, 0.796f, 0.838f),
+            E("T3", AlbumChapter.Together, "작은 음악회", "Album_T3_Small_Concert",
+              "담이 연주하고 몽지가 춤추는 동안 우몽이 박수를 치는 장면", "박수 쳐 줘서 고마워~ 다음 곡도 들어 줄래~? (담)", "담이 노래할 때 몽지가 춤을 추면…",
+              AlbumGrade.Precious, AlbumCondition.TogetherBehaviors, null, "D005,M005", 0, 0.718f, 0.861f),
+            E("R3", AlbumChapter.Room, "꽉 찬 방", "Album_R3_Full_Room",
+              "가구 8개로 채운 방에서 각자 좋아하는 일을 하는 세 친구", "방이 꽉 찼다! 이제 놀 데가 엄청 많아! (몽지)", "방을 가구로 가득 채우면…",
+              AlbumGrade.Precious, AlbumCondition.FullRoom, null, null, 8, 0.824f, 0.935f),
         };
         album.starterFurniture = new[] { "cushion", "snack_plate", "ball", "bookshelf", "plant" };
         EditorUtility.SetDirty(album);
@@ -778,6 +859,325 @@ public static class BuildPrototype
         EditorUtility.SetDirty(ps);
         AssetDatabase.SaveAssets();
         return ps;
+    }
+
+    // ---------- 친구끼리 장면 (기획: Docs/Design/FriendInteractions.md) ----------
+
+    static InteractionData[] BuildInteractions()
+    {
+        string dir = DataDir + "/Interactions";
+        if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(DataDir, "Interactions");
+        const InteractionRole I = InteractionRole.Initiator, P = InteractionRole.Partner, T = InteractionRole.Third;
+        InteractionBeat Bt(InteractionRole who, string pose, string line, MotionType m = MotionType.Breathe) => new InteractionBeat(who, pose, line, m);
+        InteractionVariant V(int stage, params InteractionBeat[] beats) => new InteractionVariant { minStage = stage, beats = beats };
+        InteractionData D(string id, string name, string init, string partner)
+        {
+            var d = LoadOrCreate<InteractionData>($"{dir}/{id}.asset");
+            d.id = id; d.displayName = name; d.initiatorId = init; d.partnerId = partner;
+            d.partnerBehaviors = new string[0]; d.requirePartnerEmotion = false; d.phases = new DayPhase[0];
+            d.minStage = 1; d.needBelow = 0f; d.approach = InteractionApproach.Beside; d.distance = 1.25f;
+            d.refuseEmotions = new Emotion[0]; d.acceptChance = 0.7f; d.acceptPerStage = 0.1f; d.refuseBeats = new InteractionBeat[0];
+            d.initiatorRestore = 0f; d.partnerRestore = 0f; d.socialRestore = 15f;
+            d.initiatorEmotion = Emotion.Calm; d.partnerEmotion = Emotion.Calm; d.emotionMinutes = 3f; d.clearsPartnerEmotion = false;
+            d.bondGain = 3; d.cooldownSeconds = 2400f;
+            d.kind = InteractionKind.Approach; d.furnitureIds = new string[0]; d.initiatorBehaviors = new string[0];
+            d.partnerKeepsActivity = false; d.allowSleeping = false; d.autoChance = 0f; d.scheduleWeight = 0f;
+            d.thirdId = ""; d.trigger = InteractionTrigger.None; d.windowMinutes = 30f; d.furnitureMood = MoodTag.None; d.dustAtLeast = 5;
+            d.gather = InteractionGather.ToPartner; d.holdPose = "";
+            d.boostCategory = BehaviorCategory.Ambient; d.boostMultiplier = 1f; d.boostMinutes = 0f;
+            return d;
+        }
+        // 앉은 채로 한 마디 (포즈를 비우면 하던 포즈 그대로 톡 튄다)
+        InteractionBeat K(InteractionRole who, string line) => new InteractionBeat(who, "", line, MotionType.None);
+        // 가구 짝 장면: 둘 다 그 가구를 쓰는 중일 때 저절로 (거절 없음)
+        InteractionData Pair(string id, string name, string init, string partner, string[] furniture, string[] initBeh, string[] partnerBeh)
+        {
+            var d = D(id, name, init, partner);
+            d.kind = InteractionKind.Pair; d.furnitureIds = furniture;
+            d.initiatorBehaviors = initBeh; d.partnerBehaviors = partnerBeh;
+            d.acceptChance = 1f; d.acceptPerStage = 0f; d.autoChance = 0.6f;
+            d.cooldownSeconds = 1800f;
+            return d;
+        }
+
+        // S01 깜짝 놀래기: 몽지 → 우몽 (책 읽기·명상 중인 우몽 뒤로 살금살금)
+        var s01 = D("S01", "깜짝 놀래기", "Mongzi", "Umong");
+        s01.partnerBehaviors = new[] { "U003", "U016" };
+        s01.initiatorNeed = NeedType.Play; s01.needBelow = 60f;
+        s01.approach = InteractionApproach.Behind; s01.distance = 1.0f;
+        s01.variants = new[]
+        {
+            V(1, Bt(I, "jump", "왁!!", MotionType.Squash), Bt(P, "surprise", "…!! 깜, 깜짝이야…", MotionType.Shake),
+                 Bt(I, "big_laugh", "헤헤, 놀랐지? 놀랐지?", MotionType.Bounce), Bt(P, "sulk", "…다음엔 안 놀랄 거야.", MotionType.SlowBreathe)),
+            V(3, Bt(I, "jump", "왁!!", MotionType.Squash), Bt(P, "talk", "…발소리 다 들렸어."),
+                 Bt(I, "shy", "에엑? 어떻게 알았어!", MotionType.Shake), Bt(P, "happy", "…몽지는 늘 신나서 뛰어오니까.", MotionType.Bounce)),
+        };
+        s01.refuseEmotions = new[] { Emotion.Sulky, Emotion.Angry, Emotion.Sleepy };
+        s01.refuseBeats = new[] { Bt(P, "worry", "…지금은 책 읽을래."), Bt(I, "sulk", "칫, 재미없어.", MotionType.SlowBreathe) };
+        s01.initiatorRestoreNeed = NeedType.Play; s01.initiatorRestore = 20f; s01.socialRestore = 10f;
+        s01.initiatorEmotion = Emotion.Joy; s01.partnerEmotion = Emotion.Embarrassed; s01.emotionMinutes = 2f;
+        s01.bondGain = 3;
+
+        // S02 삐친 몽지 달래기: 담 → 몽지
+        var s02 = D("S02", "삐친 몽지 달래기", "Dam", "Mongzi");
+        s02.requirePartnerEmotion = true; s02.requiredEmotion = Emotion.Sulky;
+        s02.acceptChance = 1f;   // 달래기는 거절하지 않는다 (1단계는 퉁명스럽게 받아 줌)
+        s02.variants = new[]
+        {
+            V(1, Bt(I, "talk", "몽지야~ 무슨 일 있어~?"), Bt(P, "sulk", "…흥. 아무것도 아니야.", MotionType.SlowBreathe),
+                 Bt(I, "comfort", "그래~ 그럼 옆에 잠깐만 있을게~", MotionType.Sway), Bt(P, "grumpy", "…조금만이야.")),
+            V(2, Bt(I, "talk", "몽지야~ 무슨 일 있어~?"), Bt(P, "sulk", "…흥. 아무것도 아니야.", MotionType.SlowBreathe),
+                 Bt(I, "sing", "기분 풀리는 노래 불러 줄까~ 랄라~", MotionType.Rhythm), Bt(P, "giggle", "…헤헤, 그 노래 이상해!", MotionType.Bounce),
+                 Bt(I, "proud", "웃었다~", MotionType.Bounce)),
+        };
+        s02.clearsPartnerEmotion = true; s02.partnerEmotion = Emotion.Joy; s02.emotionMinutes = 2f;
+        s02.partnerRestoreNeed = NeedType.Social; s02.partnerRestore = 10f;
+        s02.bondGain = 4; s02.cooldownSeconds = 1800f;
+
+        // S03 우몽 걱정 들어주기: 담 → 우몽
+        var s03 = D("S03", "우몽 걱정 들어주기", "Dam", "Umong");
+        s03.requirePartnerEmotion = true; s03.requiredEmotion = Emotion.Worry;
+        s03.acceptChance = 1f;
+        s03.variants = new[]
+        {
+            V(1, Bt(I, "talk", "우몽~ 표정이 어두워~"), Bt(P, "worry", "…괜찮아. 그냥… 조금.", MotionType.Shake),
+                 Bt(I, "comfort", "그럴 땐 따뜻한 차가 최고야~", MotionType.Sway), Bt(P, "shy", "…고마워, 담.")),
+        };
+        s03.clearsPartnerEmotion = true; s03.partnerRestoreNeed = NeedType.Social; s03.partnerRestore = 20f;
+        s03.bondGain = 4; s03.cooldownSeconds = 1800f;
+
+        // S04 술래잡기: 몽지 → 담 (낮)
+        var s04 = D("S04", "술래잡기", "Mongzi", "Dam");
+        s04.phases = new[] { DayPhase.Morning, DayPhase.Midday };
+        s04.initiatorNeed = NeedType.Play; s04.needBelow = 70f;
+        s04.variants = new[]
+        {
+            V(1, Bt(I, "talk", "담! 술래잡기 하자! 내가 술래!", MotionType.Bounce), Bt(P, "surprise", "어어~ 벌써 시작이야~?", MotionType.Shake),
+                 Bt(I, "jump", "잡았다! 담 너무 느려!", MotionType.Squash), Bt(P, "happy", "천천히 가도 도착은 하잖아~", MotionType.Bounce)),
+        };
+        s04.refuseEmotions = new[] { Emotion.Sleepy, Emotion.Worry };
+        s04.refuseBeats = new[] { Bt(I, "greet", "담! 술래잡기 하자!", MotionType.Bounce), Bt(P, "sit", "오늘은 다리가 쉬고 싶대~ 내일 하자~"), Bt(I, "sulk", "칫…", MotionType.SlowBreathe) };
+        s04.initiatorRestoreNeed = NeedType.Play; s04.initiatorRestore = 15f;
+        s04.partnerRestoreNeed = NeedType.Play; s04.partnerRestore = 15f;
+        s04.initiatorEmotion = Emotion.Joy; s04.bondGain = 3;
+
+        // ---------- B. 가구에서 둘이 (짝 행동) ----------
+        string[] tea = { "tea_table", "cottage_table", "tea_low_table", "tea_service", "dining_table", "jam_table" };
+        string[] sofa = { "sofa", "cottage_sofa", "bench", "sea_bench" };
+        string[] music = { "record_player", "star_record_player", "star_tambourine" };
+        string[] snack = { "snack_plate", "low_table", "dining_table", "jam_table", "nook_side_table", "sea_shell_table" };
+        string[] rocking = { "rocking_chair", "cottage_rocking_chair" };
+
+        // F01 찻상 수다: 쌍마다 대화가 다르다 (둘 다 사교 +25, 친밀도 +4)
+        InteractionData Tea(string id, string name, string init, string partner, string ib, string pb, params InteractionVariant[] v)
+        {
+            var d = Pair(id, name, init, partner, tea, new[] { ib }, new[] { pb });
+            d.variants = v; d.socialRestore = 25f; d.bondGain = 4;
+            return d;
+        }
+        var f01ud = Tea("F01_UD", "찻상 수다 (담·우몽)", "Dam", "Umong", "D008", "U007",
+            V(1, K(I, "차 맛 어때~?"), K(P, "…따뜻해."), Bt(I, "happy", "다행이다~", MotionType.Bounce)),
+            V(2, K(I, "요즘 읽는 책은 뭐야~?"), K(P, "…별 이야기. 담한테도 빌려줄게."), Bt(I, "excited", "와~ 고마워~", MotionType.Bounce)),
+            V(3, K(P, "…담이랑 차 마시는 시간이 제일 좋아."), Bt(I, "excited", "나도야~ 우리 매일 하자~", MotionType.Bounce), Bt(P, "happy", "(끄덕)", MotionType.Bounce)));
+        var f01md = Tea("F01_MD", "찻상 수다 (몽지·담)", "Mongzi", "Dam", "M008", "D008",
+            V(1, Bt(I, "grumpy", "이거 쓴데? 설탕 없어?", MotionType.Shake), Bt(P, "calm", "한 모금씩 천천히~")),
+            V(2, K(I, "담! 차에 쿠키 찍어 먹으면 맛있다?"), Bt(P, "excited", "오~ 몽지 천재야~", MotionType.Bounce), Bt(I, "big_laugh", "헤헤!", MotionType.Bounce)),
+            V(3, K(I, "담은 왜 맨날 웃어?"), Bt(P, "happy", "몽지가 웃게 해 주니까~", MotionType.Bounce), Bt(I, "shy", "…에헤헤.", MotionType.Sway)));
+        var f01um = Tea("F01_UM", "찻상 수다 (몽지·우몽)", "Mongzi", "Umong", "M008", "U007",
+            V(1, K(I, "…"), K(P, "…"), Bt(I, "grumpy", "심심해!", MotionType.Shake)),
+            V(2, K(I, "우몽은 차 마실 때도 조용하다~"), K(P, "…차는 원래 조용히 마시는 거야.")),
+            V(3, K(P, "…몽지, 내 쿠키도 먹어."), Bt(I, "excited", "진짜?! 우몽 최고!", MotionType.Bounce), Bt(P, "shy", "…쉿, 조용히.")));
+
+        // F02 소파에 나란히: 휴식 +, 친밀도 +3. 낮잠 자는 몽지는 잠꼬대로 낀다
+        InteractionData Sofa(string id, string name, string init, string partner, string ib, string pb, params InteractionVariant[] v)
+        {
+            var d = Pair(id, name, init, partner, sofa, new[] { ib }, new[] { pb });
+            d.variants = v; d.socialRestore = 10f; d.bondGain = 3;
+            d.initiatorRestoreNeed = NeedType.Rest; d.initiatorRestore = 10f;
+            d.partnerRestoreNeed = NeedType.Rest; d.partnerRestore = 10f;
+            return d;
+        }
+        var f02um = Sofa("F02_UM", "소파에 나란히 (몽지·우몽)", "Mongzi", "Umong", "M006", "U006",
+            V(1, Bt(I, "lean_sleep", "우몽… 어깨 빌려줘… 음냐…", MotionType.SlowBreathe), K(P, "…응."), K(P, "…벌써 잤어.")));
+        f02um.allowSleeping = true;
+        var f02ud = Sofa("F02_UD", "소파에 나란히 (담·우몽)", "Dam", "Umong", "D003", "U006",
+            V(1, Bt(I, "happy", "폭신하다~", MotionType.Bounce), K(P, "…응. 여기 좋아.")));
+        var f02md = Sofa("F02_MD", "소파에 나란히 (몽지·담)", "Mongzi", "Dam", "M006", "D003",
+            V(1, K(I, "음냐… 소파에서… 점프…"), Bt(P, "calm", "꿈에서도 뛰어노는구나~")),
+            V(3, Bt(I, "lean_sleep", "음냐… 담… 좋아…", MotionType.SlowBreathe), Bt(P, "happy", "나도~ 푹 자~ 몽지~", MotionType.Bounce)));
+        f02md.allowSleeping = true;
+
+        // F03 노래와 춤: 담 노래·감상 + 몽지 춤 (둘 다 놀이 +20)
+        var f03 = Pair("F03", "노래와 춤", "Dam", "Mongzi", music, new[] { "D005", "D006" }, new[] { "M005" });
+        f03.variants = new[]
+        {
+            V(1, Bt(I, "sing", "랄라~ 몽지도 같이 할래~?", MotionType.Rhythm), Bt(P, "jump", "좋아! 나 춤 출게!", MotionType.Squash),
+                 Bt(P, "dance", "빙글빙글~ 봤어? 봤어?", MotionType.Rhythm), Bt(I, "excited", "몽지 춤 최고야~", MotionType.Bounce)),
+        };
+        f03.initiatorRestoreNeed = NeedType.Play; f03.initiatorRestore = 20f;
+        f03.partnerRestoreNeed = NeedType.Play; f03.partnerRestore = 20f;
+        f03.socialRestore = 10f; f03.initiatorEmotion = Emotion.Joy; f03.partnerEmotion = Emotion.Joy; f03.emotionMinutes = 2f;
+
+        // F04 간식 나눠 먹기: 몽지 + 누구 (1단계는 뺏고, 3단계는 나눠 준다)
+        InteractionData Snack(string id, string name, string partner, string pb, params InteractionVariant[] v)
+        {
+            var d = Pair(id, name, "Mongzi", partner, snack, new[] { "M007" }, new[] { pb });
+            d.variants = v; d.socialRestore = 10f; d.bondGain = 3;
+            d.initiatorRestoreNeed = NeedType.Fullness; d.initiatorRestore = 10f;
+            d.partnerRestoreNeed = NeedType.Fullness; d.partnerRestore = 5f;
+            return d;
+        }
+        var f04u = Snack("F04_U", "간식 나눠 먹기 (몽지·우몽)", "Umong", "U008",
+            V(1, Bt(I, "snack", "그거 하나만!", MotionType.Squash), Bt(P, "worry", "…아, 내 거…", MotionType.Shake)),
+            V(2, Bt(I, "happy", "반씩 나눠 먹자!", MotionType.Bounce), K(P, "…응.")),
+            V(3, Bt(I, "excited", "제일 큰 거 너 줄게!", MotionType.Bounce), Bt(P, "shy", "…몽지가? 웬일이야.")));
+        var f04d = Snack("F04_D", "간식 나눠 먹기 (몽지·담)", "Dam", "D007",
+            V(1, Bt(I, "snack", "그거 하나만!", MotionType.Squash), Bt(P, "happy", "괜찮아~ 먹어~", MotionType.Bounce)),
+            V(2, Bt(I, "happy", "반씩 나눠 먹자!", MotionType.Bounce), Bt(P, "excited", "몽지 착하다~", MotionType.Bounce)),
+            V(3, Bt(I, "excited", "제일 큰 거 너 줄게!", MotionType.Bounce), Bt(P, "happy", "에헤헤~ 고마워~", MotionType.Bounce)));
+
+        // F05 흔들의자 양보: 1인 가구라 한 친구는 걸어와 옆에 서고, 앉은 친구는 그대로 앉아 대답한다 (친밀도 +2)
+        // 흔들의자에는 담(앉아서 휴식)·우몽(인형 안기)만 앉는다
+        InteractionData Rock(string id, string name, string init, string partner, string pb, params InteractionVariant[] v)
+        {
+            var d = D(id, name, init, partner);
+            d.kind = InteractionKind.Approach; d.partnerKeepsActivity = true;
+            d.furnitureIds = rocking; d.partnerBehaviors = new[] { pb };
+            d.distance = 1.1f; d.acceptChance = 1f; d.acceptPerStage = 0f; d.autoChance = 0.5f;
+            d.variants = v; d.socialRestore = 8f; d.bondGain = 2;
+            return d;
+        }
+        var f05u = Rock("F05_U", "흔들의자 양보 (몽지 → 우몽)", "Mongzi", "Umong", "U006",
+            V(1, Bt(I, "greet", "나도 앉고 싶다~", MotionType.Bounce), K(P, "…조금만 기다려."), Bt(I, "grumpy", "칫, 그럼 옆에서 기다릴래!", MotionType.Shake)),
+            V(3, Bt(I, "greet", "나도 앉고 싶다~", MotionType.Bounce), Bt(P, "happy", "…다 놀면 비켜 줄게.", MotionType.Bounce), Bt(I, "big_laugh", "약속이다!", MotionType.Bounce)));
+        var f05d = Rock("F05_D", "흔들의자 양보 (우몽 → 담)", "Umong", "Dam", "D003",
+            V(1, Bt(I, "stand", "…"), K(P, "우몽도 앉고 싶어~?"), Bt(I, "shy", "…아, 아니야.", MotionType.Sway)),
+            V(3, Bt(I, "stand", "…"), Bt(P, "happy", "우몽~ 내가 흔들어 줄게~ 이리 와~", MotionType.Bounce), Bt(I, "shy", "…천천히 해.", MotionType.Sway)));
+
+        // C. 할 일을 고를 때 후보로 (달래기·걱정 들어주기는 더 잘 고른다)
+        s01.scheduleWeight = 1f; s02.scheduleWeight = 1.5f; s03.scheduleWeight = 1.5f; s04.scheduleWeight = 1f;
+
+        // ---------- D. 셋이서 · 시간대 · 방 ----------
+        // 저절로 일어나는 장면: 거절 없음
+        InteractionData Sure(string id, string name, string init, string partner, string third)
+        {
+            var d = D(id, name, init, partner);
+            d.thirdId = third; d.acceptChance = 1f; d.acceptPerStage = 0f;
+            return d;
+        }
+
+        // G01 작은 음악회: 담 노래 + 몽지 춤 중에 우몽이 와서 박수 (셋 다 친한 사이 이상, F03보다 먼저 살핀다)
+        var g01 = Pair("G01", "작은 음악회", "Dam", "Mongzi", music, new[] { "D005", "D006" }, new[] { "M005" });
+        g01.thirdId = "Umong"; g01.minStage = 2; g01.autoChance = 0.7f; g01.distance = 1.0f;
+        g01.variants = new[]
+        {
+            V(2, Bt(I, "sing", "오늘의 음악회를 시작합니다~", MotionType.Rhythm), Bt(P, "dance", "춤은 내가 맡을게!", MotionType.Rhythm),
+                 Bt(T, "clap", "…(짝짝짝)", MotionType.Bounce), Bt(I, "proud", "들어 줘서 고마워~ 앙코르도 있어~", MotionType.Bounce)),
+        };
+        g01.socialRestore = 10f; g01.initiatorEmotion = Emotion.Joy; g01.partnerEmotion = Emotion.Joy; g01.emotionMinutes = 3f;
+        g01.bondGain = 3; g01.cooldownSeconds = 3600f;
+
+        // F08 창밖 구경: 시간대가 시작하고 30분 안, 창문 아래로 모인다 (밤은 셋이서 → 잘 자 인사보다 먼저)
+        InteractionData Window(string id, string name, DayPhase phase, string init, string partner, string third, params InteractionBeat[] beats)
+        {
+            var d = Sure(id, name, init, partner, third);
+            d.trigger = InteractionTrigger.PhaseStart; d.phases = new[] { phase };
+            d.gather = InteractionGather.ToPoint; d.distance = 1.3f; d.holdPose = "look_out";   // 뒷모습 셋이 겹치지 않게
+            d.variants = new[] { V(1, beats) };
+            d.socialRestore = 10f; d.bondGain = 2; d.cooldownSeconds = 3600f;
+            return d;
+        }
+        var f08dawn = Window("F08_Dawn", "창밖 구경 (새벽)", DayPhase.Dawn, "Umong", "Dam", "",
+            Bt(I, "look_out", "…하늘이 보랏빛이야."), Bt(P, "look_out", "아직 다들 자는 시간이네~"));
+        var f08eve = Window("F08_Evening", "창밖 구경 (저녁)", DayPhase.Evening, "Mongzi", "Dam", "",
+            Bt(I, "look_out", "와, 하늘이 주황색!", MotionType.Bounce), Bt(P, "look_out", "노을이야~ 내일도 맑겠다~", MotionType.Sway));
+        var f08night = Window("F08_Night", "창밖 구경 (밤)", DayPhase.Night, "Umong", "Mongzi", "Dam",
+            Bt(I, "look_out", "…별이 떴어."), Bt(P, "look_out", "저거 내 별! 제일 반짝이는 거!", MotionType.Bounce), Bt(T, "look_out", "그럼 저건 우리 별~", MotionType.Sway));
+
+        // G02 잘 자 인사: 밤이 시작될 때 담이 셋을 부른다 → 그날 밤 휴식을 더 잘 고른다
+        var g02 = Sure("G02", "잘 자 인사", "Dam", "Mongzi", "Umong");
+        g02.trigger = InteractionTrigger.PhaseStart; g02.phases = new[] { DayPhase.Night };
+        g02.gather = InteractionGather.ToInitiator; g02.distance = 1.1f;
+        g02.variants = new[]
+        {
+            V(1, Bt(I, "talk", "다들~ 이제 잘 시간이야~"), Bt(P, "yawn", "아직 안 졸려! 하나도 안… (하품)", MotionType.SlowBreathe),
+                 Bt(T, "talk", "…잘 자, 몽지. 잘 자, 담."), Bt(I, "happy", "좋은 꿈 꿔~", MotionType.Bounce)),
+        };
+        g02.socialRestore = 10f; g02.bondGain = 2; g02.cooldownSeconds = 3600f;
+        g02.boostCategory = BehaviorCategory.Rest; g02.boostMultiplier = 2.5f; g02.boostMinutes = 120f;
+
+        // G03 좋은 아침: 아침이 시작될 때 몽지가 우몽을 깨우러 간다 (자고 있어도), 담도 온다
+        var g03 = Sure("G03", "좋은 아침", "Mongzi", "Umong", "Dam");
+        g03.trigger = InteractionTrigger.PhaseStart; g03.phases = new[] { DayPhase.Morning };
+        g03.gather = InteractionGather.ToPartner; g03.distance = 1.1f; g03.allowSleeping = true;
+        g03.variants = new[]
+        {
+            V(1, Bt(I, "greet", "아침이다! 다들 일어나!", MotionType.Bounce), Bt(P, "sit", "…오 분만 더.", MotionType.SlowBreathe),
+                 Bt(T, "stretch", "좋은 아침~ 몽지는 오늘도 일찍 일어났네~", MotionType.Breathe)),
+        };
+        g03.socialRestore = 10f; g03.bondGain = 2; g03.cooldownSeconds = 3600f;
+
+        // G04 새 가구 구경: 가구를 놓은 직후 셋이 가구 앞으로 모여 한마디씩 (분위기마다, 없으면 공통)
+        InteractionData Look(string id, string name, MoodTag mood, string u, string m, string dl)
+        {
+            var d = Sure(id, name, "Umong", "Mongzi", "Dam");
+            d.trigger = InteractionTrigger.NewFurniture; d.furnitureMood = mood;
+            d.gather = InteractionGather.ToPoint; d.distance = 0.8f;
+            d.variants = new[] { V(1, Bt(I, "talk", u), Bt(P, "excited", m, MotionType.Bounce), Bt(T, "talk", dl, MotionType.Bounce)) };
+            d.socialRestore = 5f; d.bondGain = 1; d.cooldownSeconds = 60f;
+            return d;
+        }
+        var g04c = Look("G04_Cozy", "새 가구 구경 (포근)", MoodTag.Cozy, "…여기 앉아 보고 싶어.", "푹신해 보인다! 내가 먼저!", "방이 더 따뜻해졌어~");
+        var g04l = Look("G04_Lively", "새 가구 구경 (활기)", MoodTag.Lively, "…반짝반짝하네.", "우와! 이거 뭐야 뭐야?", "몽지가 좋아하겠다~");
+        var g04m = Look("G04_Music", "새 가구 구경 (음악)", MoodTag.Music, "…무슨 소리가 날까.", "이걸로 춤출 수 있어?", "오~ 노래하고 싶어진다~");
+        var g04g = Look("G04_Garden", "새 가구 구경 (정원)", MoodTag.Garden, "…잎이 예뻐.", "물 주는 거 내가 할래!", "초록초록하다~");
+        var g04 = Look("G04", "새 가구 구경", MoodTag.None, "…새 가구다.", "우와! 새 거다!", "방이 더 예뻐졌어~");
+
+        // G05 다 같이 청소: 먼지가 5개 이상이면 담이 부른다 → 한동안 청소를 훨씬 잘 고른다
+        var g05 = Sure("G05", "다 같이 청소", "Dam", "Mongzi", "Umong");
+        g05.trigger = InteractionTrigger.Dust; g05.dustAtLeast = 5;
+        g05.gather = InteractionGather.ToInitiator; g05.distance = 1.1f;
+        g05.variants = new[]
+        {
+            V(1, Bt(I, "dust", "먼지가 많아졌네~ 다 같이 치울까~?"), Bt(P, "sweep", "내가 제일 빨리 치울 거야!", MotionType.Bounce),
+                 Bt(T, "sweep", "…구석은 내가 할게.")),
+        };
+        g05.socialRestore = 5f; g05.bondGain = 2; g05.cooldownSeconds = 10800f;
+        g05.boostCategory = BehaviorCategory.Clean; g05.boostMultiplier = 4f; g05.boostMinutes = 20f;
+
+        // O01 스탠드 켜기·끄기: 방이 어두워지면 담(못 가면 몽지)이 스탠드로 가서 켠다 → 그때 불이 들어온다. 밝아지면 우몽이 끈다
+        InteractionData Lamp(string id, string name, string who, InteractionTrigger when, string pose, string line, MotionType m)
+        {
+            var d = Sure(id, name, who, "", "");
+            d.trigger = when; d.gather = InteractionGather.ToPoint;
+            d.variants = new[] { V(1, Bt(I, pose, line, m)) };
+            d.socialRestore = 0f; d.bondGain = 0; d.cooldownSeconds = 600f;
+            return d;
+        }
+        var o01d = Lamp("O01_On_Dam", "스탠드 켜기 (담)", "Dam", InteractionTrigger.LampsOn, "switch", "어두워졌네~ 불 켜 줄게~", MotionType.Breathe);
+        var o01m = Lamp("O01_On_Mongzi", "스탠드 켜기 (몽지)", "Mongzi", InteractionTrigger.LampsOn, "switch", "딸깍! 내가 켰다!", MotionType.Squash);
+        var o01u = Lamp("O01_Off_Umong", "스탠드 끄기 (우몽)", "Umong", InteractionTrigger.LampsOff, "switch", "…이제 밝아.", MotionType.Breathe);
+
+        var all = new[] { s01, s02, s03, s04, f01ud, f01md, f01um, f02um, f02ud, f02md, g01, f03, f04u, f04d, f05u, f05d,
+                          f08dawn, f08eve, f08night, g02, g03, g04c, g04l, g04m, g04g, g04, g05, o01d, o01m, o01u };
+        foreach (var d in all) EditorUtility.SetDirty(d);
+        return all;
+    }
+
+    // S05 지나가며 인사: 쌍·방향·단계별 한 줄 (기획 §5)
+    static FriendInteractions.Greeting[] BuildGreetings()
+    {
+        FriendInteractions.Greeting G(string from, string to, string[] s2, string[] s3) =>
+            new FriendInteractions.Greeting { from = from, to = to, stage2 = s2, stage3 = s3 };
+        return new[]
+        {
+            G("Mongzi", "Umong", new[] { "우몽! 뭐 해?", "또 책이야?" }, new[] { "우몽, 이따 놀자!", "헤헤, 우몽 냄새 난다~ 책 냄새!" }),
+            G("Umong", "Mongzi", new[] { "…넘어지지 마." }, new[] { "…몽지, 볼에 과자 묻었어." }),
+            G("Dam", "Umong", new[] { "우몽~ 오늘도 포근하네~" }, new[] { "우몽~ 이따 차 마시자~" }),
+            G("Umong", "Dam", new[] { "…응, 담." }, new[] { "…담 노래, 오늘도 들려줘." }),
+            G("Mongzi", "Dam", new[] { "담! 노래해 줘!" }, new[] { "담~ 나 오늘 점프 열 번 했다!" }),
+            G("Dam", "Mongzi", new[] { "몽지 오늘도 기운차네~" }, new[] { "몽지~ 천천히 뛰어~ 다쳐~" }),
+        };
     }
 
     static T LoadOrCreate<T>(string path) where T : ScriptableObject

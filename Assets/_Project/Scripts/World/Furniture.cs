@@ -164,17 +164,32 @@ namespace SandFriends
         /// <summary>바닥에 까는 가구는 서 있는 것(친구·가구)보다 항상 아래. 배경(-10000)·격자(-9000)보다는 위.</summary>
         public const int FlatBase = -8000;
 
+        /// <summary>벽 장식: 창틀(-9001)·격자(-9000)보다 앞, 바닥에 깐 가구·서 있는 모든 것보다 뒤.</summary>
+        public const int WallBase = -8600;
+
         /// <summary>
-        /// 가구 정렬값. 바닥에 까는 가구는 FlatBase 대역.
-        /// 친구 아래 가구(의자·침대)는 그림 윗변 높이로 정렬한다: 발이 그 아래에 있는 친구(앉은 친구 포함)는 언제나 위에 그려지고,
-        /// 다른 가구와는 실제로 겹치는 부분 기준으로 앞뒤가 맞는다.
+        /// 가구 정렬값. 바닥에 까는 가구는 FlatBase 대역, 나머지는 친구와 똑같이 바닥에 닿은 아랫변(피벗) 높이로:
+        /// 화면 아래에 놓일수록 앞에 그린다. 의자 뒤에 선 친구는 의자에 가려지고, 앞에 선 친구는 의자를 가린다.
+        /// 가구를 쓰는 중인 친구(앉은 친구)만 CharacterController2D가 그 가구 바로 앞(또는 뒤)으로 붙인다.
         /// </summary>
         public static int ForFurniture(FurnitureData d, float y)
         {
             if (!d) return FromY(y);
             if (d.flatOnFloor) return FlatBase + FromY(y) / 10;
-            if (d.belowCharacters && d.sprite) return FromY(y + d.sprite.bounds.max.y);
+            if (d.onWall) return WallBase + FromY(y) / 10;
             return FromY(y);
+        }
+
+        /// <summary>
+        /// 가구를 쓰는 중인 친구의 정렬값: 앞에 그리는 가구(의자·소파)면 그 가구보다 한 칸 앞, 뒤에 그리는 가구(식탁 너머)면 한 칸 뒤.
+        /// 자기 발 높이가 이미 그보다 앞(뒤)이면 그대로. 같은 가구에 앉은 둘은 자리 번호로 갈린다.
+        /// </summary>
+        public static int ForUser(int own, Furniture f, int slot)
+        {
+            if (!f || !f.data) return own;
+            int fo = ForFurniture(f.data, f.transform.position.y);
+            int s = Mathf.Clamp(slot, 0, 3);
+            return f.data.userInFront ? Mathf.Max(own, fo + 1 + s) : Mathf.Min(own, fo - 1 - s);
         }
     }
 }

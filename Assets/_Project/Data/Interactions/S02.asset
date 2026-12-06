@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a3e5dbd81d81f4d92265044efbed65, type: 3}
+  m_Name: S02
+  m_EditorClassIdentifier: Assembly-CSharp::SandFriends.InteractionData
+  id: S02
+  displayName: "\uC090\uCE5C \uBABD\uC9C0 \uB2EC\uB798\uAE30"
+  initiatorId: Dam
+  partnerId: Mongzi
+  thirdId: 
+  kind: 0
+  trigger: 0
+  windowMinutes: 30
+  furnitureMood: 0
+  dustAtLeast: 5
+  furnitureIds: []
+  initiatorBehaviors: []
+  partnerKeepsActivity: 0
+  allowSleeping: 0
+  autoChance: 0
+  scheduleWeight: 1.5
+  partnerBehaviors: []
+  requirePartnerEmotion: 1
+  requiredEmotion: 6
+  phases: 
+  minStage: 1
+  initiatorNeed: 2
+  needBelow: 0
+  gather: 0
+  holdPose: 
+  approach: 0
+  distance: 1.25
+  variants:
+  - minStage: 1
+    beats:
+    - who: 0
+      pose: talk
+      motion: 1
+      line: "\uBABD\uC9C0\uC57C~ \uBB34\uC2A8 \uC77C \uC788\uC5B4~?"
+      seconds: 0
+    - who: 1
+      pose: sulk
+      motion: 2
+      line: "\u2026\uD765. \uC544\uBB34\uAC83\uB3C4 \uC544\uB2C8\uC57C."
+      seconds: 0
+    - who: 0
+      pose: comfort
+      motion: 3
+      line: "\uADF8\uB798~ \uADF8\uB7FC \uC606\uC5D0 \uC7A0\uAE50\uB9CC \uC788\uC744\uAC8C~"
+      seconds: 0
+    - who: 1
+      pose: grumpy
+      motion: 1
+      line: "\u2026\uC870\uAE08\uB9CC\uC774\uC57C."
+      seconds: 0
+  - minStage: 2
+    beats:
+    - who: 0
+      pose: talk
+      motion: 1
+      line: "\uBABD\uC9C0\uC57C~ \uBB34\uC2A8 \uC77C \uC788\uC5B4~?"
+      seconds: 0
+    - who: 1
+      pose: sulk
+      motion: 2
+      line: "\u2026\uD765. \uC544\uBB34\uAC83\uB3C4 \uC544\uB2C8\uC57C."
+      seconds: 0
+    - who: 0
+      pose: sing
+      motion: 8
+      line: "\uAE30\uBD84 \uD480\uB9AC\uB294 \uB178\uB798 \uBD88\uB7EC \uC904\uAE4C~ \uB784\uB77C~"
+      seconds: 0
+    - who: 1
+      pose: giggle
+      motion: 4
+      line: "\u2026\uD5E4\uD5E4, \uADF8 \uB178\uB798 \uC774\uC0C1\uD574!"
+      seconds: 0
+    - who: 0
+      pose: proud
+      motion: 4
+      line: "\uC6C3\uC5C8\uB2E4~"
+      seconds: 0
+  refuseEmotions: 
+  acceptChance: 1
+  acceptPerStage: 0.1
+  refuseBeats: []
+  initiatorRestoreNeed: 2
+  initiatorRestore: 0
+  partnerRestoreNeed: 3
+  partnerRestore: 10
+  socialRestore: 15
+  initiatorEmotion: 0
+  partnerEmotion: 1
+  emotionMinutes: 2
+  clearsPartnerEmotion: 1
+  bondGain: 4
+  boostCategory: 0
+  boostMultiplier: 1
+  boostMinutes: 0
+  cooldownSeconds: 1800

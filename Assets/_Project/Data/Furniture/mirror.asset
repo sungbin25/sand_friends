@@ -28,3 +28,5 @@ MonoBehaviour:
   userInFront: 1
   flatOnFloor: 0
   belowCharacters: 0
+  nightLight: 0
+  onWall: 0
