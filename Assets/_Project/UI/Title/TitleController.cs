@@ -59,6 +59,11 @@ namespace SandFriends.UI
         int _version = -1;
         float _t;              // 현재 상태 안에서 흐른 시간 (ms)
         bool _leaveDone;
+        int _readyFrames;      // UI가 준비된 뒤 그린 프레임 수 (등장은 몇 프레임 그린 뒤 시작)
+        [Tooltip("등장 전 잠깐 멈춤 (ms): 첫 화면이 뜨자마자 친구들이 들어오지 않게")]
+        public float introHoldMs = 300f;
+        [Tooltip("한 프레임에 진행할 최대 시간 (ms): 기기에서 첫 프레임들이 길어도 등장을 건너뛰지 않고 그만큼 늦춘다")]
+        public float maxStepMs = 50f;
 
         void Awake()
         {
@@ -158,6 +163,14 @@ namespace SandFriends.UI
         void Update()
         {
             float dt = Time.unscaledDeltaTime * 1000f;
+            if (Current == State.Intro)
+            {
+                // 폰에서는 장면이 뜬 직후 몇 프레임이 길다(그림 올리기). 그동안 시간이 흘러 등장이 끝나 버리지 않게:
+                // UI가 준비되고 몇 프레임 그린 뒤부터 세고, 한 프레임은 최대 maxStepMs만 진행
+                if (_root == null) return;
+                if (_readyFrames < 3) { _readyFrames++; _t = -introHoldMs; Apply(); return; }
+                dt = Mathf.Min(dt, maxStepMs);
+            }
             float before = _t;
             _t += dt;
 

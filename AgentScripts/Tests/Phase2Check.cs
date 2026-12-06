@@ -17,6 +17,8 @@ async Task Secs(float s) { float end = Time.realtimeSinceStartup + s; while (Tim
 
 await Wait.Until(() => Application.isPlaying && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Home" && Time.frameCount > 10);
 await Secs(1f);
+// 친구끼리 장면은 시간대(밤 창밖 구경·잘 자 인사 등)에 따라 저절로 일어나 배치 보장을 가로챈다: 이 묶음에서는 끈다 (장면은 InteractionCheck에서)
+var fiP = SandFriends.FriendInteractions.I; bool fiAuto0 = fiP && fiP.autoStart; if (fiP) { fiP.autoStart = false; fiP.Cancel(); }
 
 var oldBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
 InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
@@ -200,5 +202,6 @@ finally
     InputSystem.RemoveDevice(mouse);
     InputSystem.settings.editorInputBehaviorInPlayMode = oldBehavior;
     InputSystem.settings.backgroundBehavior = oldBg;
+    if (fiP) fiP.autoStart = fiAuto0;
 }
 return $"pass={pass} fail={fail}\n" + string.Join("\n", log);

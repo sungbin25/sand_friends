@@ -41,16 +41,23 @@ Check("Mongzi dance behaviour uses dance pose", fi.interactions != null && Unity
 
 // ---------- 2. 벽등 ----------
 var cat = SaveSystem.I.furnitureCatalog;
+FurnitureData leaf0() => cat.First(f => f && f.id == "wall_light_leaf");
 var walls = cat.Where(f => f && f.onWall).ToArray();
 Check("6 wall lights in catalog", walls.Length == 6 && walls.All(f => f.nightLight && f.sprite && f.price > 0 && (f.usePoints == null || f.usePoints.Length == 0)), string.Join(",", walls.Select(f => f.id)));
 Check("wall lights have moods", walls.All(f => f.mood != MoodTag.None));
 var room = grid.WorldRect;
 var wl = walls.First(f => f.id == "wall_light_flower");
 var snapFar = grid.Snap(wl, new Vector2(99f, -3f));
-Check("snap: on wall line, inside room", Mathf.Abs(snapFar.y - grid.WallY) < 0.001f && RoomGrid.WallRect(wl, snapFar).xMax <= room.xMax + 0.01f, $"{snapFar}");
-Check("wall line above floor", grid.WallY > room.yMax + 0.5f, $"{grid.WallY:0.00}");
+var area = grid.WallArea;
+bool Inside(Rect r) => r.xMin >= area.xMin - 0.01f && r.xMax <= area.xMax + 0.01f && r.yMin >= area.yMin - 0.01f && r.yMax <= area.yMax + 0.01f;
+Check("snap: far point pulled into wall area", Inside(RoomGrid.WallRect(wl, snapFar)), $"{snapFar}");
+var snapHigh = grid.Snap(wl, new Vector2(room.xMin + 0.8f, 3.1f));
+Check("snap: free height (not one line)", Mathf.Abs(snapHigh.y - 3.0f) < 0.01f && Inside(RoomGrid.WallRect(wl, snapHigh)), $"{snapHigh}");
+Check("snap: top clamped below HUD line", grid.Snap(wl, new Vector2(-2f, 99f)).y + wl.sprite.bounds.max.y <= area.yMax + 0.01f);
+Check("wall area above floor", area.yMin > room.yMax && grid.WallY > room.yMax + 0.5f, $"{area}");
+Check("refused off the wall", !grid.CanPlace(wl, new Vector2(-2f, room.yMax - 0.2f), null, out var r0) && r0 == "벽 밖이에요", r0);
 var wb = day.frameRenderer.bounds;
-var onWindow = grid.Snap(wl, new Vector2(wb.center.x, 0f));
+var onWindow = grid.Snap(wl, new Vector2(wb.center.x, wb.center.y - 0.4f));
 Check("refused over window", !grid.CanPlace(wl, onWindow, null, out var r1) && r1 == "창문과 겹쳐요", r1);
 // 지금 방의 벽 장식을 치우고 왼쪽 벽에 건다
 foreach (var f in fm.Placed.Where(f => f && f.data.onWall).ToList()) fm.Remove(f);
@@ -60,7 +67,9 @@ Check("left wall free", grid.CanPlace(wl, leftPos, null, out var r2), r2);
 int placed0 = dm.PlacedCount;
 var lamp = fm.Place(wl, leftPos);
 await Frames(2);
-Check("wall light spawned at wall line", Mathf.Abs(lamp.transform.position.y - grid.WallY) < 0.001f);
+Check("wall light spawned where placed", Mathf.Abs(lamp.transform.position.y - leftPos.y) < 0.001f);
+var highPos = grid.Snap(leaf0(), new Vector2(room.xMin + 0.8f, 3.2f));
+Check("second light fits above the first", grid.CanPlace(leaf0(), highPos, null, out var rh) && highPos.y > leftPos.y + 0.8f, $"{highPos} {rh}");
 bool anyCell = false;
 for (int y = 0; y < grid.rows; y++) for (int x = 0; x < grid.cols; x++) if (grid.OccupantAt(new Vector2Int(x, y)) == lamp) anyCell = true;
 Check("wall light takes no floor cell", grid.FootprintAt(wl, leftPos).width == 0 && !anyCell);
@@ -88,7 +97,7 @@ Check("bright again: wall light off", !day.IsLampOn(lamp) && !day.LampOf(lamp).e
 Inventory.I.Add(leaf, 1, false);
 ui.OpenDecorate();
 await Frames(2);
-Check("place from inventory onto wall", dm.PlaceFromInventory(leaf) && dm.Selected && dm.Selected.data == leaf && Mathf.Abs(dm.Selected.transform.position.y - grid.WallY) < 0.001f
+Check("place from inventory onto wall", dm.PlaceFromInventory(leaf) && dm.Selected && dm.Selected.data == leaf && Mathf.Abs(dm.Selected.transform.position.y - grid.WallY) < 0.3f
     && grid.CanPlace(leaf, dm.Selected.transform.position, dm.Selected, out _), dm.Selected ? dm.Selected.transform.position.ToString() : "-");
 Check("deco count shows wall", ui.Root.Q<Label>("deco-count")?.text.Contains("벽 2/6") == true, ui.Root.Q<Label>("deco-count")?.text);
 ui.CancelDecorate();

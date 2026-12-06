@@ -41,6 +41,14 @@ namespace SandFriends
         [Tooltip("바닥 구역 (월드): 방 아래끝부터 걸레받이 아래까지")]
         public Rect floorRect = new Rect(-3.6f, -6.4f, 7.2f, 6.847f);
 
+        [Tooltip("방 그림 밖(길쭉한·넓은 화면)까지 벽지·바닥으로 채울 카메라. 비우면 Camera.main")]
+        public Camera fillCamera;
+        /// <summary>기본 벽지·바닥(방 그림 그대로)일 때 그림 밖을 채우는 층: 방 그림(-10000)보다 뒤.</summary>
+        public const int FillOrder = -10001;
+        /// <summary>고른 벽지·바닥 층: 방 그림 위.</summary>
+        public const int ThemeOrder = -9990;
+        Rect _view;
+
         public int WallIndex { get; private set; }
         public int FloorIndex { get; private set; }
         public int WindowIndex { get; private set; }
@@ -93,18 +101,52 @@ namespace SandFriends
             Changed?.Invoke();
         }
 
+        void LateUpdate()
+        {
+            var v = ViewRect();
+            if (Mathf.Abs(v.xMin - _view.xMin) > 0.01f || Mathf.Abs(v.xMax - _view.xMax) > 0.01f
+                || Mathf.Abs(v.yMin - _view.yMin) > 0.01f || Mathf.Abs(v.yMax - _view.yMax) > 0.01f)
+            {
+                _view = v;
+                Apply();
+            }
+        }
+
+        /// <summary>카메라가 보는 구역 + 여유 1유닛 (카메라가 움직이는 한 프레임 동안 빈 곳이 보이지 않게).</summary>
+        Rect ViewRect()
+        {
+            var cam = fillCamera ? fillCamera : Camera.main;
+            if (!cam || !cam.orthographic) return default;
+            float h = cam.orthographicSize, w = h * cam.aspect;
+            var p = cam.transform.position;
+            return Rect.MinMaxRect(p.x - w - 1f, p.y - h - 1f, p.x + w + 1f, p.y + h + 1f);
+        }
+
         void Apply()
         {
-            Lay(wallRenderer, walls, WallIndex, wallRect);
-            Lay(floorRenderer, floors, FloorIndex, floorRect);
+            Rect wall = wallRect, floor = floorRect;
+            bool baseFloor = floors == null || FloorIndex < 0 || FloorIndex >= floors.Length || !floors[FloorIndex].tile;
+            if (_view.width > 0f)   // 길쭉한 화면은 위로 벽, 넓은 화면은 옆으로 벽·바닥이 이어진다
+            {
+                wall = Rect.MinMaxRect(Mathf.Min(wallRect.xMin, _view.xMin), wallRect.yMin, Mathf.Max(wallRect.xMax, _view.xMax), Mathf.Max(wallRect.yMax, _view.yMax));
+                // 기본 바닥은 그림 뒤에 깔리므로 걸레받이 높이까지 채워 옆쪽 틈이 없게
+                floor = Rect.MinMaxRect(Mathf.Min(floorRect.xMin, _view.xMin), Mathf.Min(floorRect.yMin, _view.yMin), Mathf.Max(floorRect.xMax, _view.xMax),
+                    baseFloor ? wallRect.yMin : floorRect.yMax);
+            }
+            Lay(wallRenderer, walls, WallIndex, wall);
+            Lay(floorRenderer, floors, FloorIndex, floor);
         }
 
         static void Lay(SpriteRenderer r, Option[] options, int index, Rect rect)
         {
             if (!r) return;
-            var tile = options != null && index >= 0 && index < options.Length ? options[index].tile : null;
+            var opt = options != null && index >= 0 && index < options.Length ? options[index] : null;
+            var tile = opt?.tile;
+            bool fill = !tile;   // 기본(방 그림 그대로): 미리보기 타일을 그림 뒤에 깔아 그림 밖만 채운다
+            if (fill) tile = opt?.preview;
             r.enabled = tile;
             if (!tile) return;
+            r.sortingOrder = fill ? FillOrder : ThemeOrder;
             r.sprite = tile;
             r.drawMode = SpriteDrawMode.Tiled;
             r.tileMode = SpriteTileMode.Continuous;

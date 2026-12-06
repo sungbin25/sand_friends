@@ -2,7 +2,7 @@
 // Run: unity command script run --file AgentScripts/BuildPlayer.cs --entry BuildPlayer.Android --timeout 3600
 //      (설정만: --entry BuildPlayer.Configure)
 //      웹: --entry BuildPlayer.Web  → Builds/Web/ (index.html, 정적 호스팅에 그대로 올리면 된다)
-// 결과: Builds/Android/SandFriends.apk (Builds/는 .gitignore에 있음)
+// 결과: Builds/Android/SandFriends.apk (Builds/는 .gitignore에 있음). 릴리스 키가 있으면 그 키로 서명 (아래 릴리스 서명)
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -120,21 +120,66 @@ public static class BuildPlayer
         return $"result={s.result} size={s.totalSize / (1024f * 1024f):0.0}MB time={s.totalTime} errors={s.totalErrors} warnings={s.totalWarnings}\n{string.Join("\n", errors)}";
     }
 
+    // ---- 릴리스 서명 ----
+    // 키스토어는 프로젝트 밖(%USERPROFILE%\Keystores\sandfriends.keystore)에 두고, 비밀번호는 Windows 사용자 환경 변수
+    // SANDFRIENDS_KEYSTORE_PASS에서 읽는다 (프로젝트 파일에는 경로도 비밀번호도 남기지 않는다: 빌드가 끝나면 설정을 되돌림).
+    // 키스토어가 없으면 예전처럼 디버그 키로 서명한다. 키스토어가 있는데 비밀번호가 없으면 빌드하지 않는다.
+    public const string KeyAlias = "sandfriends";
+    public const string PassVar = "SANDFRIENDS_KEYSTORE_PASS";
+    public static string KeystorePath => Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile), "Keystores", "sandfriends.keystore");
+
+    static string Pass()
+    {
+        // 에디터를 다시 켜지 않아도 되게, 프로세스 환경에 없으면 사용자 환경 변수(레지스트리)에서 읽는다
+        var p = System.Environment.GetEnvironmentVariable(PassVar);
+        if (string.IsNullOrEmpty(p)) p = System.Environment.GetEnvironmentVariable(PassVar, System.EnvironmentVariableTarget.User);
+        return p;
+    }
+
     public static string Android()
     {
         string cfg = Configure();
-        Directory.CreateDirectory("Builds/Android");
-        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        string signing;
+        bool release = File.Exists(KeystorePath);
+        if (release)
         {
-            scenes = Scenes,
-            locationPathName = "Builds/Android/SandFriends.apk",
-            target = BuildTarget.Android,
-            targetGroup = BuildTargetGroup.Android,
-            options = BuildOptions.None,
-        });
-        var s = report.summary;
-        var errors = report.steps.SelectMany(st => st.messages).Where(m => m.type == LogType.Error || m.type == LogType.Exception)
-            .Select(m => m.content).Take(10);
-        return $"{cfg}\nresult={s.result} size={s.totalSize / (1024f * 1024f):0.0}MB time={s.totalTime} errors={s.totalErrors} warnings={s.totalWarnings}\n{string.Join("\n", errors)}";
+            string pass = Pass();
+            if (string.IsNullOrEmpty(pass)) return $"{cfg}\nresult=NotBuilt: 릴리스 키({KeystorePath})는 있는데 비밀번호 환경 변수 {PassVar}가 없습니다";
+            PlayerSettings.Android.useCustomKeystore = true;
+            PlayerSettings.Android.keystoreName = KeystorePath;
+            PlayerSettings.Android.keystorePass = pass;
+            PlayerSettings.Android.keyaliasName = KeyAlias;
+            PlayerSettings.Android.keyaliasPass = pass;   // PKCS12 키스토어는 키 비밀번호 = 저장소 비밀번호
+            signing = $"signing=release ({KeyAlias})";
+        }
+        else
+        {
+            PlayerSettings.Android.useCustomKeystore = false;
+            signing = "signing=debug (릴리스 키 없음)";
+        }
+        BuildReport report;
+        try
+        {
+            Directory.CreateDirectory("Builds/Android");
+            report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = Scenes,
+                locationPathName = "Builds/Android/SandFriends.apk",
+                target = BuildTarget.Android,
+                targetGroup = BuildTargetGroup.Android,
+                options = BuildOptions.None,
+            });
+        }
+        finally
+        {
+            // 경로·비밀번호를 ProjectSettings에 남기지 않는다
+            PlayerSettings.Android.useCustomKeystore = false;
+            PlayerSettings.Android.keystoreName = "";
+            PlayerSettings.Android.keystorePass = "";
+            PlayerSettings.Android.keyaliasName = "";
+            PlayerSettings.Android.keyaliasPass = "";
+            AssetDatabase.SaveAssets();
+        }
+        return $"{cfg}\n{signing}\n{Summary(report)}";
     }
 }

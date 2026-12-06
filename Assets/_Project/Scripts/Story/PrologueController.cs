@@ -44,7 +44,7 @@ namespace SandFriends
         CharacterController2D _umong, _mongzi, _dam;
         readonly List<SpriteRenderer> _hidden = new List<SpriteRenderer>();
         Coroutine _run;
-        float _offscreenX;
+        float _offscreenX, _doorX;
 
         void Awake() => I = this;
 
@@ -89,11 +89,24 @@ namespace SandFriends
             Active = true;
             Skipped = false;
             Elapsed = 0f;
+            // 친구끼리 장면이 진행 중이면 먼저 멈춘다 (그 장면이 끝나며 친구들을 풀어 주면 등장 연출이 깨진다)
+            if (FriendInteractions.I) FriendInteractions.I.Cancel();
             var cam = Camera.main;
-            _offscreenX = cam ? cam.ViewportToWorldPoint(new Vector3(0f, 0.5f, 0f)).x - 0.9f : -4.8f;
+            // 카메라는 LateUpdate에서 화면비에 맞춰지므로, 첫 프레임 전이면 지금 바로 맞춰 실제 왼쪽 끝을 구한다
+            var rig = cam ? cam.GetComponent<CameraRig>() : null;
+            if (rig) rig.Snap();
+            float left = cam ? cam.ViewportToWorldPoint(new Vector3(0f, 0.5f, 0f)).x : -3.6f;
+            float half = 1.2f;
             foreach (var c in new[] { _umong, _mongzi, _dam })
             {
                 c.BeginScripted();
+                Pose(c, "walk", MotionType.Breathe);   // 가장 넓은 걷기 포즈 폭으로
+                half = Mathf.Max(half, c.motion.spriteRenderer.bounds.extents.x);
+            }
+            _offscreenX = left - half - 0.3f;   // 귀 끝까지 화면 밖
+            _doorX = left + 0.6f;               // 우몽이 잠깐 멈추는 문가
+            foreach (var c in new[] { _umong, _mongzi, _dam })
+            {
                 c.transform.position = new Vector3(_offscreenX, lineY - 0.4f, c.transform.position.z);
                 Pose(c, "stand", MotionType.Breathe);
                 c.motion.SetFacing(1);
@@ -142,7 +155,7 @@ namespace SandFriends
 
             // 5–8초: 우몽이 문가에서 잠깐 멈췄다가 들어와 방을 올려다본다
             yield return Until(5.0f);
-            yield return Move(_umong, new Vector2(_offscreenX + 1.5f, lineY - 0.3f), 0.8f, "walk", MotionType.Bounce);
+            yield return Move(_umong, new Vector2(_doorX, lineY - 0.3f), 0.8f, "walk", MotionType.Bounce);
             Pose(_umong, "nervous", MotionType.Breathe);
             yield return Until(6.3f);
             yield return Move(_umong, FinalPos(-1), 0.9f, "walk", MotionType.Bounce);

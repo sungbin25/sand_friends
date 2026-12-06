@@ -17,8 +17,12 @@ namespace SandFriends
         public float cellSize = 0.5f;
         public int cols = 13;
         public int rows = 10;
-        [Tooltip("벽 장식 아랫변 높이: 바닥 그리드 윗변(벽과 바닥 경계)에서 위로")]
+        [Tooltip("벽 장식 기본 높이 (보관함에서 꺼낼 때): 바닥 그리드 윗변(벽과 바닥 경계)에서 위로")]
         public float wallHeight = 1.35f;
+        [Tooltip("벽 장식을 걸 수 있는 구역: 아랫변은 경계에서 이만큼 위부터 (걸레받이 위)")]
+        public float wallMinAbove = 0.3f;
+        [Tooltip("벽 장식을 걸 수 있는 구역: 윗변은 경계에서 이만큼 위까지 (위쪽 화면 버튼에 가리지 않게)")]
+        public float wallMaxAbove = 4.0f;
 
         /// <summary>가구 배치·이동·제거로 막힌 칸이 바뀌었다.</summary>
         public event Action Changed;
@@ -27,8 +31,17 @@ namespace SandFriends
 
         public Rect WorldRect => new Rect(origin, new Vector2(cols * cellSize, rows * cellSize));
 
-        /// <summary>벽 장식의 피벗(아랫변) 높이.</summary>
+        /// <summary>벽 장식의 기본 피벗(아랫변) 높이.</summary>
         public float WallY => origin.y + rows * cellSize + wallHeight;
+        /// <summary>벽 장식을 걸 수 있는 구역 (그림이 이 안에 들어가야 한다).</summary>
+        public Rect WallArea
+        {
+            get
+            {
+                var room = WorldRect;
+                return Rect.MinMaxRect(room.xMin, room.yMax + wallMinAbove, room.xMax, room.yMax + wallMaxAbove);
+            }
+        }
 
         void Awake()
         {
@@ -74,11 +87,13 @@ namespace SandFriends
         /// <summary>원하는 위치에 가장 가까운, 칸에 맞춘 가구 위치.</summary>
         public Vector2 Snap(FurnitureData d, Vector2 desired)
         {
-            if (d.onWall)   // 벽 한 줄: 좌우로만, 칸 반쪽 단위
+            if (d.onWall)   // 벽 어디에나: 칸 반쪽 단위로, 그림이 벽 구역 안에 들어가게
             {
-                float half = WallHalfWidth(d), step = cellSize * 0.5f, r = WorldRect.xMax - half, l = WorldRect.xMin + half;
-                float x = Mathf.Round(desired.x / step) * step;
-                return new Vector2(l <= r ? Mathf.Clamp(x, l, r) : WorldRect.center.x, WallY);
+                var area = WallArea; var rr = WallRect(d, Vector2.zero);   // 피벗 기준 그림 사각형
+                float step = cellSize * 0.5f;
+                float x = Mathf.Round(desired.x / step) * step, y = Mathf.Round(desired.y / step) * step;
+                float l = area.xMin - rr.xMin, r = area.xMax - rr.xMax, b = area.yMin - rr.yMin, t = area.yMax - rr.yMax;
+                return new Vector2(l <= r ? Mathf.Clamp(x, l, r) : area.center.x, b <= t ? Mathf.Clamp(y, b, t) : b);
             }
             var size = FootprintSize(d);
             int ox = Mathf.RoundToInt((desired.x - size.x * cellSize * 0.5f - origin.x) / cellSize);
@@ -144,8 +159,8 @@ namespace SandFriends
         public bool CanPlaceWall(FurnitureData d, Vector2 pos, Furniture self, out string reason)
         {
             var r = WallRect(d, pos);
-            var room = WorldRect;
-            if (r.xMin < room.xMin - 0.01f || r.xMax > room.xMax + 0.01f) { reason = "방 밖이에요"; return false; }
+            var area = WallArea;
+            if (r.xMin < area.xMin - 0.01f || r.xMax > area.xMax + 0.01f || r.yMin < area.yMin - 0.01f || r.yMax > area.yMax + 0.01f) { reason = "벽 밖이에요"; return false; }
             var day = DayCycle.I;
             if (day && day.frameRenderer && day.frameRenderer.enabled)
             {

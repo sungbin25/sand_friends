@@ -202,15 +202,17 @@ namespace SandFriends
             var g = RoomGrid.I;
             Vector2 center = g.WorldRect.center;
             float best = float.MaxValue; pos = center; bool found = false;
-            if (d.onWall)   // 벽 한 줄을 가운데부터 훑는다
+            if (d.onWall)   // 벽 구역을 훑어 기본 높이 가운데에 가장 가까운 빈자리
             {
-                for (float x = g.WorldRect.xMin; x <= g.WorldRect.xMax; x += g.cellSize * 0.5f)
-                {
-                    var p = g.Snap(d, new Vector2(x, g.WallY));
-                    if (!g.CanPlace(d, p, null, out _)) continue;
-                    float score = Mathf.Abs(p.x - center.x);
-                    if (score < best) { best = score; pos = p; found = true; }
-                }
+                var area = g.WallArea; var want = new Vector2(center.x, g.WallY);
+                for (float y = area.yMin; y <= area.yMax; y += g.cellSize * 0.5f)
+                    for (float x = area.xMin; x <= area.xMax; x += g.cellSize * 0.5f)
+                    {
+                        var p = g.Snap(d, new Vector2(x, y));
+                        if (!g.CanPlace(d, p, null, out _)) continue;
+                        float score = (p - want).sqrMagnitude + 2f * Mathf.Abs(p.y - want.y);   // 같은 거리면 기본 높이 쪽
+                        if (score < best) { best = score; pos = p; found = true; }
+                    }
                 return found;
             }
             for (int y = 0; y < g.rows; y++)

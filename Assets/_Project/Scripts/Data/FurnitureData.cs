@@ -43,7 +43,7 @@ namespace SandFriends
         [Tooltip("조명 가구: 저녁·밤에 따뜻한 불빛을 낸다 (DayCycle)")]
         public bool nightLight;
 
-        [Tooltip("벽에 거는 가구(벽등·액자): 바닥 칸을 차지하지 않고 뒷벽 한 줄에 좌우로만 놓인다")]
+        [Tooltip("벽에 거는 가구(벽등·액자): 바닥 칸을 차지하지 않고 뒷벽 어디에나 (창문·다른 벽 장식과 겹치지 않게) 걸린다")]
         public bool onWall;
     }
 }
