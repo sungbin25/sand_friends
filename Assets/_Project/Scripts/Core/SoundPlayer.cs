@@ -13,6 +13,9 @@ namespace SandFriends
     ///  - 게임 이벤트를 직접 듣는 것: 말풍선(친구 옹알이), 친구 사이 하트·단계, 시간대, 조명 딸깍, 행동 시작(차·간식·물·비질·노래·춤·공)
     ///  - 계속 지켜보는 것: 레코드 플레이어 고리 소리, 자는 친구 코골이
     /// 크기는 GameSettings.SfxVolume을 따른다.
+    /// 소리를 듣는 귀(AudioListener)도 이 물체에 붙어 있다. 장면(Title·Home)의 카메라에는 귀가 없어서,
+    /// 이것이 없으면 효과음·배경음이 '재생 중'이어도 아무 소리가 나지 않는다 (빌드에서 소리가 안 나던 원인).
+    /// 장면이 따로 귀를 가져오면 이쪽 귀는 꺼서 귀가 둘이 되지 않게 한다.
     /// </summary>
     public class SoundPlayer : MonoBehaviour
     {
@@ -46,6 +49,7 @@ namespace SandFriends
         AudioSource[] _pool;
         int _next;
         AudioSource _loop;
+        AudioListener _ear;
         float _loopGoal, _loopLevel, _nextScan;
 
         HomeUIController _ui;
@@ -56,6 +60,11 @@ namespace SandFriends
         public static event System.Action<string> Played;
         public bool LoopPlaying => _loop && _loop.isPlaying && _loopLevel > 0f;
         public int ClipCount => _clips.Count;
+        /// <summary>켜져 있는 귀(AudioListener)의 수. 소리가 들리려면 정확히 1이어야 한다.</summary>
+        public static int ActiveListeners
+        {
+            get { int n = 0; foreach (var l in FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude)) if (l.isActiveAndEnabled) n++; return n; }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -70,6 +79,8 @@ namespace SandFriends
         {
             if (I && I != this) { Destroy(gameObject); return; }
             I = this;
+            _ear = GetComponent<AudioListener>();
+            if (!_ear) _ear = gameObject.AddComponent<AudioListener>();
             foreach (var c in Resources.LoadAll<AudioClip>("SFX"))
             {
                 _clips[c.name] = c;
@@ -122,6 +133,7 @@ namespace SandFriends
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            UpdateEar();
             Unhook();
             _ui = FindAnyObjectByType<HomeUIController>();
             _fx = FindAnyObjectByType<HomeFxController>();
@@ -131,6 +143,16 @@ namespace SandFriends
             if (_title) _title.Sound += Play;
             _nextSnore.Clear();
             _loopGoal = 0f;
+        }
+
+        /// <summary>장면에 다른 귀가 있으면 이쪽 귀를 끄고, 없으면 켠다.</summary>
+        void UpdateEar()
+        {
+            if (!_ear) return;
+            bool other = false;
+            foreach (var l in FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude))
+                if (l != _ear && l.isActiveAndEnabled) { other = true; break; }
+            _ear.enabled = !other;
         }
 
         void Unhook()

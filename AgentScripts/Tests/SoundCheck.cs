@@ -25,6 +25,7 @@ try
     // ---------- 1. 플레이어와 파일 ----------
     var sp = SoundPlayer.I;
     Check("player exists and survives scenes", sp != null && sp.gameObject.scene.name == "DontDestroyOnLoad", sp ? sp.gameObject.scene.name : "none");
+    Check("exactly one audio listener (otherwise nothing is heard)", SoundPlayer.ActiveListeners == 1, SoundPlayer.ActiveListeners.ToString());
     Check("75 clips loaded", sp && sp.ClipCount == 75, sp ? sp.ClipCount.ToString() : "");
     var clips = Resources.LoadAll<AudioClip>("SFX").Select(c => c.name).ToHashSet();
     // 코드가 부르는 키 모으기
